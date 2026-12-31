@@ -1,43 +1,6 @@
 // Crosshatching plates. All crop and stroke decisions stay in the lab.
-import { point, run, cross, bands, border } from './hatch-bands.mjs';
+import { point, run, cross, bands, border, register, glints, fine, mask } from './hatch-bands.mjs';
 import { grain, ellipse, soft, line } from './surface-studies.mjs';
-
-function register(
-  id,
-  label,
-  author,
-  digest,
-  sourceCrop,
-  shape,
-  detail,
-  properties,
-  marks,
-  pressure,
-  options = {},
-) {
-  const file = label + '.jpg';
-  return {
-    id,
-    source: 'https://commons.wikimedia.org/wiki/File:' + file,
-    file: '.local/' + file,
-    digest,
-    license: 'CC0, ' + author,
-    date: '2026-12-31',
-    subject: 'Objects',
-    group: 'hatch-' + id,
-    split: 'development',
-    region: detail,
-    crop: [0, 0, ...shape],
-    properties,
-    sourceCrop,
-    guides: marks,
-    pressure,
-    ...options,
-  };
-}
-const glints = (...lines) => lines.flatMap((p) => border(p, 1.22, 0.94, 3));
-const fine = (...lines) => lines.flatMap((p) => border(p, 0.52, 0.62, 1));
-const mask = (x, y, ...rows) => Math.max(...rows.map((r) => soft(x, y, ...r)));
 
 // Two Chinese spoons pointing in opposite directions. Keep the long
 // reflection on the stems. Only the inner bowl carries circular tooling.

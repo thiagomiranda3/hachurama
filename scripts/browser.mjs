@@ -1,3 +1,4 @@
+import { checkGuide } from './check-guide.mjs';
 import { checkEdges } from './check-edges.mjs';
 import { checkBalance } from './check-balance.mjs';
 import { checkCoast } from './check-coast.mjs';
@@ -318,6 +319,7 @@ try {
   assert.ok(!(await page.isChecked('#keepPen')));
   await checkBackground(page, ready, digest, save);
   await checkCoast(page, ready, digest, save);
+  await checkGuide(page, ready, digest, save);
   await page.click('#viewModes [data-show="both"]');
   for (const selector of ['#workPanel', '#example']) {
     await page.waitForSelector(selector);

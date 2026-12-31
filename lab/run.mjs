@@ -1,3 +1,4 @@
+import { guided } from './guide-trials.mjs';
 import { crossingAngles } from '../src/engine/crossing.ts';
 import { lineBalance, validBalance } from '../src/engine/balance.ts';
 import { visibleLayers } from '../src/engine/edits.ts';
@@ -61,6 +62,7 @@ const manifest = {
   geometry: process.env.GEOMETRY === '1',
   quiet: Number(process.env.QUIET ?? 0) / 100,
   balance: process.env.BALANCE ? JSON.parse(process.env.BALANCE) : undefined,
+  guidance: process.env.GUIDANCE,
   crossing: Number(process.env.CROSSING ?? 0),
   contours: process.env.CONTOURS === '1',
   coast: process.env.COAST === '1',
@@ -70,6 +72,8 @@ const manifest = {
   adaptive: process.env.ADAPTIVE === '1' || process.env.MATERIALS === '1',
   studies: [],
 };
+if (manifest.guidance && !['guide', 'direction'].includes(manifest.guidance))
+  throw Error('Unknown gesture');
 if (!crossingAngles.includes(manifest.crossing)) throw Error('Unknown crossing angle');
 if (manifest.balance !== undefined && !validBalance(manifest.balance))
   throw Error('Invalid line balance');
@@ -203,6 +207,11 @@ for (const study of cases) {
             quality: process.env.QUALITY || 'normal',
           });
     if (variant === subject && manifest.balance) art = lineBalance(art, manifest.balance);
+    let brush;
+    if (variant === subject && manifest.guidance) {
+      ({ art, brush } = guided(study, art, { pixels: pixels(photo), w, h }, manifest.guidance));
+      console.log(id, JSON.stringify(brush));
+    }
     let geometry;
     if (manifest.geometry && variant === subject) {
       const step = optimize(art, fields);
@@ -278,6 +287,7 @@ for (const study of cases) {
     }
     row.results.push({
       undercoat,
+      brush,
       variant,
       geometry,
       elapsed: variant === 'assisted' ? null : elapsed,
@@ -323,6 +333,7 @@ for (const study of cases) {
           (manifest.style === 'realistic' ? subject : subject + ' · ' + manifest.style) +
             (manifest.coat ? ' · strands' : '') +
             (manifest.balance ? ' · line balance' : '') +
+            (manifest.guidance ? ' · ' + manifest.guidance : '') +
             (manifest.crossing ? ' · ' + manifest.crossing + '° crossing' : '') +
             (manifest.contours ? ' · connected edges' : '') +
             (manifest.coast ? ' · sea and sky' : '') +

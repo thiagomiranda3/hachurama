@@ -1,5 +1,10 @@
+import { guidePreview, staged, type EditorFrame } from './guide-preview.ts';
 import { tools, type Mark } from './engine/edits.ts';
-export function editor(canvas: HTMLCanvasElement, update: () => void) {
+export function editor(
+  canvas: HTMLCanvasElement,
+  update: () => void,
+  frame: () => EditorFrame | undefined,
+) {
   const select = document.querySelector<HTMLSelectElement>('#brush')!;
   const radius = document.querySelector<HTMLInputElement>('#radius')!;
   const strength = document.querySelector<HTMLInputElement>('#strength')!;
@@ -8,13 +13,51 @@ export function editor(canvas: HTMLCanvasElement, update: () => void) {
   const history = document.querySelector<HTMLElement>('#interventions')!;
   const active = document.querySelector<HTMLInputElement>('#editing')!;
   let marks: Mark[] = [];
-  for (const tool of tools) select.add(new Option(tool[0].toUpperCase() + tool.slice(1), tool));
+  const locks = document.querySelector<HTMLButtonElement>('#guideLocks')!;
+  const limits = document.querySelector<HTMLButtonElement>('#guideLimits')!;
+  const help = document.querySelector<HTMLElement>('#editHelp')!,
+    originalHelp = help.textContent;
+  const proposal = guidePreview(canvas, frame, (mark) => store([...marks, mark]));
+  for (const tool of tools) {
+    const label =
+      tool === 'guide'
+        ? 'Guide direction'
+        : tool === 'release'
+          ? 'Release protection'
+          : tool[0].toUpperCase() + tool.slice(1);
+    select.add(new Option(label, tool));
+  }
+  select.onchange = () => {
+    cancel();
+    limits.hidden = select.value !== 'guide';
+    help.textContent =
+      select.value === 'guide'
+        ? 'Enable the brush. Draw a curve on open shading. The guide stops at strong edges. Review the orange strokes, adjust size or strength, then apply.'
+        : select.value === 'protect'
+          ? 'Drag over strokes to lock them against later brushes. Review the green strokes, then apply.'
+          : select.value === 'release'
+            ? 'Drag over protected strokes. Review the pink strokes, then apply to unlock them for later edits.'
+            : originalHelp;
+  };
+  locks.onclick = () => proposal.show(marks);
+  limits.onclick = proposal.limits;
+  const adjust = () => {
+    const mark = proposal.pending();
+    if (mark)
+      proposal.show(marks, {
+        ...mark,
+        radius: Number(radius.value) / 100,
+        amount: Number(strength.value) / 100,
+      });
+  };
+  strength.onchange = radius.onchange = adjust;
   const handles = document.querySelector<HTMLElement>('#handles')!;
   const curve = document.querySelector<HTMLCanvasElement>('#curve')!;
   let handle = -1,
     previous: Mark[][] = [];
   const selected = () => marks.map((m) => m.tool).lastIndexOf('contour');
   function store(next: Mark[]) {
+    cancel();
     previous.push(marks);
     if (previous.length > 100) previous.shift();
     marks = next;
@@ -80,6 +123,7 @@ export function editor(canvas: HTMLCanvasElement, update: () => void) {
         ctx.fill();
       }
     }
+    locks.hidden = !marks.some((m) => m.tool === 'protect');
     history.textContent = marks.length + ' edits';
     clear.disabled = marks.length === 0;
     undo.disabled = !previous.length && !marks.length;
@@ -93,32 +137,48 @@ export function editor(canvas: HTMLCanvasElement, update: () => void) {
     ].map((n) => Math.min(1, Math.max(0, n)));
   }
   let path: number[][] = [];
+  function cancel() {
+    path = [];
+    proposal.clear();
+  }
   active.onchange = () => {
+    cancel();
     canvas.classList.toggle('editing', active.checked);
   };
   canvas.onpointerdown = (e) => {
     if (!active.checked || !e.isPrimary || marks.length >= 100) return;
+    cancel();
     canvas.setPointerCapture(e.pointerId);
     path = [position(e)];
+    if (staged(select.value)) proposal.track(path, Number(radius.value) / 100);
   };
   canvas.onpointermove = (e) => {
-    if (canvas.hasPointerCapture(e.pointerId)) path.push(position(e));
+    if (canvas.hasPointerCapture(e.pointerId) && path.length) {
+      path.push(position(e));
+      if (staged(select.value)) proposal.track(path, Number(radius.value) / 100);
+    }
   };
+  canvas.onpointercancel = cancel;
   canvas.onpointerup = (e) => {
     if (!canvas.hasPointerCapture(e.pointerId) || !path.length) return;
     path.push(position(e));
     const controls = [0, 1 / 3, 2 / 3, 1].flatMap((t) => path[Math.round(t * (path.length - 1))]);
-    store([
-      ...marks,
-      {
-        tool: select.value as Mark['tool'],
-        radius: Number(radius.value) / 100,
-        amount: Number(strength.value) / 100,
-        path: controls,
-      },
-    ]);
+    path = [];
+    const mark: Mark = {
+      tool: select.value as Mark['tool'],
+      radius: Number(radius.value) / 100,
+      amount: Number(strength.value) / 100,
+      path: controls,
+    };
+    if (staged(mark.tool)) proposal.show(marks, mark);
+    else store([...marks, mark]);
   };
   undo.onclick = () => {
+    if (proposal.pending()) {
+      cancel();
+      return;
+    }
+    cancel();
     marks = previous.pop() ?? marks.slice(0, -1);
     sync();
     update();
@@ -128,8 +188,10 @@ export function editor(canvas: HTMLCanvasElement, update: () => void) {
   };
   sync();
   return {
+    cancel,
     get: () => marks,
     set: (value: Mark[]) => {
+      cancel();
       previous = [];
       marks = value;
       sync();

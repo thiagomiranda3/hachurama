@@ -1,3 +1,4 @@
+import { guideStudies } from './guide-studies.mjs';
 import { crossStudies } from './cross-studies.mjs';
 import { edgeStudies } from './edge-studies.mjs';
 import { lineStudies } from './line-studies.mjs';
@@ -45,6 +46,7 @@ export const cases = catalog([
   ...heads,
   ...coats,
   ...edgeStudies,
+  ...guideStudies,
   ...crossStudies,
   ...lineStudies,
   ...coastStudies,

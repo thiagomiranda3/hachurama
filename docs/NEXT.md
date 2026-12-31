@@ -48,7 +48,10 @@ This review covers published features. It is not a timed trial or a claim about 
 
 - [x] **P07 · Continuous contours.** Extract coherent curves at multiple scales. Reject texture fragments, keep narrow gaps and turn sharply at real corners. Compare edge continuity and displacement on architecture, vehicles and faces.
 - [x] **P08 · Crosshatch direction.** Allow selective control of crossing strokes. Keep the original flow where neighboring evidence is strong. Compare direction, blank paper and shadow depth on skin, cloth and reflective metal.
-- [ ] **P09 · Local guidance.** Make a direction gesture fan out across a bounded region. Avoid crossing strong image boundaries. Add reversible protection and preview the affected area before committing a change.
+
+[Guided brush tests](EXPERIMENTS.md#guided-brush--2026-12-31) cover P09.
+
+- [x] **P09 · Local guidance.** Make a direction gesture fan out across a bounded region. Avoid crossing strong image boundaries. Add reversible protection and preview the affected area before committing a change.
 - [ ] **P10 · Reusable looks.** Use a small local settings file across other photos. Omit crop, focus coordinates, brush paths, dimensions, names and sampled pen by default. Compare multiple approaches on the same input before committing to a long pass.
 - [ ] **P11 · Ink and paper.** Allow independent ink and paper colors. Reproduce transparent gaps, highlight recovery and fine tips consistently in preview, PNG and SVG. Confirm geometry stays identical when only colors change.
 - [ ] **P12 · Scale-aware pen.** Compare different scans of a calibrated physical mark. Separate stiffness of the apparent width response from deposit strength. Verify on other physical marks and reject changes that thicken fine details.
@@ -67,3 +70,4 @@ This review covers published features. It is not a timed trial or a claim about 
 - [ ] **P19 · Repeating backgrounds.** In a scene with a high-contrast wall, reduce the visual weight of short repeating marks behind a more continuous foreground object. Check the black bicycle, two new layered scenes and the staircase sign. Preserve wheel spokes, a genuine repeating facade and fabric texture. Test with Connected edges both on and off.
 - [ ] **P20 · Broad automotive reflections.** Compare smooth metal in sun and deep shade. Preserve the broad brightness gradient on painted panels, chrome and the windshield. Keep the shape of the headlamps and avoid diagonal scratches across glass. Include optically similar non-vehicle controls.
 - [ ] **P21 · Skin in low light.** The splayed hand reads as weathered and the far fingers in the backlit pair merge into the dark ground. Test restrained midtone texture and separation on a second pair of hands. Keep aged skin and nails legible. Compare against the assisted hand studies, a gloved hand, a face and a dark non-skin background.
+- [ ] **P22 · Pale curved surfaces.** The cup study loses the outer arc between the handle and the foot, while the assisted shading turns along the glaze. Compare low-pressure, curved hatching on white ceramics and two independent pale objects. Preserve the paper at the rim, the spoon reflection and narrow handle gaps. Check cloud and skin controls for unwarranted strokes.

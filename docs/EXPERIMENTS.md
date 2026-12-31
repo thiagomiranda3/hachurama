@@ -664,3 +664,47 @@ EXPRESSION=1 CROSSING=45 npm run lab -- cross-guard
 npm run crossing -- reports/*-cross-face-* reports/*-cross-guard-*
 unset CASES
 ```
+
+## Guided brush · 2026-12-31
+
+P09 in 3.23. The photographer supplies the stroke direction. This is a local correction after the automatic drawing. Direction retains the original straight gesture so that older settings replay correctly.
+
+Three new CC0 studies are registered in `lab/guide-studies.mjs`. Inspect [porcelain by Douglas Perkins](https://commons.wikimedia.org/wiki/File:Coffee_and_white_saucer.jpg), [a satin bow by Nithyashree Balasupramaniyan](https://commons.wikimedia.org/wiki/File:Gift_ribbon_flower.jpg) and [fabric samples by Thegreatmutata](https://commons.wikimedia.org/wiki/File:Fabric_swatches.jpg). The cup uses staggered curved hatching and a narrow band reserved along its rim. The ribbon uses paired bands at the gold edges and denser return strokes behind the knot. The first swatch study showed checks through the overlying cloth. Additional paper passes before laying down the next piece fixed that.
+
+The editor builds a color field up to 512 cells across on the exact photographic crop. Short color differences protect wires. A longer, smoothed comparison catches a soft but sustained boundary. A third check in dark areas looks for smaller changes across a longer distance. Initial trials moved 949 stroke centers in the wood beyond the cup. The wider comparison stopped that leak. The towel still moved 37 centers in the shadow below its hem. The low-light check held those in place.
+
+Sample a cubic until the first barrier. Propagate its tangents by an eight-neighbor shortest path with increasing cost at small edges. Block corner cutting. Check both the original and turned cubic against the connected region using subdivided hulls. Use the resulting angle at the center with a smooth falloff, retaining length, bend and pressure. Skip structural lines, recovery strokes, uncertain protected faces and the expression band. Only the normalized gesture, tool, strength and radius enter the edit history. The preview and drawing use the same Canvas rasterization settings. Separate highlight overlays never enter a download.
+
+### Replaying a gesture
+
+`lab/guide-trials.mjs` holds ten gestures and neighboring control rectangles plus three portrait checks. Each of the two brushes receives the same endpoints. Only Guide direction reads the intermediate points. Terrain thresholds were adjusted on the cup, towel, paired spoons and wrinkled hand. The other six are validation. Compare registered PNGs against a subject run with no edits. The two brushes selected different strokes, so their angular errors are measured on separate populations.
+
+| Ten gestures | Original Direction | Guide direction |
+| --- | ---: | ---: |
+| Moved strokes | 381,718 | 36,193 |
+| Structural strokes moved | 182,722 | 0 |
+| Centers moved inside neighboring windows | 22,875 | 0 |
+| Changed output pixels in those 553,374 pixels | 275,176 | 0 |
+| Mean error to nearest gesture tangent on selected strokes | 44.04° → 20.06° | 62.23° → 29.63° |
+| Mean detail MS-SSIM against directed study | .4768 | .4937 |
+
+Universal scored .4982 on those details and the unedited subjects scored .4977. Guiding the cup softened the rigid diagonals but did not recover its full profile. See P22. One very textured start on a knuckle and one on the satin trim were blocked. They remain in the table as unchanged results. In a separate interaction check, starting within the planes turned 73 and 1,025 strokes respectively. The alternative paths in study coordinates were `[64,51,91,94,146,91,184,132]` and `[76,254,92,228,124,215,147,205]`. The same control rectangles retained all their stroke centers.
+
+The three portrait gestures left the registered eyes and mouths pixel-identical. One changed shading outside the protected area. The other two drawings remained byte-identical. Tests also cover an equal-brightness color boundary, a narrow line, oblique travel, a cropped source, tilted ends, protection, release, cancel, undo, exact preview and recipe replay.
+
+```sh
+npm run references
+export CASES=saucer,satin,remnants,drape,linen,silverware,cutlery,hand,clasp,knuckles
+PROOF=1 npm run lab -- guide-proof
+# Review the studies before processing the automatic branches.
+npm run lab -- guide-base
+GUIDANCE=direction npm run lab -- guide-straight
+GUIDANCE=guide npm run lab -- guide-curve
+npm run guide -- reports/*-guide-base-* reports/*-guide-straight-*
+npm run guide -- reports/*-guide-base-* reports/*-guide-curve-*
+export CASES=brim,tension,jemison
+EXPRESSION=1 npm run lab -- guide-face
+EXPRESSION=1 GUIDANCE=guide npm run lab -- guide-portrait
+npm run guide -- reports/*-guide-face-* reports/*-guide-portrait-*
+unset CASES
+```

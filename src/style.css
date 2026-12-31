@@ -1412,3 +1412,43 @@ summary {
 #crossingPanel label {
   font-size: 12px;
 }
+#picture,
+#guideOverlay {
+  grid-area: 1 / 1;
+}
+#guideOverlay {
+  pointer-events: none;
+}
+#guideProposal {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-top: 10px;
+  border-radius: 10px;
+  background: #eff3ff;
+  border: 1px solid #d3def9;
+}
+#guideStatus {
+  flex: 1 1 175px;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.45;
+}
+#guideProposal button {
+  padding: 7px 12px;
+  font-size: 12px;
+}
+#editor #guideLimits,
+#editor #guideLocks {
+  padding: 0;
+}
+#editor .transport:not(:has(> :not([hidden]))) {
+  display: none;
+}
+@media (max-width: 600px) {
+  #guideStatus {
+    flex-basis: 100%;
+  }
+}

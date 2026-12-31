@@ -1,3 +1,4 @@
+import { soft } from './surface-studies.mjs';
 // A directed study specifies two hand-placed cubic boundaries per band.
 // Ink may run along them, or cross from one to the other with a chosen slant.
 // Each boundary is in study pixels, so no path depends on the renderer.
@@ -91,3 +92,40 @@ export function border(path, weight = 0.83, alpha = 0.86, color = 2) {
     ]);
   return out;
 }
+
+export function register(
+  id,
+  label,
+  author,
+  digest,
+  sourceCrop,
+  shape,
+  detail,
+  properties,
+  marks,
+  pressure,
+  options = {},
+) {
+  const file = label + '.jpg';
+  return {
+    id,
+    source: 'https://commons.wikimedia.org/wiki/File:' + file,
+    file: '.local/' + file,
+    digest,
+    license: 'CC0, ' + author,
+    date: '2026-12-31',
+    subject: 'Objects',
+    group: 'hatch-' + id,
+    split: 'development',
+    region: detail,
+    crop: [0, 0, ...shape],
+    properties,
+    sourceCrop,
+    guides: marks,
+    pressure,
+    ...options,
+  };
+}
+export const glints = (...lines) => lines.flatMap((p) => border(p, 1.22, 0.94, 3));
+export const fine = (...lines) => lines.flatMap((p) => border(p, 0.52, 0.62, 1));
+export const mask = (x, y, ...rows) => Math.max(...rows.map((r) => soft(x, y, ...r)));

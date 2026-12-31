@@ -105,6 +105,7 @@ function screen(active: boolean) {
 }
 function show(id: string, mode: string) {
   const work = id === 'results';
+  if (work) adjustments.cancel();
   const container = $(id);
   group(work ? 'viewModes' : 'exampleModes', 'show', mode);
   container.classList.toggle('single', mode !== 'both');
@@ -117,7 +118,10 @@ for (const [id, target] of [
 ]) {
   for (const button of buttons(id)) button.onclick = () => show(target, button.dataset.show!);
 }
-$('home').onclick = () => screen(!working());
+$('home').onclick = () => {
+  adjustments.cancel();
+  screen(!working());
+};
 $('choose').onclick = $('replace').onclick = () => $('photo').click();
 $('attach').onclick = () => $('reference').click();
 function syncRef() {
@@ -476,19 +480,35 @@ const balance = balancePanel(() => {
     preview();
   }
 });
+function inked(base: Sketch) {
+  return lineBalance(applyGesture(base, pens.value, pens.amount), balance.get());
+}
 function compose(base: Sketch) {
   return visibleLayers(
-    edit(lineBalance(applyGesture(base, pens.value, pens.amount), balance.get()), adjustments.get()),
+    edit(inked(base), adjustments.get(), true, { source: input ?? undefined }),
     hiddenLayers,
   );
 }
-const adjustments = editor($('picture'), () => {
-  if (last && art) {
-    const previous = art;
-    art = compose(last.art);
-    preview(previous);
-  }
-});
+const adjustments = editor(
+  $('picture'),
+  () => {
+    if (last && art) {
+      const previous = art;
+      art = compose(last.art);
+      preview(previous);
+    }
+  },
+  () => {
+    if (!last || !art || !input || locked) return;
+    if ($('position').value !== '1000') {
+      $('position').value = '1000';
+      $('position').dispatchEvent(new Event('input'));
+    }
+    return { base: inked(last.art), source: input, hidden: hiddenLayers, color };
+  },
+);
+$('position').addEventListener('input', adjustments.cancel);
+$('play').addEventListener('click', adjustments.cancel);
 function readRevision() {
   if (!art || !input || locked) return;
   return {
@@ -575,6 +595,7 @@ function exporting(on: boolean) {
     $(id).disabled = on || !art;
 }
 function preview(previous?: Sketch) {
+  adjustments.cancel();
   if (!art) return;
   if (!previous || $('position').value !== '1000' || !patch($('picture'), previous, art, 1850, color))
     paint($('picture'), art, 1850, color);
@@ -704,6 +725,7 @@ $('cancel').onclick = () => {
   }
 };
 function render(delay = 0) {
+  adjustments.cancel();
   natural.checked = !!settings.natural;
   $('naturalPanel').hidden =
     ['stipple', 'continuous'].includes(settings.style) || settings.instrument === 'dry ballpoint';

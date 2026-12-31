@@ -11,6 +11,8 @@ test('every specialist has a registered study with provenance and a usable detai
   for (const study of records) {
     assert.match(study.source, /^https:/);
     assert.match(study.license, /CC0|Public domain/);
+    const [x, y, w, h] = study.crop;
+    assert.ok(Number.isFinite(study.pressure(x + w / 2, y + h / 2)), study.id);
     assert.ok(study.guides.length > 0);
     for (const guide of study.guides) assert.ok(guide.every(Number.isFinite));
   }

@@ -2,9 +2,14 @@ const { min, max, round } = Math;
 
 // Test a curve against a summed-area table of forbidden pixels. The caller
 // supplies an integral image with a zero top row and left column.
-export function clearance(blocked: Uint32Array, w: number, h: number, limit = h) {
+export function clearance(
+  blocked: Uint32Array,
+  w: number,
+  h: number,
+  limit = h,
+  pad = max(2, round(max(w, h) * 0.0019)),
+) {
   const stride = w + 1;
-  const pad = max(2, round(max(w, h) * 0.0019));
   const halves = Array.from({ length: 3 }, () => new Float32Array(14));
   // A cubic stays within the convex hull of its controls. Test the
   // enclosing box of each hull, with a nib-sized allowance on all sides.

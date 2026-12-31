@@ -229,6 +229,7 @@
             <div class="sheet">
               <i id="nib" hidden></i
               ><canvas id="picture" width="1" height="1" aria-label="Automatic drawing"></canvas
+              ><canvas id="guideOverlay" width="1" height="1" hidden aria-hidden="true"></canvas
               ><button data-zoom="picture" aria-label="Enlarge drawing">
                 <svg><use href="#open" /></svg>
               </button>
@@ -250,6 +251,12 @@
             <div class="loader"></div>
             <span id="stage" role="status"></span><button class="outline" id="cancel">Cancel</button>
           </div>
+        </div>
+        <div id="guideProposal" hidden>
+          <span id="guideStatus" role="status"></span>
+          <button class="text" id="guideToggle" hidden>Show result</button>
+          <button class="outline" id="guideDiscard">Discard</button>
+          <button class="primary" id="guideApply">Apply</button>
         </div>
         <div id="proofTools">
           <button class="outline" id="inspect" disabled>
@@ -345,7 +352,7 @@
             <p>Last contour · drag the start, handles and end on the grid.</p>
             <canvas id="curve" width="400" height="240" aria-label="Contour control points"></canvas>
           </div>
-          <p>
+          <p id="editHelp">
             Enable the brush, then drag on the drawing. Protection locks strokes against later brushes.
             Drag along a brow or beard to guide short marks. Contour uses four points along your
             gesture.
@@ -355,6 +362,10 @@
             <select aria-label="Brush" id="brush"></select
             ><button class="outline" id="undo">Undo</button
             ><button class="outline" id="clear">Clear</button>
+          </div>
+          <div class="transport">
+            <button class="text" id="guideLimits" hidden>Show boundaries</button>
+            <button class="text" id="guideLocks" hidden>Show protection</button>
           </div>
           <div class="transport">
             <label for="radius">Size</label

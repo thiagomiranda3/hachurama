@@ -1,3 +1,4 @@
+import { guide, type EditContext } from './guide.ts';
 import { candidates } from './spatial.ts';
 import type { Sketch } from './types.ts';
 import { clamp, smooth } from './focus.ts';
@@ -22,6 +23,8 @@ export const tools = [
   'leaves',
   'restore',
   'contour',
+  'guide',
+  'release',
 ] as const;
 export type Mark = { tool: (typeof tools)[number]; radius: number; amount: number; path: number[] };
 export function validMark(mark: Mark) {
@@ -40,14 +43,20 @@ export function validMark(mark: Mark) {
   );
 }
 // Brush paths live in normalized paper space so recipes are independent of pixel density.
-export function edit(base: Sketch, marks: Mark[], indexed = true) {
+export function edit(base: Sketch, marks: Mark[], indexed = true, context: EditContext = {}) {
   if (!marks.length) return base;
   const additions = marks.filter((m) => m.tool === 'contour').length;
   const p = new Float32Array(base.points.length + 11 * additions);
   p.set(base.points);
   let end = base.points.length;
   const protectedArea = new Float32Array(p.length / 11);
-  for (const { tool, path, amount, radius } of marks) {
+  for (const [index, mark] of marks.entries()) {
+    const { tool, path, amount, radius } = mark;
+    const changed = index === marks.length - 1 ? context.changed : undefined;
+    if (tool === 'guide') {
+      guide(base, p, mark, protectedArea, { source: context.source, changed }, indexed);
+      continue;
+    }
     const xy = path.map((v, i) => v * (i % 2 ? base.h : base.w) - base.margin);
     if (tool === 'contour') {
       p.set([...xy, 0.35 + radius * 20, amount, 2], end);
@@ -67,8 +76,16 @@ export function edit(base: Sketch, marks: Mark[], indexed = true) {
       const t = clamp(((cx - x) * dx + (cy - y) * dy) / (norm || 1));
       const distance = Math.hypot(cx - x - t * dx, cy - y - t * dy);
       if (distance >= reach) continue;
-      const weight = smooth((1 - distance / reach) * 2) * amount * (1 - protectedArea[j / 11]);
+      const coverage = smooth((1 - distance / reach) * 2) * amount;
+      if (tool === 'release') {
+        const removed = protectedArea[j / 11] * coverage;
+        if (removed > 0) changed?.(j / 11, removed);
+        protectedArea[j / 11] -= removed;
+        continue;
+      }
+      const weight = coverage * (1 - protectedArea[j / 11]);
       if (tool === 'protect') {
+        if (weight > 0) changed?.(j / 11, weight);
         protectedArea[j / 11] += weight;
         continue;
       }
@@ -148,6 +165,7 @@ export function edit(base: Sketch, marks: Mark[], indexed = true) {
       }
     }
   }
+  context.protected?.(protectedArea);
   // Repeated brush passes must not create unbounded marks.
   for (let j = 0; j < end; j += 11) {
     p[j + 8] = Math.max(0.02, Math.min(12, p[j + 8]));
