@@ -8,6 +8,7 @@ export interface Options extends Controls {
   quiet?: number;
   fringe?: boolean;
   coast?: boolean;
+  contours?: boolean;
   backgroundHints?: BackgroundHint[];
   coat?: boolean;
   adaptive?: boolean;

@@ -169,6 +169,7 @@ export const layerNames = [
   'Finish',
   'Strands',
   'Flyaways',
+  'Edges',
   'Contours',
 ];
 export function visibleLayers(base: Sketch, hidden: string[]) {

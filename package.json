@@ -1,6 +1,6 @@
 {
   "name": "hachurama",
-  "version": "3.20.0",
+  "version": "3.21.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -36,7 +36,8 @@
     "backgrounds": "node lab/check-backgrounds.mjs",
     "surfaces": "node lab/check-surfaces.mjs",
     "coast": "node lab/check-coast.mjs",
-    "balance": "node lab/check-balance.mjs"
+    "balance": "node lab/check-balance.mjs",
+    "edges": "node lab/check-edges.mjs"
   },
   "devDependencies": {
     "@napi-rs/canvas": "1.2.1",

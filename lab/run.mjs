@@ -60,6 +60,7 @@ const manifest = {
   geometry: process.env.GEOMETRY === '1',
   quiet: Number(process.env.QUIET ?? 0) / 100,
   balance: process.env.BALANCE ? JSON.parse(process.env.BALANCE) : undefined,
+  contours: process.env.CONTOURS === '1',
   coast: process.env.COAST === '1',
   fringe: process.env.FRINGE === '1',
   coat: process.env.COAT === '1',
@@ -188,6 +189,7 @@ for (const study of cases) {
             style: variant === 'universal' ? 'realistic' : manifest.style,
             expression: variant !== 'universal' && manifest.expression,
             quiet: variant === 'universal' ? 0 : manifest.quiet,
+            contours: variant !== 'universal' && manifest.contours,
             coast: variant !== 'universal' && manifest.coast,
             fringe: variant !== 'universal' && manifest.fringe,
             coat: variant !== 'universal' && manifest.coat,
@@ -246,6 +248,16 @@ for (const study of cases) {
       fragments += Number(
         Math.hypot(art.points[i] - art.points[i + 6], art.points[i + 1] - art.points[i + 7]) < 5,
       );
+    if (manifest.contours && variant === subject) {
+      const outline = visibleLayers(
+        art,
+        art.layers.map((l) => l.name).filter((name) => name !== 'Edges'),
+      );
+      const canvas = createCanvas(1, 1);
+      paint(canvas, outline, 2100);
+      await save(canvas, id + '-outline');
+      await save(crop(canvas, frame, w, h), id + '-outline-aligned');
+    }
     let undercoat;
     if ((manifest.coat || manifest.fringe) && variant === subject) {
       const base = visibleLayers(art, ['Strands', 'Flyaways']);
@@ -306,6 +318,7 @@ for (const study of cases) {
           (manifest.style === 'realistic' ? subject : subject + ' · ' + manifest.style) +
             (manifest.coat ? ' · strands' : '') +
             (manifest.balance ? ' · line balance' : '') +
+            (manifest.contours ? ' · connected edges' : '') +
             (manifest.coast ? ' · sea and sky' : '') +
             (manifest.fringe ? ' · fur edge' : '') +
             (manifest.surfaceLines ? ' · materials' : ''),

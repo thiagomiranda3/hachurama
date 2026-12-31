@@ -1,3 +1,4 @@
+import { checkEdges } from './check-edges.mjs';
 import { checkBalance } from './check-balance.mjs';
 import { checkCoast } from './check-coast.mjs';
 import { checkBackground } from './check-background.mjs';
@@ -143,7 +144,10 @@ try {
   const untouched = await digest();
   for (const tool of ['brow', 'beard']) await page.selectOption('#brush', tool);
   await page.selectOption('#brush', 'contour');
-  const box = await page.locator('#picture').boundingBox();
+  const picture = page.locator('#picture');
+  await picture.evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const box = await picture.boundingBox();
+  assert.ok(box.y + box.height * 0.5 > 0 && box.y + box.height * 0.5 < page.viewportSize().height);
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.5, { steps: 12 });
@@ -159,7 +163,7 @@ try {
   assert.equal(await page.textContent('#interventions'), '0 edits');
   assert.equal(await digest(), untouched, 'Undo must remove the entire contour');
   await page.selectOption('#brush', 'lighten');
-  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  await picture.click();
   const lightened = await digest();
   assert.notEqual(lightened, untouched);
   const brushRecipe = await save('parameters');
@@ -253,6 +257,7 @@ try {
   assert.ok(await page.isChecked('#surfaceLines'));
   assert.ok(await page.isChecked('#natural'));
   await checkBalance(page, ready, digest, save);
+  await checkEdges(page, ready, digest, save);
   await checkInspection(page, ready, digest);
   if (process.env.MEDIA) {
     assert.equal((await save('gif')).subarray(0, 3).toString(), 'GIF');

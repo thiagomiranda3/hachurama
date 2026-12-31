@@ -1,3 +1,4 @@
+import { reinforce } from './contours.ts';
 import { classifyInk } from './balance.ts';
 import { seascape } from './coast.ts';
 import { fringe } from './fringe.ts';
@@ -447,6 +448,10 @@ export function draw(
     if (textured && opts.coast && opts.scene && options.subject === 'landscape') {
       progress('Following the horizon');
       sketch.seascape = seascape(data, W, H, f, fields, sketch);
+    }
+    if (textured && opts.contours && (!protect || face)) {
+      progress('Tracing connected edges');
+      reinforce(sketch, f, fields, opts);
     }
     sketch.toneMix = classifyInk(
       sketch,

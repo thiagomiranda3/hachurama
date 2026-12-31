@@ -51,6 +51,7 @@ const defaults: Options = {
   surfaceLines: false,
   expression: false,
   coast: false,
+  contours: false,
   coat: false,
   fringe: false,
   quiet: 0,
@@ -275,6 +276,11 @@ fringe.onchange = () => {
   settings.fringe = fringe.checked;
   render();
 };
+const contours = $('contours') as HTMLInputElement;
+contours.onchange = () => {
+  settings.contours = contours.checked;
+  render();
+};
 const coast = $('coast') as HTMLInputElement;
 coast.onchange = () => {
   settings.coast = coast.checked;
@@ -352,6 +358,7 @@ $('recipe').onchange = async (e) => {
       (p?.backgroundHints !== undefined && !validHints(p.backgroundHints)) ||
       (p?.quiet !== undefined && !valid(p.quiet, 0, 1)) ||
       (p?.fringe !== undefined && typeof p.fringe !== 'boolean') ||
+      (p?.contours !== undefined && typeof p.contours !== 'boolean') ||
       (p?.coast !== undefined && typeof p.coast !== 'boolean') ||
       (p?.coat !== undefined && typeof p.coat !== 'boolean') ||
       (p?.surfaceLines !== undefined && typeof p.surfaceLines !== 'boolean') ||
@@ -385,6 +392,7 @@ $('recipe').onchange = async (e) => {
       surfaceLines: p.surfaceLines ?? false,
       expression: p.expression ?? false,
       coast: p.coast ?? false,
+      contours: p.contours ?? false,
       coat: p.coat ?? false,
       fringe: p.fringe ?? false,
       quiet: p.quiet ?? 0,
@@ -572,16 +580,29 @@ function preview(previous?: Sketch) {
     : art.expressionConfidence === undefined
       ? 'No reliable match. Using Universal pressure. Use Protect for local edits.'
       : 'Pattern confidence · ' + Math.round(100 * art.expressionConfidence) + '%';
-  let fibers = 0,
+  let edgeCount = 0,
+    fibers = 0,
     previousEnd = 0;
   for (const layer of last?.art.layers ?? art.layers) {
+    if (layer.name === 'Edges') edgeCount = layer.end - previousEnd;
     if (layer.name === 'Strands' || layer.name === 'Flyaways') fibers += layer.end - previousEnd;
     previousEnd = layer.end;
   }
   for (const el of layerInputs)
-    if (el.value === 'Strands' || el.value === 'Flyaways')
-      el.parentElement!.hidden =
-        !fibers || !(last?.art.layers ?? art.layers).some((layer) => layer.name === el.value);
+    if (['Edges', 'Strands', 'Flyaways'].includes(el.value))
+      el.parentElement!.hidden = !(last?.art.layers ?? art.layers).some(
+        (layer) => layer.name === el.value,
+      );
+  $('inspectEdges').hidden = !edgeCount || hiddenLayers.includes('Edges');
+  $('contourInfo').textContent = !settings.contours
+    ? 'Trace long curves, corners and fine wires in a separate layer.'
+    : art.protectedFace === null
+      ? 'Preserve expression paused this layer because the face is uncertain.'
+      : !edgeCount
+        ? 'No long edges found. Kept the original lines.'
+        : hiddenLayers.includes('Edges')
+          ? 'Edges are hidden in Drawing layers.'
+          : edgeCount.toLocaleString('en') + ' traced strokes. Inspect them in Drawing layers.';
   $('quietInfo').textContent = !settings.quiet
     ? 'Fade ink around one animal without cropping the photo.'
     : art.foreground === undefined
@@ -673,6 +694,8 @@ function render(delay = 0) {
   expression.checked = !!settings.expression;
   const landscape =
     settings.subject === 'landscape' && ['realistic', 'fine hatching'].includes(settings.style);
+  contours.checked = !!settings.contours;
+  $('contourPanel').hidden = !['realistic', 'fine hatching'].includes(settings.style);
   coast.checked = !!settings.coast;
   $('coastPanel').hidden = !landscape || !settings.scene;
   $('showSea').hidden = !landscape || settings.scene;
@@ -890,9 +913,20 @@ function resizeZoom(value: number) {
 }
 for (const b of document.querySelectorAll<HTMLButtonElement>('[data-zoom]'))
   b.onclick = async () => {
-    const src = $(b.dataset.zoom!) as HTMLCanvasElement | HTMLImageElement;
+    let src: HTMLCanvasElement | HTMLImageElement;
+    if (b.dataset.zoom === 'edges') {
+      if (!art) return;
+      const outline = visibleLayers(
+        art,
+        layerNames.filter((layer) => layer !== 'Edges'),
+      );
+      if (!outline.count) return;
+      src = document.createElement('canvas');
+      paint(src, outline, 2200, color);
+    } else src = $(b.dataset.zoom!) as HTMLCanvasElement | HTMLImageElement;
     if (src === $('picture') && !art) return;
     const large = $('large');
+    large.alt = b.dataset.zoom === 'edges' ? 'Traced edges in isolation' : 'Enlarged preview';
     large.src = src instanceof HTMLCanvasElement ? src.toDataURL() : src.src;
     await large.decode();
     $('zoom').showModal();

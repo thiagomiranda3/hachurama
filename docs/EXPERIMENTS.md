@@ -576,3 +576,47 @@ BALANCE='{"line":145,"hatch":0,"shade":0}' npm run lab -- tonal-lines
 npm run balance -- reports/*-tonal-base-* reports/*-tonal-lines-*
 unset CASES
 ```
+
+## Connected edges · 2026-12-31
+
+P07 in 3.21 adds an optional pass to Realistic and Fine hatching. Six new CC0 studies are registered in `lab/edge-studies.mjs`. Use the linked source pages for provenance. The four Unsplash releases predate the June 2017 license change.
+
+- [Tobias van Schneider's staircase](https://commons.wikimedia.org/wiki/File:Level_D1_Concrete_Staircase_(Unsplash).jpg) contrasts small perforations with long joints, lettering and the changing pitch of concrete stairs.
+- [Tomasz Rynkiewicz's cornice](https://commons.wikimedia.org/wiki/File:Corner_of_building_and_windows_(Unsplash).jpg) has an acute tip and peeling plaster. [Samuel Zeller's white walls](https://commons.wikimedia.org/wiki/File:White_Bauhaus_architecture_(Unsplash).jpg) have smooth curves and slim bands of glazing.
+- [Darius Soodmand's bicycle](https://commons.wikimedia.org/wiki/File:Bike_against_brick_wall_(Unsplash).jpg) needs separation between thin spokes and mortar. Extra revolutions of the pen kept background highlights from crossing both tires in the directed drawing.
+- [Colin McLaughlin's backlit stairs](https://commons.wikimedia.org/wiki/File:Stairs_and_handrails.jpg) and [Alexander Andrews's white bicycle](https://commons.wikimedia.org/wiki/File:Bike_with_window_and_ivy_(Unsplash).jpg) provide complementary checks on opposing light conditions. Inspected the directed studies and kept these two out of the initial quick adjustments. They belong to the validation set.
+
+Find luminance transitions at two scales. Thin each ridge on its dominant axis to avoid competing paths on a diagonal. Interpolate the peak, then join only reciprocal candidates with similar signed normals and measured support. On sharp turns break the tangent. Fit cubic handles to the chord-length samples with least squares. Split at excessive deviation and overlap tapered ends within a section. A loop may close only if its measured links form a cycle.
+
+A narrow wire can be thinner than the filter. Separately follow dark centers with lighter flanks, checking the centerline between samples and again at wider offsets. An early near-only pass linked the perforations into spurious diagonal scratches. The wider check rejected most of them. The isolated layer still misses some spokes against uneven mortar.
+
+A first centered pass actually degraded position. Across the eight measured scenes, mean offset rose from .437 to .573 study pixel. Deposit ink to the dark side and recover a narrow highlight on the light side instead. Both strengths respond to the sampled values. The custom pen, dry nib, layer list, replay and exports see the result as ordinary strokes. In Person with Preserve expression, test the whole cubic hull before adding a stroke. An uncertain face disables the pass.
+
+### Registered edge checks
+
+`lab/edge-strips.mjs` samples bands drawn on eight photographs. Within three pixels of each prescribed position, locate the strongest signed transition across the normal. Ignore contrast under .105. Look up to two pixels to either side for a matching transition in the drawing. Count a hit at contrast ≥ .23 within 1.25 study pixels. Offset is the absolute peak shift with a two-pixel penalty for a missing edge. Longest miss is the longest consecutive run of eligible samples without a hit on one band. The means weight photographs equally. A directed drawing may deliberately omit a photographed boundary. Use the measurements for registration and continuity. Assess aesthetic quality separately.
+
+There were 11,537 eligible positions. A gap is a consecutive miss of at least four positions.
+
+| Eight measured scenes | Directed | Universal | Subject | Connected edges |
+| --- | ---: | ---: | ---: | ---: |
+| Hit rate | .766 | .940 | .931 | .964 |
+| Mean offset, px | .746 | .450 | .437 | .290 |
+| Gaps per picture | 18.00 | 3.38 | 4.50 | 1.63 |
+| Longest miss per picture | 49.00 | 11.88 | 13.75 | 7.13 |
+| Contrast | .492 | .585 | .570 | .635 |
+
+All eight improved on both hit rate and position over their subject setting. The longest miss shrank in seven and held at seven positions on the white bicycle. The mean MS-SSIM against the photograph went from .6595 to .6601. Against the directed drawing it **fell** from .7542 to .7465. The greatest disagreements are on the perforated panels and brick wall. Both are more emphatic than the selective drawings. Leave the feature opt-in and check the surroundings before printing.
+
+Five portraits with Preserve expression were also inspected. The concentrated gaze and closed eyes gave no reliable anchor set and stayed byte-identical. The largest eye or mouth centroid shift in the other three was .0014 study pixel or less. The closed-lip value problem remains separate. Additional tests cover interrupted one-pixel wires, masks, parallel gaps, a sharp corner, dotted fields and circles across four radii and three edge softnesses. A browser test isolates the new layer, hides it and reloads the saved settings with a sampled pen, manual edit, hidden Shadows and a graphite tip.
+
+```sh
+npm run references
+export CASES=flight,corner,arcade,bicycle,landing,ivy,car,window,beacon,rocket,tension,exhale,brim,jemison,fisher,table
+PROOF=1 npm run lab -- edge-proof
+# Check the directed views before running the variants.
+EXPRESSION=1 npm run lab -- edge-base
+EXPRESSION=1 CONTOURS=1 npm run lab -- edge-proposal
+npm run edges -- reports/*-edge-base-* reports/*-edge-proposal-*
+unset CASES
+```

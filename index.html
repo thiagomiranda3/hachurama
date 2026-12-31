@@ -143,6 +143,15 @@
             >
             <small id="tipInfo">Vary the line with speed and lift the tip gently.</small>
           </div>
+          <div id="contourPanel">
+            <label class="inline"
+              ><input id="contours" type="checkbox" aria-describedby="contourInfo" /> Connected
+              edges</label
+            >
+            <small id="contourInfo"
+              >Trace long curves, corners and fine wires in a separate layer.</small
+            >
+          </div>
           <div id="expressionPanel" hidden>
             <label class="inline"><input type="checkbox" id="expression" /> Preserve expression</label
             ><small id="expressionInfo">For a single, front-facing portrait.</small>
@@ -311,6 +320,7 @@
         <details id="layerPanel">
           <summary>Drawing layers</summary>
           <div class="transport" id="layerList"></div>
+          <button class="text" data-zoom="edges" id="inspectEdges" hidden>Inspect edges alone</button>
           <div class="balanceHead">
             <strong>Line balance</strong>
             <button id="balanceReset" class="text">Reset balance</button>

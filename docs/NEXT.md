@@ -44,7 +44,9 @@ This review covers published features. It is not a timed trial or a claim about 
 
 ## Second priority · Refine the drawing
 
-- [ ] **P07 · Continuous contours.** Extract coherent curves at multiple scales. Reject texture fragments, keep narrow gaps and turn sharply at real corners. Compare edge continuity and displacement on architecture, vehicles and faces.
+[Connected edge tests](EXPERIMENTS.md#connected-edges--2026-12-31) cover P07.
+
+- [x] **P07 · Continuous contours.** Extract coherent curves at multiple scales. Reject texture fragments, keep narrow gaps and turn sharply at real corners. Compare edge continuity and displacement on architecture, vehicles and faces.
 - [ ] **P08 · Crosshatch direction.** Allow selective control of crossing strokes. Keep the original flow where neighboring evidence is strong. Compare direction, blank paper and shadow depth on skin, cloth and reflective metal.
 - [ ] **P09 · Local guidance.** Make a direction gesture fan out across a bounded region. Avoid crossing strong image boundaries. Add reversible protection and preview the affected area before committing a change.
 - [ ] **P10 · Reusable looks.** Use a small local settings file across other photos. Omit crop, focus coordinates, brush paths, dimensions, names and sampled pen by default. Compare multiple approaches on the same input before committing to a long pass.
@@ -58,8 +60,9 @@ This review covers published features. It is not a timed trial or a claim about 
 - [ ] **P15 · Local series.** Process a bounded group of uploads sequentially with cancellation, progress and error isolation. Reproduce a single-image run, keep names out of settings and release each decoded image.
 - [ ] **P16 · Independent review.** Reserve unrelated public-domain photos across difficult subjects. Run the shipped methods without tuning on these controls. Publish a short assessment of where each option helps and where Universal remains preferable.
 
-
 ## Follow-up observations
 
 - [ ] **P17 · Light midtones in portraits.** Test the lower lip in the concentrated front view and a second, independently sourced portrait. Recover the faint internal value of a closed lip while preserving bright teeth, moist highlights, skin texture and closed eyelids. Check compact reflections in a pale animal and glass as controls. Keep ambiguous expressions unchanged and never add mouth geometry.
 - [ ] **P18 · Broken water near shore.** Shorten oversized crossing strokes in the transition from open water to bright foam. Retain the actual direction of the breaker, the thin lip of a dark wave, shore texture and reflections. Check at least two new water surfaces plus a dry textured ground. Avoid flattening the existing surf study.
+- [ ] **P19 · Repeating backgrounds.** In a scene with a high-contrast wall, reduce the visual weight of short repeating marks behind a more continuous foreground object. Check the black bicycle, two new layered scenes and the staircase sign. Preserve wheel spokes, a genuine repeating facade and fabric texture. Test with Connected edges both on and off.
+- [ ] **P20 · Broad automotive reflections.** Compare smooth metal in sun and deep shade. Preserve the broad brightness gradient on painted panels, chrome and the windshield. Keep the shape of the headlamps and avoid diagonal scratches across glass. Include optically similar non-vehicle controls.
