@@ -73,6 +73,8 @@ export function inkDialog(
   const submit = $<HTMLButtonElement>('saveInk'),
     status = $('inkStatus'),
     image = $<HTMLImageElement>('inkProof');
+  const pencil = sketch.nib === 'colored pencil';
+  $('inkHeading').textContent = pencil ? 'Transparent drawing' : 'Transparent ink';
   const controls = $('inkGrounds').querySelectorAll('button');
   const session = new AbortController(),
     { signal } = session;
@@ -89,9 +91,11 @@ export function inkDialog(
     const paper = ground === 'dark' ? '#1e283f' : ground === 'white' ? '#ffffff' : '#e7eaf0';
     const difference = toneDifference({ ink: colors(color).ink, paper });
     $('inkContrast').textContent =
-      Math.abs(difference) < 52
-        ? 'Low contrast. Try ' + (ground === 'dark' ? 'lighter' : 'darker') + ' ink in the studio.'
-        : 'Backgrounds are for preview only.';
+      sketch.nib === 'colored pencil'
+        ? 'Use light backgrounds to see the full pencil palette.'
+        : Math.abs(difference) < 52
+          ? 'Low contrast. Try ' + (ground === 'dark' ? 'lighter' : 'darker') + ' ink in the studio.'
+          : 'Backgrounds are for preview only.';
   }
   for (const button of controls) button.addEventListener('click', () => select(button), { signal });
   select(controls[0]);
@@ -102,9 +106,9 @@ export function inkDialog(
     $('inkLayers').textContent = visible.length ? visible.map((layer) => layer.name).join(' · ') : '';
     const kind = format.value as InkFile;
     const copy = {
-      png: 'Save the complete visible ink on a transparent background.',
+      png: 'Save the visible drawing on a transparent background.',
       ora: 'Open the editable stack in an OpenRaster editor.',
-      zip: 'Includes the finished ink and numbered PNGs. Place 01 at the bottom.',
+      zip: 'Includes the finished drawing and numbered PNGs. Place 01 at the bottom.',
     };
     $('inkExplanation').textContent =
       copy[kind] +

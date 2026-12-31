@@ -1,10 +1,10 @@
 {
   "name": "hachurama",
-  "version": "3.34.0",
+  "version": "3.35.0",
   "private": true,
   "type": "module",
   "license": "MIT",
-  "description": "Deterministic pen and ink drawing in your browser",
+  "description": "Deterministic ink and colored pencil drawing in your browser",
   "engines": {
     "node": ">=22.18"
   },
@@ -23,6 +23,8 @@
     "transfer": "node lab/fetch.mjs --scans && node lab/transfer.mjs",
     "scans": "node lab/fetch.mjs --scans && node lab/scan-study.mjs",
     "ink": "node lab/fetch.mjs --marks && node lab/measure-ink.mjs",
+    "pencils": "node lab/check-pencils.mjs",
+    "pencil:sample": "node lab/pencil-sample.mjs",
     "swatches": "node lab/swatches.mjs",
     "filters": "node lab/filters.mjs",
     "locate": "node lab/locate.mjs",

@@ -153,3 +153,19 @@ test('a natural tip uses cubic caps, even-odd graphite gaps and aligned vector f
   near(first[5], path[k + 3], 0.0006);
   assert.ok(stream.includes(' f*\n'));
 });
+
+test('the pencil PDF paints actual pigment values and lifts back to tinted paper', async () => {
+  const art = specimen('colored pencil');
+  const palette = [5, 12, 24, 3];
+  for (let i = 0; i < 4; i++) art.points[11 * i + 10] = palette[i];
+  const { stream, tiles, head } = await inspect(art, { ink: '#123456', paper: '#fff1d4' });
+  assert.equal(tiles.length, 3);
+  assert.doesNotMatch(head, /\/Image|\/Metadata/);
+  for (const code of ['ffcc09', '244db2', '938984', 'fff1d4']) {
+    const rgb = code
+      .match(/../g)
+      .map((v) => String(Math.round((parseInt(v, 16) * 1e8) / 255) / 1e8))
+      .join(' ');
+    assert.ok(stream.includes(rgb + ' rg'), code);
+  }
+});

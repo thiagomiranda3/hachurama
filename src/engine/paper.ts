@@ -9,6 +9,7 @@ export const opacity: Record<Nib, number> = {
   fountain: 0.082,
   gel: 0.16,
   graphite: 0.367,
+  'colored pencil': 0.31,
 };
 
 type Pattern = { width: number; height: number; diameter: number; fibers: Int16Array };

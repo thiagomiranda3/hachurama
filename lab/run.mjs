@@ -1,3 +1,5 @@
+import { plates } from './pencil-plans.mjs';
+import { proof as pencilProof } from './pencil-proof.mjs';
 import { transversal } from './swell-metrics.mjs';
 import { guided } from './guide-trials.mjs';
 import { crossingAngles } from '../src/engine/crossing.ts';
@@ -49,6 +51,16 @@ const modified = Boolean(
     encoding: 'utf8',
   }).trim(),
 );
+const colored = process.env.PENCILS === '1';
+if (colored && (!process.env.CASES || process.env.REVIEW === '1' || process.env.BLIND === '1'))
+  throw Error('Name the directed color plates with CASES.');
+if (colored) {
+  for (const id of process.env.CASES.split(',')) {
+    const entry = cases.find((s) => s.id === id);
+    if (!entry || entry.split === 'blind' || !Object.hasOwn(plates, id))
+      throw Error('No eligible directed color plate for ' + id);
+  }
+}
 const compareAs = process.env.COMPARE_AS;
 if (
   compareAs &&
@@ -61,6 +73,7 @@ if (
   throw Error('Choose an explicit subject with named, non-blind studies.');
 const manifest = {
   compareAs,
+  instrument: colored ? 'colored pencil' : undefined,
   hash,
   sourceDigest,
   modified,
@@ -203,16 +216,26 @@ for (const study of review?.entries ?? cases) {
       }
   }
   const base = original(directed, w, h, manifest.settings);
-  const reference = assist(study, base);
-  if (process.env.PROOF === '1' || review) {
+  const reference = colored
+    ? pencilProof(study, base, directed, manifest.settings.seed)
+    : assist(study, base);
+  const paintReference = colored ? paint : paintOriginal;
+  if (process.env.PROOF === '1' || review || (colored && process.env.REVIEW_PROOF)) {
     const c = createCanvas(reference.w * 2, reference.h * 2);
-    paintOriginal(c, reference, 2400);
+    paintReference(c, reference, 2400);
     if (process.env.PROOF === '1') {
       await save(c, id + '-proof');
       continue;
     }
-    await review.verify(study, c);
-    row.methods = review.trials(subject);
+    if (colored) {
+      const proof = await readFile(process.env.REVIEW_PROOF + '/' + id + '-proof.png');
+      if (!proof.equals(c.toBuffer('image/png')))
+        throw Error('Color proof changed for ' + id + '. Inspect it again.');
+      row.proofDigest = createHash('sha256').update(proof).digest('hex');
+    } else {
+      await review.verify(study, c);
+      row.methods = review.trials(subject);
+    }
   }
   const images = [photo],
     zooms = [crop(photo, roi, roi[2] * 4, roi[3] * 4)];
@@ -223,6 +246,7 @@ for (const study of review?.entries ?? cases) {
       variant === 'assisted'
         ? reference
         : render({
+            instrument: manifest.instrument ?? 'ballpoint',
             style: variant === 'universal' ? 'realistic' : manifest.style,
             lightTones: variant !== 'universal' && manifest.lightTones,
             expression: variant !== 'universal' && manifest.expression,
@@ -255,7 +279,7 @@ for (const study of review?.entries ?? cases) {
     fields = undefined;
     const elapsed = performance.now() - start;
     const canvas = createCanvas(1, 1);
-    const painter = variant === 'assisted' ? paintOriginal : paint;
+    const painter = variant === 'assisted' ? paintReference : paint;
     painter(canvas, art, 2100);
     const ratio = 2100 / Math.max(art.w, art.h);
     const frame = [art.margin, art.margin, art.w - art.margin * 2, art.h - art.margin * 2].map(
@@ -374,6 +398,7 @@ for (const study of review?.entries ?? cases) {
           'Assisted',
           'Universal',
           (manifest.style === 'realistic' ? subject : subject + ' · ' + manifest.style) +
+            (colored ? ' · pencils' : '') +
             (manifest.coat ? ' · strands' : '') +
             (manifest.balance ? ' · line balance' : '') +
             (manifest.guidance ? ' · ' + manifest.guidance : '') +

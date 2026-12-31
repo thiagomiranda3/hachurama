@@ -1,10 +1,12 @@
 # Hachurama
 
-[**Try the live studio →**](https://thiagomiranda3.github.io/hachurama/)
+[**Try colored pencils →**](https://thiagomiranda3.github.io/hachurama/?medium=pencil) · [**Open the ink studio →**](https://thiagomiranda3.github.io/hachurama/)
 
-Turn a photograph into an editable pen drawing. Drop a JPG, PNG or WebP, paste from the clipboard, or choose **Try the sample**. Compare the result to the original or to a separate reference drawing. Export a 4,800 px PNG, a vector SVG, a print-ready PDF or a JSON recipe.
+Turn a photograph into an editable pen or colored pencil drawing. Drop a JPG, PNG or WebP, paste from the clipboard, or choose **Try the sample**. Compare the result to the original or to a separate reference drawing. Export a 4,800 px PNG, a vector SVG, a print-ready PDF or a JSON recipe.
 
-[![Blue ink study of Chelsea](public/ink.webp)](https://thiagomiranda3.github.io/hachurama/)
+| Colored pencil | Blue ink |
+| --- | --- |
+| [![Colored pencil drawing of Chelsea](public/pencil.webp)](https://thiagomiranda3.github.io/hachurama/?medium=pencil) | [![Blue ink study of Chelsea](public/ink.webp)](https://thiagomiranda3.github.io/hachurama/) |
 
 ## How it works
 
@@ -28,10 +30,11 @@ Find the running version beside **Source on GitHub** on the welcome screen. Ever
 
 ## License and sample
 
-[MIT](LICENSE) for the software. [Chelsea](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea) is a photograph by Stefan van der Walt dedicated to the public domain under CC0. The [source photo](https://github.com/scikit-image/scikit-image/blob/v0.24.0/skimage/data/chelsea.png) and its ink rendering are the included studio example. The [independent review](docs/REVIEW.md), [animal comparisons](docs/OUTLINES.md), [portrait details](docs/VALUES.md), [wave studies](docs/WAVES.md) and [wall comparisons](docs/PATTERNS.md) credit the CC0 photographs in the documentation.
+[MIT](LICENSE) for the software. [Chelsea](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea) is a photograph by Stefan van der Walt dedicated to the public domain under CC0. The [source photo](https://github.com/scikit-image/scikit-image/blob/v0.24.0/skimage/data/chelsea.png) and both drawings above are the included studio example. The [pencil studies](docs/PENCILS.md) include sources and evaluation notes. The [independent review](docs/REVIEW.md), [animal comparisons](docs/OUTLINES.md), [portrait details](docs/VALUES.md), [wave studies](docs/WAVES.md) and [wall comparisons](docs/PATTERNS.md) credit the CC0 photographs in the documentation.
 
 ## Studio controls
 
+- **Colored pencil** builds up each hue with strokes from 24 pencils. Choose it before opening a photo or switch in Settings. Try **Realistic** first. Adjust **Pencil pressure** for a softer or richer drawing. The bars show relative use of each pencil. Change **Paper color** for a warm or cool base. In **Drawing layers**, hide **Base**, **Color** or **Glaze** to inspect the remaining marks. Stipple, Continuous, Technical and Minimal color the individual marks without the three extra passes. [Read how the pencils work](docs/PENCILS.md).
 - **Draw a series** converts up to 12 photos one at a time. Open it directly or drop several photos. Start from the studio to carry over the look, pen choice, line balance, colors and visible layers. Set subject, framing and quality for the group. Each photo gets its own frame and no manual brushwork. Stop, save the finished PNGs or resume. A failed photo leaves a gap in the numbering. The ZIP can include a shared settings file. Keep it private if you include pen measurements. Save before closing the dialog. The queue exists only in memory.
 - **Compare details** aligns the photo to the drawing. Drag the divider, use the wheel or pinch to zoom, then drag the image to pan. With the divider focused, use arrows to move it, Home and End to reveal either side, + or − for zoom and Shift with arrows for panning. Fit shows the complete comparison area.
 - **Custom ink and paper** accepts six-digit hex colors and native color pickers. Try Cream, Mist or a custom paper. Swap the two colors for light ink on a dark ground. This reverses the tones. The drawing and replay order stay fixed. Highlights reveal the selected paper. The colors are carried by settings, looks and exports.

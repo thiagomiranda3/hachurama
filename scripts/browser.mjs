@@ -1,3 +1,4 @@
+import { checkPencils } from './check-pencils.mjs';
 import { checkPatterns } from './check-patterns.mjs';
 import { checkTones } from './check-tones.mjs';
 import { checkSeries } from './check-series.mjs';
@@ -346,6 +347,7 @@ try {
   await checkSeries(page, ready, digest, save);
   await checkTones(page, ready, digest, save);
   await checkPatterns(page, ready, digest, save);
+  await checkPencils(page, site, ready, digest, save);
   await page.click('#viewModes [data-show="both"]');
   for (const selector of ['#workPanel', '#example']) {
     await page.waitForSelector(selector);

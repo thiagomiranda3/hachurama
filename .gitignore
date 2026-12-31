@@ -18,6 +18,7 @@ reports/
 *.webp
 !public/chelsea.png
 !public/ink.webp
+!public/pencil.webp
 !public/icon.svg
 !docs/review/alert-strip.webp
 !docs/review/longwave-strip.webp
@@ -37,3 +38,5 @@ reports/
 !docs/review/shutterbike-detail.webp
 !docs/review/garage-detail.webp
 !docs/review/brickrow-detail.webp
+!docs/review/macaw-pencils.webp
+!docs/review/blush-pencils.webp

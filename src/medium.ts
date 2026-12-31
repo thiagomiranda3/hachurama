@@ -1,0 +1,102 @@
+import { pencils } from './engine/pigments.ts';
+import type { Options, Sketch } from './engine/types.ts';
+
+const $ = (id: string) => document.getElementById(id)!;
+const pencil = 'colored pencil';
+
+export function mediumPanel(change: (item: Options['instrument']) => void) {
+  const welcome = $('welcomeMedium').querySelectorAll('button');
+  const tools = $('studioMedium').querySelectorAll('button');
+  const image = $('exampleAuto') as HTMLImageElement;
+  const inkSource = image.src,
+    note = $('mediumNote').textContent;
+  let selected = new URL(location.href).searchParams.get('medium') === 'pencil';
+  let previous: Options['instrument'] = 'ballpoint';
+  const active = (b: HTMLButtonElement, on: boolean) =>
+    b.setAttribute('aria-pressed', String((b.dataset.medium === 'pencil') === on));
+
+  function example() {
+    for (const button of welcome) active(button, selected);
+    image.src = selected ? import.meta.env.BASE_URL + 'pencil.webp' : inkSource;
+    image.alt = selected ? 'Chelsea drawn with colored pencils' : 'Chelsea drawn in blue ink';
+    $('exampleCaption').textContent = selected ? 'Colored pencil drawing' : 'Pen drawing';
+    $('mediumTitle').textContent = selected ? 'Photo to pencil' : 'Photo to ink';
+    $('mediumNote').textContent = selected
+      ? 'Build up color with 24 pencils, from a light first pass to the finest details.'
+      : note;
+  }
+  example();
+  for (const button of welcome)
+    button.onclick = () => {
+      selected = button.dataset.medium === 'pencil';
+      example();
+      const url = new URL(location.href);
+      if (selected) url.searchParams.set('medium', 'pencil');
+      else url.searchParams.delete('medium');
+      history.replaceState(history.state, '', url);
+    };
+  for (const button of tools)
+    button.onclick = () => change(button.dataset.medium === 'pencil' ? pencil : previous);
+  const bars = pencils.map(([name, hex], i) => {
+    const bar = document.createElement('span');
+    bar.title = name;
+    bar.style.backgroundColor = hex;
+    if (i !== 3) $('swatches').append(bar);
+    return bar;
+  });
+  return {
+    get start(): Options['instrument'] {
+      return selected ? pencil : 'ballpoint';
+    },
+    sync({ instrument, style }: Options) {
+      const colored = instrument === pencil;
+      if (!colored) previous = instrument;
+      for (const b of tools) active(b, colored);
+      tools[0].lastChild!.textContent = previous === 'graphite' ? 'Graphite' : 'Ink';
+      $('inkCaption').hidden =
+        $('colors').hidden =
+        $('inkChoice').hidden =
+        $('swapInk').hidden =
+          colored;
+      $('pencilBox').hidden = !colored;
+      $('drawingCaption').textContent = colored
+        ? 'Colored pencil drawing'
+        : instrument === 'graphite'
+          ? 'Graphite drawing'
+          : 'Pen drawing';
+      $('clearCaption').textContent = colored
+        ? 'Transparent drawing & layers'
+        : 'Transparent ink & layers';
+      $('paperTitle').textContent = colored ? 'Paper color' : 'Custom ink and paper';
+      $('paletteExample').classList.toggle('multicolor', colored);
+      document.querySelector('label[for="ink"]')!.firstChild!.textContent = colored
+        ? 'Pencil pressure'
+        : 'Ink density';
+      $('pencilNote').textContent = ['stipple', 'technical', 'minimal', 'continuous'].includes(style)
+        ? 'This style colors individual marks. Choose Realistic for layered shading.'
+        : 'Base, Color and Glaze can be switched off in Drawing layers.';
+    },
+    count(art: Sketch) {
+      if (art.nib !== pencil) return;
+      const usage = new Float64Array(pencils.length),
+        p = art.points;
+      for (let i = 0; i < p.length; i += 11) {
+        const index = p[i + 10];
+        if (index !== 3)
+          usage[index] += p[i + 9] * p[i + 8] * Math.hypot(p[i + 6] - p[i], p[i + 7] - p[i + 1]);
+      }
+      const peak = Math.max(1, ...usage),
+        used = [];
+      for (const [i, value] of usage.entries()) {
+        if (value > 0) used.push(pencils[i][0]);
+        bars[i].style.height = 6 + 19 * Math.sqrt(value / peak) + 'px';
+        bars[i].style.opacity = value > 0 ? '1' : '.18';
+      }
+      $('pencilCount').textContent = used.length + ' of 24 pencils in use';
+      $('swatches').setAttribute(
+        'aria-label',
+        used.length ? used.join(', ') : 'No colored strokes visible',
+      );
+    },
+  };
+}

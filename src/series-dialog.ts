@@ -53,8 +53,12 @@ export function seriesDialog(
   const { settings } = base;
   $('seriesSource').textContent = studio ? 'Current studio settings' : 'Studio defaults';
   $('seriesLook').textContent =
-    [settings.style, settings.instrument, settings.finish, labelFor(base.color)].join(' · ') +
-    (base.hidden.length ? ' · ' + base.hidden.length + ' hidden layers' : '');
+    [
+      settings.style,
+      settings.instrument,
+      settings.finish,
+      labelFor(base.color, settings.instrument),
+    ].join(' · ') + (base.hidden.length ? ' · ' + base.hidden.length + ' hidden layers' : '');
   setOptions(subject, choices.subject, settings.subject);
   setOptions(quality, choices.quality, settings.quality);
   frame.value = settings.autoFrame ? 'auto' : settings.scene ? 'full' : 'center';

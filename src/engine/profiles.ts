@@ -123,6 +123,7 @@ export const instruments = {
   'india ink': [1.48, 1.33, 0.84],
   fountain: [1.22, 1.09, 1.16],
   graphite: [1.48, 0.63, 1.32],
+  'colored pencil': [1, 1, 0],
 } as const;
 export const styles = [
   'realistic',
@@ -293,6 +294,7 @@ export function finishStrokes(
     }
     if (
       (!settings.natural || style === 'stipple') &&
+      instrument !== 'colored pencil' &&
       instrument !== 'ballpoint' &&
       instrument !== 'dry ballpoint'
     ) {

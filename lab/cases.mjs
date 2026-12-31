@@ -1,3 +1,4 @@
+import { pencilRefs } from './pencil-refs.mjs';
 import { patternStudies } from './pattern-studies.mjs';
 import { roadStudies } from './road-studies.mjs';
 import { tidalStudies } from './tidal-studies.mjs';
@@ -68,6 +69,7 @@ export const cases = catalog([
   ...coats,
   ...edgeStudies,
   ...patternStudies,
+  ...pencilRefs,
   ...guideStudies,
   ...crossStudies,
   ...lineStudies,

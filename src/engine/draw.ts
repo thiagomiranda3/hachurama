@@ -1,3 +1,4 @@
+import { coloredPencil } from './pencils.ts';
 import { subdue } from './pattern.ts';
 import { breakers } from './breakers.ts';
 import { lightTones } from './light-tones.ts';
@@ -72,7 +73,7 @@ export function draw(
     const margin = round((52 * opts.side) / 1376);
     const density = opts.instrument === 'graphite' ? 0.72 : opts.instrument === 'fineliner' ? 0.82 : 1;
     for (let i = 0; i < points.length; i += 11) points[i + 8] *= density;
-    return {
+    const art: Sketch = {
       continuous: true,
       points,
       margin,
@@ -85,6 +86,8 @@ export function draw(
       iterations: [],
       layers: [{ name: 'Structure', end: points.length / 11 }],
     };
+    if (opts.instrument === 'colored pencil') coloredPencil(art, data, W, H, f, fields, opts);
+    return art;
   }
   // Use the same style and instrument as Universal on an uncertain portrait.
   const protect = opts.expression && options.subject === 'person';
@@ -504,7 +507,10 @@ export function draw(
         };
       }
     }
-    if (opts.instrument === 'dry ballpoint') sketch = dryPen(sketch, opts.seed);
+    if (opts.instrument === 'colored pencil') {
+      progress('Layering colored pencils');
+      coloredPencil(sketch, data, W, H, f, fields, pressureSettings);
+    } else if (opts.instrument === 'dry ballpoint') sketch = dryPen(sketch, opts.seed);
     else if (opts.natural && opts.style !== 'stipple') {
       sketch.nib = opts.instrument;
       inkResponse(sketch.points, opts.instrument);

@@ -188,6 +188,9 @@ export function edit(base: Sketch, marks: Mark[], indexed = true, context: EditC
 }
 
 export const layerNames = [
+  'Base',
+  'Color',
+  'Glaze',
   'Texture',
   'Shadows',
   'Structure',

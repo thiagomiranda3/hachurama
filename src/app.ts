@@ -5,6 +5,7 @@ import { studioStart } from './engine/series.ts';
 import { checkPhoto, readPixels } from './photo.ts';
 import { inkDialog } from './ink-dialog.ts';
 import { printDialog } from './print.ts';
+import { mediumPanel } from './medium.ts';
 import { colorPanel } from './colors.ts';
 import { labelFor } from './engine/colors.ts';
 import { crossingAngles } from './engine/crossing.ts';
@@ -203,9 +204,10 @@ async function openFile(file: File | undefined, asReference = false) {
     $('thumb').src = $('focusImg').src = url;
     $('name').textContent = file.name;
     $('name').title = file.name;
+    const inStudio = working();
     screen(true);
     show('results', 'auto');
-    reset(true);
+    reset(true, inStudio);
   } catch (err) {
     URL.revokeObjectURL(url);
     notice(
@@ -218,7 +220,9 @@ async function openFile(file: File | undefined, asReference = false) {
 function startSeries(files: File[] = []) {
   if (locked || document.querySelector('dialog[open]')) return;
   const studio = working();
-  seriesDialog(studio ? currentState() : studioStart(), studio, files, download);
+  const state = studio ? currentState() : studioStart();
+  if (!studio) state.settings.instrument = media.start;
+  seriesDialog(state, studio, files, download);
 }
 $('startSeries').onclick = $('studioSeries').onclick = () => startSeries();
 function openSelection(files: File[]) {
@@ -347,13 +351,14 @@ for (const key of controls) {
   label.append(select);
   $('profiles').append(label);
 }
-function reset(newPhoto = false) {
+function reset(newPhoto = false, workingBeforeOpen = false) {
   if (newPhoto) pens.newPhoto();
   else pens.set();
   setLayers([]);
   balance.set();
   adjustments.set([]);
-  settings = { ...defaults };
+  const medium = !newPhoto || workingBeforeOpen ? settings.instrument : media.start;
+  settings = { ...defaults, instrument: medium === 'colored pencil' ? medium : defaults.instrument };
   color = 'blue';
   for (const [id] of ranges) {
     $(id).value = '100';
@@ -383,6 +388,11 @@ for (const b of buttons('scenes'))
     settings.scene = b.dataset.scene === '1';
     render();
   };
+const media = mediumPanel((instrument) => {
+  if (instrument === settings.instrument) return;
+  settings.instrument = instrument;
+  render();
+});
 const inks = colorPanel((next) => {
   color = next;
   if (art) preview();
@@ -456,7 +466,7 @@ function readRevision() {
   return {
     sketch: art,
     color,
-    summary: [art.subject, settings.style, labelFor(color)].join(' · '),
+    summary: [art.subject, settings.style, labelFor(color, settings.instrument)].join(' · '),
     state: currentState(),
   };
 }
@@ -565,6 +575,7 @@ function preview(previous?: Sketch) {
     paint($('picture'), art, 1850, color);
   replay(art, color);
   balance.update(art);
+  media.count(art);
   updateSubjectTips(art.subject);
   $('penProtection').textContent =
     art.protectedFace === null
@@ -599,7 +610,11 @@ function preview(previous?: Sketch) {
     previousEnd = layer.end;
   }
   for (const el of layerInputs)
-    if (['Edges', 'Strands', 'Flyaways', 'Midtones', 'Spokes'].includes(el.value))
+    if (
+      ['Base', 'Color', 'Glaze', 'Edges', 'Strands', 'Flyaways', 'Midtones', 'Spokes'].includes(
+        el.value,
+      )
+    )
       el.parentElement!.hidden = !passes.some((layer) => layer.name === el.value);
   $('inspectEdges').hidden = !edgeCount || hiddenLayers.includes('Edges');
   $('crossingInfo').textContent = !settings.crossing
@@ -670,7 +685,7 @@ function preview(previous?: Sketch) {
       : 'No reliable strands found. Kept the original lines.';
   $('surfaceInfo').textContent =
     art.materialConfidence === undefined
-      ? 'Adjust ink to local texture and light.'
+      ? 'Adjust strokes to local texture and light.'
       : 'Texture confidence · ' + Math.round(100 * art.materialConfidence) + '%';
   const labels: Record<string, string> = {
     skin: 'soft hatching',
@@ -701,7 +716,8 @@ function preview(previous?: Sketch) {
     ' strokes · ' +
     (art.isolated ? 'Portrait' : 'Full photo') +
     ' · ' +
-    art.subject;
+    art.subject +
+    (art.nib === 'colored pencil' ? ' · colored pencil' : '');
   const ratio = 4800 / Math.max(art.w, art.h);
   $('metadata').textContent =
     'PNG ' + Math.round(art.w * ratio) + ' × ' + Math.round(art.h * ratio) + ' px · vector SVG';
@@ -726,9 +742,13 @@ $('cancel').onclick = () => {
 function render(delay = 0) {
   adjustments.cancel();
   updateSubjectTips();
+  media.sync(settings);
+  inks.medium(settings.instrument === 'colored pencil');
   natural.checked = !!settings.natural;
   $('naturalPanel').hidden =
-    ['stipple', 'continuous'].includes(settings.style) || settings.instrument === 'dry ballpoint';
+    ['stipple', 'continuous'].includes(settings.style) ||
+    settings.instrument === 'dry ballpoint' ||
+    settings.instrument === 'colored pencil';
   $('tipInfo').textContent = nibDescriptions[settings.instrument];
   adaptive.checked = !!settings.adaptive;
   surfaceLines.checked = !!settings.surfaceLines;
@@ -959,7 +979,8 @@ $('pdf').onclick = () => {
 function openInk(layers = false) {
   if (!art || !input || locked) return;
   const base = input.base;
-  inkDialog(art, color, layers, (blob, format) => download(blob, format, base + ' - Ink'));
+  const suffix = art.nib === 'colored pencil' ? ' - Colored pencil' : ' - Ink';
+  inkDialog(art, color, layers, (blob, format) => download(blob, format, base + suffix));
 }
 $('exportInk').onclick = () => openInk();
 $('exportLayers').onclick = () => openInk(true);

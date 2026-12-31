@@ -17,7 +17,8 @@ export function colorPanel(change: (color: Color) => void) {
   const help = document.getElementById('paletteHint')!;
   const options = document.querySelectorAll<HTMLButtonElement>('#colors button');
   const stock = document.querySelectorAll<HTMLButtonElement>('[data-stock]');
-  let current: Color = 'blue';
+  let current: Color = 'blue',
+    pencil = false;
   function sync(value: Color) {
     const pair = colors(value);
     current = value;
@@ -37,8 +38,9 @@ export function colorPanel(change: (color: Color) => void) {
       field.removeAttribute('aria-invalid');
     }
     const difference = toneDifference(pair);
-    help.textContent =
-      Math.abs(difference) < 58
+    help.textContent = pencil
+      ? 'Light paper keeps the pencil colors vivid. The sheet also applies to exports.'
+      : Math.abs(difference) < 58
         ? 'Low contrast. Light strokes may disappear.'
         : difference > 0
           ? 'Light ink reverses the tones. The strokes stay in place.'
@@ -80,5 +82,13 @@ export function colorPanel(change: (color: Color) => void) {
     };
   }
   sync(current);
-  return { sync };
+  return {
+    sync,
+    medium(colored: boolean) {
+      if (colored !== pencil) {
+        pencil = colored;
+        sync(current);
+      }
+    },
+  };
 }

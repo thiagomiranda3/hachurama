@@ -7,7 +7,7 @@
       http-equiv="Content-Security-Policy"
       content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' blob:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"
     />
-    <title>Hachurama · Pen & ink studio</title>
+    <title>Hachurama · Pen & colored pencil studio</title>
     <link rel="stylesheet" href="/src/style.css" />
     <link rel="icon" href="/icon.svg" />
   </head>
@@ -45,9 +45,19 @@
     <main>
       <aside id="welcome">
         <div class="intro">
-          <div class="kicker">Pen & ink studio</div>
-          <h1>Photo to ink</h1>
-          <p>Turn a photo into a pen drawing with tapered strokes and layered crosshatching.</p>
+          <div class="kicker">Pen &amp; pencil studio</div>
+          <h1 id="mediumTitle">Photo to ink</h1>
+          <p id="mediumNote">
+            Turn a photo into a pen drawing with tapered strokes and layered crosshatching.
+          </p>
+        </div>
+        <div class="modes media" id="welcomeMedium" role="group" aria-label="Drawing medium">
+          <button type="button" data-medium="ink" aria-pressed="true">
+            <i aria-hidden="true"></i>Ink
+          </button>
+          <button type="button" data-medium="pencil" aria-pressed="false">
+            <i aria-hidden="true"></i>Colored pencil
+          </button>
         </div>
         <div class="drop">
           <svg viewBox="0 0 48 48" class="big">
@@ -99,7 +109,7 @@
                 <svg><use href="#open" /></svg>
               </button>
             </div>
-            <figcaption>Pen drawing</figcaption>
+            <figcaption id="exampleCaption">Pen drawing</figcaption>
           </figure>
           <figure hidden>
             <div class="sheet">
@@ -138,7 +148,20 @@
           </div>
           <button id="focus" class="text">Adjust focus and reach</button>
           <div class="group">
-            <span class="label">Ink color</span>
+            <div class="modes media" id="studioMedium" role="group" aria-label="Drawing medium">
+              <button type="button" data-medium="ink" aria-pressed="true">
+                <i aria-hidden="true"></i>Ink
+              </button>
+              <button type="button" data-medium="pencil" aria-pressed="false">
+                <i aria-hidden="true"></i>Colored pencil
+              </button>
+            </div>
+            <span class="label" id="inkCaption">Ink color</span>
+            <div id="pencilBox" hidden>
+              <div class="row"><span class="label" id="pencilCount">24 pencils</span></div>
+              <div id="swatches" role="img" aria-label="Pencil colors"></div>
+              <small id="pencilNote"></small>
+            </div>
             <div class="colors" id="colors">
               <button data-color="blue" aria-pressed="true"><i></i>Blue</button
               ><button data-color="black" aria-pressed="false">
@@ -153,10 +176,10 @@
                   <svg viewBox="0 0 40 20">
                     <path d="M4 14 12 4 9 16 17 4 14 16 23 4 19 16 28 4 25 16 33 6 31 14 37 9" />
                   </svg> </span
-                >Custom ink and paper
+                ><span id="paperTitle">Custom ink and paper</span>
               </summary>
               <div class="paintFields">
-                <div>
+                <div id="inkChoice">
                   <label for="customInk">Ink</label>
                   <input type="color" value="#121b64" id="customInk" />
                   <input
@@ -300,7 +323,8 @@
             </button>
           </div>
           <button class="outline" id="exportInk" aria-haspopup="dialog">
-            <span class="checker" aria-hidden="true"></span>Transparent ink &amp; layers
+            <span class="checker" aria-hidden="true"></span
+            ><span id="clearCaption">Transparent ink &amp; layers</span>
           </button>
           <label class="inline"><input type="checkbox" id="exact" /> Full precision SVG</label
           ><small id="metadata"></small>
@@ -333,7 +357,7 @@
                 <svg><use href="#open" /></svg>
               </button>
             </div>
-            <figcaption>Pen drawing</figcaption>
+            <figcaption id="drawingCaption">Pen drawing</figcaption>
           </figure>
           <figure hidden>
             <div class="sheet">

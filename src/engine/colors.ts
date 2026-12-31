@@ -1,3 +1,6 @@
+import { pencilColors } from './pigments.ts';
+import type { Nib } from './nib.ts';
+
 // The first three entries correspond to normal, lighter and heavier ink.
 // Index 3 always returns the stroke to the current paper color.
 export const palettes = {
@@ -39,12 +42,17 @@ export function colorChoice(ink: string, paper: string): Color {
   return (paper === '#ffffff' ? presetFor(ink) : undefined) ?? { ink, paper };
 }
 
-export function labelFor(color: Color) {
+export function labelFor(color: Color, instrument?: string) {
+  if (instrument === 'colored pencil') return '24 pencils on ' + colors(color).paper;
   return typeof color === 'string' ? color : color.ink + ' on ' + color.paper;
 }
 
 const channel = (c: string, k: number) => parseInt(c.slice(k, k + 2), 16);
-export function paletteFor(color: Color) {
+export function paletteFor(color: Color, nib?: Nib) {
+  if (nib === 'colored pencil') {
+    if (!validColor(color)) throw Error('Invalid colors.');
+    return pencilColors(colors(color).paper);
+  }
   if (typeof color === 'string') return palettes[color];
   if (!validColor(color)) throw Error('Invalid colors.');
   const { ink, paper } = color;

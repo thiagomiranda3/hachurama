@@ -819,3 +819,7 @@ The browser test checks the displayed package version. The welcome screen was al
 - A less selective version added 6,525 strokes in `cheer`, including marks near the brows and smile. It also darkened the jacket in `lapel`. Neither drawing changes with the released option.
 - Suppressing every bright pixel removed the wet highlight and its surroundings together. The blank patches looked like a row of teeth again. Measuring local peaks before clipping preserved the distinction between a small reflection and a pale area. Brightness is still imperfect near the center of `steam`.
 - Showing only the largest improvements would overstate the benefit. The error increased on the last four portraits as a group. Review the actual openings of the eyes and mouth, including the unchanged drawings, before revisiting the default. See P28.
+
+## Colored pencil · 2026-12-31
+
+The [color studies](PENCILS.md) describe the directed references, common palette, exact proof check and measurements on registered color details. Keep the ink baseline and its measurements separate.

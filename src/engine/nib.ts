@@ -12,6 +12,7 @@ const tips = {
   fineliner: [0.64, 0.07, 0.91, 0.95, 0.91, 0.041],
   'india ink': [1.16, 0.56, 1, 0.84, 0.063, 0.098],
   fountain: [1.09, 0.22, 1, 1.12, 0.62, 0.067],
+  'colored pencil': [1, 0.32, 1, 0.44, 0.19, 0.425],
   graphite: [0.82, 0.28, 0.61, 0.72, 0.45, 0.34],
 } as const satisfies Record<Nib, readonly number[]>;
 
@@ -21,6 +22,7 @@ export const nibDescriptions: Record<Controls['instrument'], string> = {
   fineliner: 'Keep a narrow line and nearly even ends.',
   'india ink': 'Widen under pressure and lift to a fine point.',
   fountain: 'Change width with direction and pool ink at contact.',
+  'colored pencil': 'Build color in light layers and leave small gaps in the grain.',
   graphite: 'Let the paper grain break up a softer, paler mark.',
   'dry ballpoint': 'Dry ballpoint already simulates pressure and skips.',
 };
@@ -88,9 +90,11 @@ export function nibPath(p: Float32Array, i: number, nib: Nib, out: Float64Array)
   const count =
     nib === 'graphite'
       ? Math.min(12, Math.max(1, Math.ceil(length / 3.6)))
-      : nib === 'fineliner'
-        ? 1
-        : Math.min(4, Math.max(1, Math.ceil(length / 36)));
+      : nib === 'colored pencil'
+        ? Math.min(3, Math.max(1, Math.ceil(length / 13)))
+        : nib === 'fineliner'
+          ? 1
+          : Math.min(4, Math.max(1, Math.ceil(length / 36)));
   const speed = length / (length + 16);
   const first = radius * contact * (1 + flex * (1 - speed) * 0.2);
   const last = radius * release * (1 - flex * speed * 0.23);
