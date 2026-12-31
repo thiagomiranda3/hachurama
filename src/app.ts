@@ -1,19 +1,26 @@
 import { crossingAngles } from './engine/crossing.ts';
 import { balancePanel } from './balance.ts';
-import { lineBalance, validBalance } from './engine/balance.ts';
-import { focusDialog, validHints } from './focus-dialog.ts';
+import {
+  controls,
+  defaults,
+  ranges,
+  decodeRecipe,
+  inked,
+  composeDrawing,
+  type Recipe,
+} from './engine/settings.ts';
+import { compareLooks } from './looks.ts';
+import { focusDialog } from './focus-dialog.ts';
 import { inspection } from './inspection.ts';
-import { validAmount } from './engine/pen-file.ts';
 import { nibDescriptions } from './engine/nib.ts';
 import { penPanel } from './pens.ts';
 import { patch } from './engine/patch.ts';
 import { drawings } from './engine/cache.ts';
 import { sequence } from './engine/timeline.ts';
-import { validGesture, applyGesture } from './engine/gesture.ts';
-import { edit, validMark, visibleLayers, layerNames } from './engine/edits.ts';
+import { visibleLayers, layerNames } from './engine/edits.ts';
 import { editor } from './editor.ts';
 import { player, record } from './playback.ts';
-import { choices, initial, profileVersion } from './engine/profiles.ts';
+import { choices, profileVersion } from './engine/profiles.ts';
 import { paint, svg, type Color } from './engine/render.ts';
 import type { Options, Sketch, Request, Response } from './engine/types.ts';
 import DrawingWorker from './engine/worker.ts?worker&inline';
@@ -45,30 +52,7 @@ function $<K extends string>(id: K): ElementFor<K> {
   return el as ElementFor<K>;
 }
 const buttons = (id: string) => $(id).querySelectorAll('button');
-const defaults: Options = {
-  ...initial,
-  natural: false,
-  adaptive: false,
-  surfaceLines: false,
-  expression: false,
-  coast: false,
-  contours: false,
-  crossing: 0,
-  coat: false,
-  fringe: false,
-  quiet: 0,
-  backgroundHints: [],
-  cx: 0.5,
-  cy: 0.5,
-  reach: 1,
-  ink: 1,
-  length: 1,
-  detail: 1,
-  scene: false,
-  autoFrame: true,
-  seed: 928371,
-};
-let settings = { ...defaults },
+let settings: Options = { ...defaults },
   color: Color = 'blue',
   art: Sketch | null = null,
   input: Photo | null = null,
@@ -183,6 +167,7 @@ async function openFile(file: File | undefined, asReference = false) {
     const pixels = ctx.getImageData(0, 0, c.width, c.height).data;
     if (input) URL.revokeObjectURL(input.url);
     proofs.clear();
+    looks.close();
     cache = drawings();
     stopWorker();
     input = {
@@ -239,11 +224,6 @@ window.addEventListener('drop', (e) => {
   $('drag').hidden = true;
   if (!document.querySelector('dialog[open]')) openFile(e.dataTransfer?.files[0]);
 });
-const ranges: ReadonlyArray<['ink' | 'detail' | 'length', string, number, number]> = [
-  ['ink', 'Ink density', 45, 150],
-  ['detail', 'Detail', 35, 185],
-  ['length', 'Stroke length', 45, 165],
-];
 for (const [id, label, lo, hi] of ranges) {
   const group = document.createElement('div');
   group.innerHTML =
@@ -314,7 +294,6 @@ adaptive.onchange = () => {
   settings.adaptive = adaptive.checked;
   render();
 };
-const controls = Object.keys(initial) as Array<keyof typeof initial>;
 for (const key of controls) {
   const select = document.createElement('select');
   select.id = key;
@@ -352,89 +331,9 @@ $('recipe').onchange = async (e) => {
   if (!file) return;
   try {
     if (file.size > 65536) throw Error();
-    const {
-      version,
-      settings: p,
-      edits = [],
-      balance: mix,
-      hidden = [],
-      gesture,
-      penAmount = 100,
-    } = JSON.parse(await file.text());
-    const valid = (x: number, min: number, max: number) => Number.isFinite(x) && x >= min && x <= max;
-    if (
-      !validAmount(penAmount) ||
-      (mix !== undefined && !validBalance(mix)) ||
-      (gesture !== undefined && !validGesture(gesture)) ||
-      (p?.natural !== undefined && typeof p.natural !== 'boolean') ||
-      (p?.expression !== undefined && typeof p.expression !== 'boolean') ||
-      (p?.backgroundHints !== undefined && !validHints(p.backgroundHints)) ||
-      (p?.quiet !== undefined && !valid(p.quiet, 0, 1)) ||
-      (p?.fringe !== undefined && typeof p.fringe !== 'boolean') ||
-      (p?.crossing !== undefined && !crossingAngles.includes(p.crossing)) ||
-      (p?.contours !== undefined && typeof p.contours !== 'boolean') ||
-      (p?.coast !== undefined && typeof p.coast !== 'boolean') ||
-      (p?.coat !== undefined && typeof p.coat !== 'boolean') ||
-      (p?.surfaceLines !== undefined && typeof p.surfaceLines !== 'boolean') ||
-      (p?.adaptive !== undefined && typeof p.adaptive !== 'boolean') ||
-      !Array.isArray(hidden) ||
-      hidden.length > layerNames.length ||
-      new Set(hidden).size !== hidden.length ||
-      !hidden.every((name: string) => layerNames.includes(name)) ||
-      !Array.isArray(edits) ||
-      edits.length > 100 ||
-      !edits.every(validMark) ||
-      ![1, 2, 3].includes(version) ||
-      (version === 3 &&
-        (p?.profileVersion !== profileVersion ||
-          !controls.every((key) => choices[key].some((v) => v === p[key])))) ||
-      (version >= 2 && typeof p?.autoFrame !== 'boolean') ||
-      !p ||
-      !valid(p.cx, 0.02, 0.98) ||
-      !valid(p.cy, 0.02, 0.98) ||
-      !valid(p.reach, 0.55, 1.5) ||
-      !['blue', 'black', 'sepia'].includes(p.color) ||
-      typeof p.scene !== 'boolean' ||
-      p.seed !== defaults.seed ||
-      !ranges.every(([id, , lo, hi]) => valid(p[id], lo / 100, hi / 100))
-    )
-      throw Error();
-    settings = {
-      ...defaults,
-      natural: p.natural ?? false,
-      adaptive: p.adaptive ?? false,
-      surfaceLines: p.surfaceLines ?? false,
-      expression: p.expression ?? false,
-      coast: p.coast ?? false,
-      crossing: p.crossing ?? 0,
-      contours: p.contours ?? false,
-      coat: p.coat ?? false,
-      fringe: p.fringe ?? false,
-      quiet: p.quiet ?? 0,
-      backgroundHints: p.backgroundHints ?? [],
-      cx: p.cx,
-      cy: p.cy,
-      reach: p.reach,
-      ink: p.ink,
-      length: p.length,
-      detail: p.detail,
-      scene: p.scene,
-      autoFrame: p.autoFrame,
-      seed: p.seed,
-    };
-    if (version === 3) for (const key of controls) Object.assign(settings, { [key]: p[key] });
-    if (version === 1) settings.autoFrame = false;
-    for (const [id] of ranges) {
-      $(id).value = String(Math.round(settings[id] * 100));
-      $(id + 'Value').textContent = $(id).value + '%';
-    }
-    pens.set(gesture, penAmount);
-    setLayers(hidden);
-    balance.set(mix);
-    adjustments.set(edits);
-    color = p.color;
-    group('colors', 'color', color);
-    render();
+    const photo = input;
+    const revision = decodeRecipe(await file.text());
+    if (photo && photo === input) applyState(revision);
   } catch {
     notice('Choose a Hachurama settings JSON file.');
   }
@@ -480,14 +379,20 @@ const balance = balancePanel(() => {
     preview();
   }
 });
-function inked(base: Sketch) {
-  return lineBalance(applyGesture(base, pens.value, pens.amount), balance.get());
+function currentState(): Recipe {
+  return {
+    settings,
+    color,
+    hidden: hiddenLayers,
+    balance: balance.get(),
+    edits: adjustments.get(),
+    gesture: pens.value,
+    penAmount: pens.amount,
+    keep: pens.keep,
+  };
 }
 function compose(base: Sketch) {
-  return visibleLayers(
-    edit(inked(base), adjustments.get(), true, { source: input ?? undefined }),
-    hiddenLayers,
-  );
+  return composeDrawing(base, currentState(), input ?? undefined);
 }
 const adjustments = editor(
   $('picture'),
@@ -504,7 +409,7 @@ const adjustments = editor(
       $('position').value = '1000';
       $('position').dispatchEvent(new Event('input'));
     }
-    return { base: inked(last.art), source: input, hidden: hiddenLayers, color };
+    return { base: inked(last.art, currentState()), source: input, hidden: hiddenLayers, color };
   },
 );
 $('position').addEventListener('input', adjustments.cancel);
@@ -515,37 +420,43 @@ function readRevision() {
     sketch: art,
     color,
     summary: [art.subject, settings.style, color].join(' · '),
-    state: {
-      settings,
-      color,
-      hidden: hiddenLayers,
-      balance: balance.get(),
-      edits: adjustments.get(),
-      gesture: pens.value,
-      penAmount: pens.amount,
-      keep: pens.keep,
-    },
+    state: currentState(),
   };
+}
+function applyStyle(revision: Recipe) {
+  settings = revision.settings;
+  color = revision.color;
+  group('colors', 'color', color);
+  for (const [id] of ranges) {
+    $(id).value = String(Math.round(settings[id] * 100));
+    $(id + 'Value').textContent = $(id).value + '%';
+  }
+  balance.set(revision.balance);
+  render();
+}
+function applyState(revision: Recipe) {
+  setLayers(revision.hidden);
+  adjustments.set(revision.edits);
+  pens.set(revision.gesture, revision.penAmount, revision.keep);
+  applyStyle(revision);
 }
 const proofs = inspection(
   readRevision,
   () => input,
   (revision) => {
-    settings = revision.settings;
-    color = revision.color;
-    group('colors', 'color', color);
-    for (const [id] of ranges) {
-      $(id).value = String(Math.round(settings[id] * 100));
-      $(id + 'Value').textContent = $(id).value + '%';
-    }
-    setLayers(revision.hidden);
-    balance.set(revision.balance);
-    adjustments.set(revision.edits);
-    pens.set(revision.gesture, revision.penAmount, revision.keep);
     show('results', 'auto');
-    render();
+    applyState(revision);
   },
   notice,
+);
+const looks = compareLooks(
+  () => input,
+  () => readRevision()?.state,
+  (revision) => {
+    show('results', 'auto');
+    applyStyle(revision);
+  },
+  (blob) => download(blob, 'json', 'Look'),
 );
 $('sequence').onclick = async () => {
   if (!input || !art || locked) return;
@@ -591,6 +502,7 @@ for (const ext of ['gif', 'webm'] as const) {
 function exporting(on: boolean) {
   locked = on;
   proofs.ready(!on && !!art);
+  looks.ready(!on && !!art);
   for (const id of ['sequence', 'gif', 'webm', 'png', 'svg', 'parameters'] as const)
     $(id).disabled = on || !art;
 }

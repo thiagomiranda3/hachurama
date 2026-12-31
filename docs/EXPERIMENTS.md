@@ -708,3 +708,11 @@ EXPRESSION=1 GUIDANCE=guide npm run lab -- guide-portrait
 npm run guide -- reports/*-guide-face-* reports/*-guide-portrait-*
 unset CASES
 ```
+
+## Portable looks · 2026-12-31
+
+P10 in 3.24. This changes comparison and file handling. Drafts use the same worker and the same order of pen, line balance, local edits and layer filtering as a final drawing. Only the selected result can launch a higher budget. The photo is registered using the draft's source rectangle and paper margin. Click a detail in the photo to magnify all views together. A draft is an approximation of a higher budget. Fine highlights, automatic framing and measured face confidence can change with resolution.
+
+- With networking disabled after startup, open the CC0 cup and fabric photographs from [Guided brush](#guided-brush--2026-12-31) and the smiling portrait from [the surface studies](../lab/surface-studies.mjs) in the browser. Use the full source files. Set Objects, Draft, Fountain, Natural tips, Connected edges, 45° and Sepia on the cup. Save the active look. Import it on the cup, fabric and a protected Person portrait.
+- In all three trials the selected draft and the current draft after applying it had byte-identical PNG data URLs at 1,120 px. The ink changed on the fabric and face. The portrait stayed in Person with protection on. The smile was still legible. No additional HTTP requests occurred. The light underside of the cup still loses part of its arc, tracked in P22.
+- The browser check in `scripts/check-looks.mjs` takes the style from a drawing with a measured pen and a hidden layer to a different image. It checks cancel, zoom, malformed groups, transfer, re-export, memory release and narrow screens. `tests/looks.test.mjs` covers the field whitelist, old settings, expression protection and strict decoding. Loaded styles are held in memory until cleared or the tab reloads. Closing the dialog terminates its worker and drops its rasters.

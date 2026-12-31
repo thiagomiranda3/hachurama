@@ -265,6 +265,13 @@
               <path d="M12 1v22M9 10l-2 2 2 2m6-4 2 2-2 2" /></svg
             >Compare details
           </button>
+          <button class="outline" id="looks" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="7" height="16" rx="2" />
+              <rect x="14" y="4" width="7" height="16" rx="2" />
+              <path d="m4 11 5-4m-5 9 5-4m6 5 5-9m-3 11 3-5" /></svg
+            >Compare looks
+          </button>
           <button class="text" id="pinDrawing" disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m14 2 8 8-3 1-4 4v4L5 9h4l4-4Zm-4 12-7 7" /></svg
@@ -474,6 +481,33 @@
         <button id="pageReset" class="text">Reset corners</button>
         <output role="status" id="pageStatus"></output>
         <button id="acceptSheet" class="primary" disabled>Use page</button>
+      </div>
+    </dialog>
+    <dialog id="lookDialog" aria-labelledby="lookHeading">
+      <div class="bar">
+        <h3 id="lookHeading">Compare looks</h3>
+        <button class="close" aria-label="Close">×</button>
+      </div>
+      <p>
+        Compare quick drafts at the same scale. Full detail depends on the quality selected in the
+        studio.
+      </p>
+      <div id="lookTools">
+        <button class="outline" id="saveLook">Save current look</button>
+        <button class="outline" id="loadLooks">Load looks</button>
+        <input type="file" id="lookFiles" multiple accept=".json,application/json" hidden />
+        <button class="text" id="forgetLooks" hidden>Forget loaded looks</button>
+        <button class="text" id="lookDetail" aria-pressed="false">Zoom in</button>
+      </div>
+      <p id="lookPrivacy">
+        Load up to three looks in this tab. A look leaves out the photo, framing, edits, layers and
+        sampled pen. These stay with your drawing.
+      </p>
+      <p id="lookGuard" hidden>Person and Preserve expression stay on for this portrait.</p>
+      <div id="lookGallery" aria-label="Draft drawings" role="group"></div>
+      <div id="lookActions">
+        <output id="lookStatus" role="status"></output>
+        <button class="primary" id="useLook" disabled>Apply</button>
       </div>
     </dialog>
     <dialog id="focusDialog">

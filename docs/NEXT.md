@@ -52,7 +52,10 @@ This review covers published features. It is not a timed trial or a claim about 
 [Guided brush tests](EXPERIMENTS.md#guided-brush--2026-12-31) cover P09.
 
 - [x] **P09 · Local guidance.** Make a direction gesture fan out across a bounded region. Avoid crossing strong image boundaries. Add reversible protection and preview the affected area before committing a change.
-- [ ] **P10 · Reusable looks.** Use a small local settings file across other photos. Omit crop, focus coordinates, brush paths, dimensions, names and sampled pen by default. Compare multiple approaches on the same input before committing to a long pass.
+
+[Portable look tests](EXPERIMENTS.md#portable-looks--2026-12-31) cover P10.
+
+- [x] **P10 · Reusable looks.** Use a small local settings file across other photos. Omit crop, focus coordinates, brush paths, dimensions, names and sampled pen by default. Compare multiple approaches on the same input before committing to a long pass.
 - [ ] **P11 · Ink and paper.** Allow independent ink and paper colors. Reproduce transparent gaps, highlight recovery and fine tips consistently in preview, PNG and SVG. Confirm geometry stays identical when only colors change.
 - [ ] **P12 · Scale-aware pen.** Compare different scans of a calibrated physical mark. Separate stiffness of the apparent width response from deposit strength. Verify on other physical marks and reject changes that thicken fine details.
 

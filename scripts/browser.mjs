@@ -1,3 +1,4 @@
+import { recordLook, checkLooks } from './check-looks.mjs';
 import { checkGuide } from './check-guide.mjs';
 import { checkEdges } from './check-edges.mjs';
 import { checkBalance } from './check-balance.mjs';
@@ -285,6 +286,7 @@ try {
   assert.equal(await digest(), mixedPen, 'Recipe must restore the exact same pen influence');
   assert.ok(await page.isChecked('#surfaceLines'));
   assert.ok(await page.isChecked('#natural'));
+  const storedLook = await recordLook(page, digest, save);
   await checkBalance(page, ready, digest, save);
   await checkEdges(page, ready, digest, save);
   await checkInspection(page, ready, digest);
@@ -320,6 +322,7 @@ try {
   await checkBackground(page, ready, digest, save);
   await checkCoast(page, ready, digest, save);
   await checkGuide(page, ready, digest, save);
+  await checkLooks(page, ready, digest, save, storedLook);
   await page.click('#viewModes [data-show="both"]');
   for (const selector of ['#workPanel', '#example']) {
     await page.waitForSelector(selector);

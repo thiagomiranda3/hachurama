@@ -1,0 +1,62 @@
+import { type Recipe, type Style, validStyle, styleOf, validColor } from './settings.ts';
+import { type Balance, validBalance } from './balance.ts';
+import type { Color } from './render.ts';
+
+const format = 'hachurama-look';
+export const maxLookBytes = 4096;
+export type Look = { format: typeof format; version: 1; style: Style; color: Color; balance: Balance };
+
+export function lookOf({ settings, color, balance: { line, hatch, shade } }: Recipe): Look {
+  return { format, version: 1, style: styleOf(settings), color, balance: { line, hatch, shade } };
+}
+
+function validate(value: Look) {
+  if (
+    !value ||
+    Object.keys(value).length !== 5 ||
+    value.format !== format ||
+    value.version !== 1 ||
+    !validStyle(value.style) ||
+    !validColor(value.color) ||
+    !validBalance(value.balance)
+  )
+    throw Error('Invalid look.');
+  return value;
+}
+
+export function encodeLook(state: Recipe) {
+  return JSON.stringify(validate(lookOf(state)), null, 2) + '\n';
+}
+
+export function decodeLook(text: string): Look {
+  if (text.length > maxLookBytes || new TextEncoder().encode(text).length > maxLookBytes)
+    throw Error('The look is too large.');
+  return validate(JSON.parse(text));
+}
+
+export function protectedPortrait({ settings }: Recipe) {
+  return settings.subject === 'person' && settings.expression && settings.style !== 'continuous';
+}
+
+export function withLook(target: Recipe, look: Look): Recipe {
+  const { style, color, balance } = validate(look);
+  const settings = { ...target.settings, ...style };
+  if (protectedPortrait(target)) {
+    if (style.style === 'continuous') throw Error('Continuous lines cannot preserve expression.');
+    settings.subject = 'person';
+    settings.expression = true;
+  }
+  return { ...target, settings, color, balance: { ...balance } };
+}
+
+export function variations(current: Recipe) {
+  const finer = lookOf(current);
+  finer.style.style = finer.style.style === 'fine hatching' ? 'realistic' : 'fine hatching';
+  const detail = lookOf(current);
+  detail.style.style = 'realistic';
+  detail.style.contours = true;
+  detail.style.natural = true;
+  detail.style.instrument = 'fineliner';
+  detail.balance = { line: 124, hatch: 56, shade: 62 };
+  return [lookOf(current), finer, detail];
+}

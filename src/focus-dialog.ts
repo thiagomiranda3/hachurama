@@ -4,16 +4,6 @@ import type { Options, Request, BackgroundHint } from './engine/types.ts';
 
 type Point = { cx: number; cy: number };
 const coord = (x: number) => Math.max(0.02, Math.min(0.98, x));
-export const validHints = (hints: unknown): hints is BackgroundHint[] =>
-  Array.isArray(hints) &&
-  hints.length <= 24 &&
-  hints.every(
-    (h) =>
-      Array.isArray(h) &&
-      h.length === 3 &&
-      (h[2] === 1 || h[2] === -1) &&
-      h.slice(0, 2).every((z) => Number.isFinite(z) && coord(z) === z),
-  );
 
 export function focusDialog(
   apply: (params: Point & { reach: number; backgroundHints?: BackgroundHint[] }) => void,
