@@ -1668,3 +1668,39 @@ summary {
   display: block;
   font-size: 12px;
 }
+
+#samplePen {
+  container-type: inline-size;
+}
+#scanSettings {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+  margin: 10px 0 4px;
+}
+@container (min-width:470px) {
+  #scanSettings:has(#scanDensity:not([hidden])) {
+    grid-template-columns: max-content minmax(0, 1fr) max-content minmax(72px, 105px);
+  }
+}
+#scanSettings select,
+#scanSettings input {
+  margin: 0;
+  width: auto;
+  flex: 1 1 auto;
+}
+#scanSettings input {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  min-height: 37px;
+  padding-left: 8px;
+}
+#scaleHint {
+  display: block;
+  margin: 5px 0 9px;
+}
+#contactPanel label {
+  margin-top: 12px;
+}

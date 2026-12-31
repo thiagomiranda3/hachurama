@@ -127,7 +127,7 @@ export function rectify(data: Uint8ClampedArray, w: number, h: number, sheet: Sh
     Math.min(w, h) < 24 ||
     !Number.isInteger(side) ||
     side < 24 ||
-    side > 1600
+    side > 2400
   )
     throw Error('Use a larger photograph of the sheet.');
   const map = mapping(sheet);

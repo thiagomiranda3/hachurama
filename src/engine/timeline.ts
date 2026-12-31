@@ -26,7 +26,7 @@ export function timeline(art: Sketch) {
 export function sequence(art: Sketch, color: Color) {
   const { time, seconds } = timeline(art);
   const meta = {
-    version: art.nib ? 2 : 1,
+    version: art.tipPressure ? 3 : art.nib ? 2 : 1,
     nib: art.nib,
     order: 'calculation',
     mark: art.nib ? 'nib' : art.continuous ? 'round' : art.dry ? 'dry' : 'tapered',
@@ -51,6 +51,7 @@ export function sequence(art: Sketch, color: Color) {
       'width',
       'pressure',
       'colorIndex',
+      ...(art.tipPressure ? ['tipPressure'] : []),
     ],
   };
   const parts = [JSON.stringify(meta).slice(0, -1) + ',"strokes":['];
@@ -61,6 +62,7 @@ export function sequence(art: Sketch, color: Color) {
       time[i],
       time[i + 1] - time[i],
       ...art.points.subarray(i * 11, i * 11 + 11),
+      ...(art.tipPressure ? [art.tipPressure[i]] : []),
     ]);
     if (text.length >= 65536) {
       parts.push(text);

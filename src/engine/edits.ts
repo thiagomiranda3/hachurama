@@ -177,7 +177,14 @@ export function edit(base: Sketch, marks: Mark[], indexed = true, context: EditC
         );
   }
   const layers = additions ? [...base.layers, { name: 'Contours', end: end / 11 }] : base.layers;
-  return { ...base, layers, points: p, count: end / 11 };
+  let tipPressure = base.tipPressure;
+  if (tipPressure && additions) {
+    const full = new Float32Array(end / 11);
+    full.set(tipPressure);
+    for (let i = tipPressure.length; i < full.length; i++) full[i] = p[11 * i + 9];
+    tipPressure = full;
+  }
+  return { ...base, layers, points: p, count: end / 11, tipPressure };
 }
 
 export const layerNames = [
@@ -192,6 +199,7 @@ export const layerNames = [
 ];
 export function visibleLayers(base: Sketch, hidden: string[]) {
   if (!hidden.length) return base;
+  const tipPressure = base.tipPressure && new Float32Array(base.count);
   const toneMix = base.toneMix && new Float32Array(base.count);
   let start = 0,
     end = 0;
@@ -199,6 +207,8 @@ export function visibleLayers(base: Sketch, hidden: string[]) {
     points = new Float32Array(base.points.length);
   for (const layer of base.layers) {
     if (!hidden.includes(layer.name)) {
+      if (tipPressure && base.tipPressure)
+        tipPressure.set(base.tipPressure.subarray(start, layer.end), end);
       if (toneMix && base.toneMix) toneMix.set(base.toneMix.subarray(start, layer.end), end);
       points.set(base.points.subarray(start * 11, layer.end * 11), end * 11);
       end += layer.end - start;
@@ -209,6 +219,7 @@ export function visibleLayers(base: Sketch, hidden: string[]) {
   return {
     ...base,
     toneMix: toneMix?.subarray(0, end),
+    tipPressure: tipPressure?.subarray(0, end),
     points: points.subarray(0, end * 11),
     layers,
     count: end,

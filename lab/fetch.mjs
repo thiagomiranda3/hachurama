@@ -1,3 +1,4 @@
+import { contactSheets } from './contact-sources.mjs';
 import { sheets } from './scan-sources.mjs';
 import { marks } from './mark-sources.mjs';
 import { cases } from './cases.mjs';
@@ -7,11 +8,13 @@ import { createHash } from 'node:crypto';
 import { basename } from 'node:path';
 
 await mkdir('.local', { recursive: true });
-for (const study of process.argv.includes('--marks')
-  ? marks
-  : process.argv.includes('--scans')
-    ? sheets
-    : cases) {
+for (const study of process.argv.includes('--contact')
+  ? contactSheets
+  : process.argv.includes('--marks')
+    ? marks
+    : process.argv.includes('--scans')
+      ? sheets
+      : cases) {
   const name = basename(study.file);
   const root = 'https://upload.wikimedia.org/wikipedia/commons/';
   // Wikimedia stores file names in the first two levels of a content directory.
@@ -28,7 +31,7 @@ for (const study of process.argv.includes('--marks')
   if (!exists) {
     if (!study.file.startsWith('.local/')) throw Error('Missing bundled sample');
     bytes = execFileSync('curl', ['--fail', '--silent', '--show-error', '--retry', '2', url], {
-      maxBuffer: 32 * 1024 ** 2,
+      maxBuffer: 72 * 1024 ** 2,
     });
   }
   if (createHash('sha256').update(bytes).digest('hex') !== study.digest)

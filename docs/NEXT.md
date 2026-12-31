@@ -60,7 +60,10 @@ This review covers published features. It is not a timed trial or a claim about 
 [Ink and paper checks](EXPERIMENTS.md#colored-paper--2026-12-31) cover P11.
 
 - [x] **P11 · Ink and paper.** Allow independent ink and paper colors. Reproduce transparent gaps, highlight recovery and fine tips consistently in preview, PNG and SVG. Confirm geometry stays identical when only colors change.
-- [ ] **P12 · Scale-aware pen.** Compare different scans of a calibrated physical mark. Separate stiffness of the apparent width response from deposit strength. Verify on other physical marks and reject changes that thicken fine details.
+
+[Calibrated contact tests](EXPERIMENTS.md#calibrated-contact--2026-12-31) cover P12.
+
+- [x] **P12 · Scale-aware pen.** Compare different scans of a calibrated physical mark. Separate stiffness of the apparent width response from deposit strength. Verify on other physical marks and reject changes that thicken fine details.
 
 ## Third priority · Finish a series
 

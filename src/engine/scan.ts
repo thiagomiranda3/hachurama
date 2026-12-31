@@ -1,3 +1,5 @@
+import { calibrated, measureContact } from './contact.ts';
+import { correctedSide } from './scale.ts';
 import { blur, clamp } from './focus.ts';
 import { measureStrength, type Gesture } from './gesture.ts';
 import { rectify, type Sheet } from './sheet.ts';
@@ -121,19 +123,28 @@ export function inspectSheet(
   width: number,
   height: number,
   sheet: Sheet,
+  widthMm?: number,
 ): ScanResult {
-  const { gray, w, h } = rectify(pixels, width, height, sheet);
+  const side = widthMm === undefined ? 1400 : correctedSide(sheet, width, height, widthMm);
+  const { gray, w, h } = rectify(pixels, width, height, sheet, side);
   const { strength, noise, dark, coverage } = normalizePage(gray, w, h, sheet);
   const proof = new Uint8ClampedArray(w * h);
   for (let i = 0; i < proof.length; i++) proof[i] = (1 - strength[i]) * 255;
   const result: ScanResult = { proof, w, h };
   try {
-    result.pen = measureStrength(strength, w, h);
+    if (widthMm === undefined) result.pen = measureStrength(strength, w, h);
+    else {
+      for (let i = 0; i < strength.length; i++) gray[i] = 1 - strength[i];
+      result.pen = calibrated(measureContact(gray, w, h, w / widthMm));
+    }
     if (dark > 0.06) result.caution = 'Deep shadows may affect the measurements.';
     else if (coverage > 0.34) result.caution = 'Dense areas may hide individual strokes.';
     else if (noise > 0.039) result.caution = 'Paper texture may affect the fine lines.';
-  } catch {
-    result.error = 'Too few distinct lines. Adjust the crop or choose a clearer page.';
+  } catch (error) {
+    result.error =
+      widthMm !== undefined && error instanceof Error
+        ? error.message
+        : 'Too few distinct lines. Adjust the crop or choose a clearer page.';
   }
   return result;
 }

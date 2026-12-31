@@ -85,5 +85,7 @@ export function damage(before: Sketch, after: Sketch) {
   const points = new Float32Array(indices.length * 11);
   for (let i = 0; i < indices.length; i++)
     for (let k = 0; k < 11; k++) points[11 * i + k] = b[indices[i] + k];
-  return { box: [l, t, r, d], sketch: { ...after, count: indices.length, points } };
+  const tipPressure =
+    after.tipPressure && Float32Array.from(indices, (i) => after.tipPressure![i / 11]);
+  return { box: [l, t, r, d], sketch: { ...after, count: indices.length, points, tipPressure } };
 }

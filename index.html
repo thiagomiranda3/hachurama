@@ -337,6 +337,17 @@
             ><input id="correctScan" type="checkbox" /> Correct photographed pages</label
           >
           <small>Adjust the corners, folds and lighting before sampling a pen.</small>
+          <div id="scanSettings">
+            <label for="scanScale">Scale</label>
+            <select id="scanScale">
+              <option value="off">Visual estimate</option>
+              <option value="dpi" id="dpiOption">Scanner resolution</option>
+              <option value="mm">Known width</option>
+            </select>
+            <label for="scanDensity" id="densityLabel" hidden>Scan dpi</label>
+            <input type="number" step="any" id="scanDensity" hidden aria-describedby="scaleHint" />
+          </div>
+          <small id="scaleHint" hidden></small>
           <div class="transport">
             <input
               id="scan"
@@ -357,6 +368,18 @@
             >
             <input type="range" min="0" max="100" value="100" step="1" id="penAmount" />
             <small>Set to 0% to see the original strokes.</small>
+            <div id="contactPanel" hidden>
+              <label for="stiffness" class="row"
+                >Tip stiffness <output id="stiffnessValue"></output
+              ></label>
+              <input id="stiffness" type="range" min="0" max="100" />
+              <small>Higher stiffness keeps line widths more even.</small>
+              <label for="deposit" class="row">Ink deposit <output id="depositValue"></output></label>
+              <input id="deposit" type="range" min="25" max="150" />
+              <small
+                >Adjust darkness without widening the tip. Fine lines and highlights stay intact.</small
+              >
+            </div>
             <small id="penProtection" role="status"></small>
             <label class="inline"
               ><input id="keepPen" type="checkbox" /> Keep this pen for new photos in this tab</label

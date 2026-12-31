@@ -27,8 +27,9 @@ function paths(
     if (sketch.dry && p[i + 10] !== 3) {
       const length = Math.hypot(u - x, v - y) || 1;
       const tilt = Math.abs(v - y) / length;
-      const left = motion(0.23, length, p[i + 9], tilt, Math.sin(a + b));
-      const right = motion(0.78, length, p[i + 9], tilt, Math.sin(c + d));
+      const pressure = sketch.tipPressure?.[i / 11] ?? p[i + 9];
+      const left = motion(0.23, length, pressure, tilt, Math.sin(a + b));
+      const right = motion(0.78, length, pressure, tilt, Math.sin(c + d));
       entry = 0.75 * left.width;
       exit = 0.73 * right.width;
     }
@@ -172,7 +173,11 @@ function marks(
   const flecks = s.nib === 'graphite' ? toothBuffer() : null;
   let index = start * 11;
   paths(
-    { ...s, points: s.points.subarray(start * 11, end * 11) },
+    {
+      ...s,
+      points: s.points.subarray(start * 11, end * 11),
+      tipPressure: s.tipPressure?.subarray(start, end),
+    },
     tones,
     (color, alpha, x, y, a, b, c, d, u, v, e, f, g, h) => {
       coverage(s.points[index + 10]);

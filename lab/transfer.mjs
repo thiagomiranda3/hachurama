@@ -21,7 +21,8 @@ assert.equal(settings.scene, true);
 assert.equal(style ?? 'realistic', 'realistic');
 assert.ok(!adaptive && !coat && !geometry);
 assert.ok(studies.length);
-const out = join(dir, 'profile-' + Date.now());
+const calibrated = ['fountain', 'gel', 'graphite'].find((name) => name === process.argv[3]);
+const out = join(dir, (calibrated ? calibrated + '-' : 'profile-') + Date.now());
 await mkdir(out);
 console.log(out);
 function crop(img, [x, y, w, h], W = w, H = h) {
@@ -48,13 +49,16 @@ function analyze(img) {
 // tool-related percentile summaries across unrelated subjects.
 const development = sheets.filter((s) => s.role === 'development');
 assert.equal(development.length, 1);
-const input = analyze(await source(development[0]));
+const input = calibrated
+  ? decodePen(await readFile('reports/contact/' + calibrated + '.json', 'utf8')).gesture
+  : analyze(await source(development[0]));
 const pen = decodePen(encodePen(input)).gesture;
 const reserved = [];
-for (const ref of sheets.filter((s) => s.role === 'holdout')) {
-  assert.notEqual(ref.digest, development[0].digest);
-  reserved.push({ id: ref.id, stats: analyze(await source(ref)).stats });
-}
+if (!calibrated)
+  for (const ref of sheets.filter((s) => s.role === 'holdout')) {
+    assert.notEqual(ref.digest, development[0].digest);
+    reserved.push({ id: ref.id, stats: analyze(await source(ref)).stats });
+  }
 const difference = (a, b) =>
   ['width', 'darkness'].map((name) =>
     a[name].reduce((sum, x, i) => sum + Math.abs(x - b[name][i]) / 3, 0),
@@ -96,6 +100,8 @@ for (const study of studies) {
   ctx.fillText('Assisted', 8, 23);
   ctx.drawImage(reference, 0, 35, 380, panel.height - 35);
   const variants = [];
+  let spared = 0,
+    changed = 0;
   let control;
   for (const [index, amount] of [0, 50, 100].entries()) {
     const styled = applyGesture(art, pen, amount);
@@ -104,6 +110,21 @@ for (const study of studies) {
       if (i % 11 === 8 || i % 11 === 9) continue;
       if (styled.points[i] !== art.points[i]) throw Error('Stroke geometry or layer changed.');
     }
+    if (calibrated && amount === 100)
+      for (let j = 0; j < art.points.length; j += 11) {
+        const p = art.points;
+        const different = p[j + 8] !== styled.points[j + 8] || p[j + 9] !== styled.points[j + 9];
+        const delicate =
+          p[j + 8] <= 0.78 ||
+          p[j + 9] <= 0.18 ||
+          p[j + 10] === 3 ||
+          Math.hypot(p[j + 6] - p[j], p[j + 7] - p[j + 1]) <= 2.5;
+        if (delicate) {
+          spared++;
+          assert.ok(!different, 'Delicate mark changed in ' + id);
+        }
+        if (different) changed++;
+      }
     const canvas = createCanvas(1, 1);
     paint(canvas, styled, 2100);
     if (!amount) {
@@ -112,9 +133,11 @@ for (const study of studies) {
     }
     const aligned = crop(canvas, results[1].frame, w, h);
     const values = field(aligned);
-    const stats = analyze(canvas).stats;
+    const stats = calibrated ? undefined : analyze(canvas).stats;
     const errors = reserved.map((x) => difference(stats, x.stats));
-    const distance = errors[0].map((_, i) => errors.reduce((s, p) => s + p[i] / errors.length, 0));
+    const distance = !errors.length
+      ? []
+      : errors[0].map((_, i) => errors.reduce((s, p) => s + p[i] / errors.length, 0));
     const comp = metrics(target, values, w, h);
     const ink = darkness(aligned);
     control ??= ink;
@@ -178,7 +201,13 @@ for (const study of studies) {
     protectedPen = { applied: !!portrait.protectedFace, changes };
     console.log(id, 'preserve', JSON.stringify(protectedPen));
   }
-  cases.push({ id, count: art.count, variants, protectedPen });
+  cases.push({
+    id,
+    count: art.count,
+    variants,
+    protectedPen,
+    ...(calibrated ? { spared, changed } : {}),
+  });
   console.log(
     id,
     variants.map((v) => [...v.distance, v.ink, v.mae].map((x) => x.toFixed(3)).join('/')).join(' '),

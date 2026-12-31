@@ -22,6 +22,7 @@ export function reviewSheet(
   total: number,
   sampler: Worker,
   signal: AbortSignal,
+  widthMm?: number,
 ) {
   return new Promise<Gesture | undefined>((resolve, reject) => {
     const dialog = el<HTMLDialogElement>('pageDialog');
@@ -206,7 +207,7 @@ export function reviewSheet(
         return;
       }
       computing = true;
-      const request: SheetRequest = { sheet, id: version, source: first ? source : undefined };
+      const request: SheetRequest = { sheet, id: version, source: first ? source : undefined, widthMm };
       first = false;
       sampler.postMessage(request);
     }
@@ -248,7 +249,13 @@ export function reviewSheet(
       confirm.disabled = !measured;
       status.classList.toggle('error', !!data.error);
       status.textContent =
-        data.error ?? data.caution ?? data.w + ' × ' + data.h + ' px · Check faint lines and shadows.';
+        data.error ??
+        data.caution ??
+        (measured?.contact
+          ? 'Median width ' +
+            measured.contact.widthMm[1].toFixed(3) +
+            ' mm · Check the page width and corners.'
+          : data.w + ' × ' + data.h + ' px · Check faint lines and shadows.');
     };
     sampler.onerror = () => {
       reject(Error('Could not correct this page.'));

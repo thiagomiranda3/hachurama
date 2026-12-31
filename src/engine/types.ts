@@ -35,6 +35,8 @@ export interface Region {
 export interface Sketch {
   nib?: Nib;
   dry?: boolean;
+  // Calibrated dry pens keep the original taper as deposit changes.
+  tipPressure?: Float32Array;
   continuous?: boolean;
   w: number;
   h: number;

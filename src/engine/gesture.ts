@@ -1,3 +1,4 @@
+import { calibrated, combineContacts, validContact, type Contact } from './contact.ts';
 import { features, traceStats, type Statistics, type Quantiles } from './traces.ts';
 import type { Face } from './expression.ts';
 import { blur, clamp, smooth } from './focus.ts';
@@ -9,6 +10,7 @@ export type Gesture = {
   variation: number;
   slant: number;
   stats?: Statistics;
+  contact?: Contact;
   samples?: number;
 };
 function validStats(stats: Statistics) {
@@ -33,6 +35,8 @@ function validStats(stats: Statistics) {
   });
 }
 export function merge(scans: Gesture[]): Gesture {
+  if (scans.length && scans.every((g) => g.contact && validGesture(g)))
+    return calibrated(combineContacts(scans.map((g) => g.contact!)), scans.length);
   if (!scans.length || scans.some((g) => !g.stats || !validGesture(g)))
     throw Error('Invalid line measurements.');
   const mean = (f: (g: Gesture) => number) =>
@@ -53,9 +57,11 @@ export function validGesture(value: Gesture) {
   return (
     value &&
     Object.keys(value).every((k) =>
-      ['width', 'pressure', 'slant', 'variation', 'stats', 'samples'].includes(k),
+      ['width', 'pressure', 'slant', 'variation', 'stats', 'samples', 'contact'].includes(k),
     ) &&
     (value.stats === undefined || validStats(value.stats)) &&
+    (value.contact === undefined ||
+      (!value.stats && value.samples !== undefined && validContact(value.contact))) &&
     (value.samples === undefined ||
       (Number.isSafeInteger(value.samples) && value.samples > 0 && value.samples <= 12)) &&
     [value.width, value.pressure, value.variation, value.slant].every(Number.isFinite) &&
@@ -159,6 +165,25 @@ export function applyGesture(base: Sketch, gesture?: Gesture, amount = 100) {
   if (!gesture || amount <= 0 || base.protectedFace === null) return base;
   const mix = clamp(amount / 100);
   const points = base.points.slice();
+  if (gesture.contact) {
+    const { deposit, stiffness } = gesture.contact;
+    const tipPressure = base.dry ? new Float32Array(base.count) : undefined;
+    for (let i = 0; i < points.length; i += 11) {
+      const ink = points[i + 9],
+        width = points[i + 8];
+      if (tipPressure) tipPressure[i / 11] = ink;
+      if (points[i + 10] === 3 || ink <= 0.18 || width <= 0.78) continue;
+      const len = Math.hypot(points[i + 6] - points[i], points[i + 7] - points[i + 1]);
+      const detail =
+        smooth((width - 0.78) / 0.42) * smooth((ink - 0.18) / 0.32) * smooth((len - 2.5) / 5);
+      const amount = mix * detail * (base.protectedFace ? penWeight(points, i, base.protectedFace) : 1);
+      if (amount <= 0) continue;
+      const response = 1 - 0.52 * (1 - stiffness / 100) * (1 - ink);
+      points[i + 8] = width * (1 + amount * (gesture.width * response - 1));
+      points[i + 9] = ink + amount * (clamp((ink * gesture.pressure * deposit) / 100) - ink);
+    }
+    return { ...base, points, tipPressure };
+  }
   const stats = gesture.stats;
   const frequency = stats ? 0.6 + clamp(stats.length[1] / 48) : 1;
   const emphasis = stats ? clamp(stats.curve[1] * 3 + stats.wobble[2] * 0.35) : 0;
