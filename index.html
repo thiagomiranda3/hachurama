@@ -54,12 +54,15 @@
             <rect x="5" y="9" width="36" height="31" rx="4" />
             <circle cx="30" cy="18" r="4" />
             <path d="m6 34 10-11 14 15m-4-5 6-6 9 9M10 5h28" /></svg
-          ><strong>Drop a photo here</strong>
+          ><strong>Drop photos here</strong>
           <p>or paste with Ctrl V or ⌘ V</p>
           <button class="primary" id="choose">
             <svg><use href="#up" /></svg>Choose photo</button
           ><small>JPG, PNG or WebP</small>
         </div>
+        <button id="startSeries" class="text" aria-haspopup="dialog">
+          Draw a series · up to 12 photos
+        </button>
         <div class="note">
           <button id="try" class="outline">Try the sample →</button>
           <p>Draw in your browser and save a high-resolution PNG or editable SVG.</p>
@@ -117,7 +120,10 @@
         <div class="box" id="settings">
           <div class="row">
             <h3>Settings</h3>
-            <button id="reset" class="text">Reset</button>
+            <div class="row">
+              <button id="studioSeries" class="text" aria-haspopup="dialog">Draw a series</button
+              ><button id="reset" class="text">Reset</button>
+            </div>
           </div>
           <div class="modes" id="scenes">
             <button data-scene="2" aria-pressed="true">Auto</button
@@ -494,7 +500,7 @@
         </div>
       </section>
     </main>
-    <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden />
+    <input type="file" id="photo" multiple accept="image/jpeg,image/png,image/webp" hidden />
     <input type="file" id="reference" accept="image/jpeg,image/png,image/webp" hidden />
     <dialog id="pageDialog" aria-labelledby="pageHeading" aria-describedby="pageHelp">
       <div class="bar">
@@ -562,6 +568,77 @@
         <output role="status" id="pageStatus"></output>
         <button id="acceptSheet" class="primary" disabled>Use page</button>
       </div>
+    </dialog>
+    <dialog id="seriesDialog" aria-labelledby="seriesTitle">
+      <div class="bar">
+        <h3 id="seriesTitle">Draw a series</h3>
+        <button class="close" aria-label="Close and clear the series">×</button>
+      </div>
+      <div id="seriesBody">
+        <section id="seriesSetup" aria-label="Drawing options">
+          <strong id="seriesSource"></strong>
+          <p id="seriesLook"></p>
+          <fieldset id="seriesOptions">
+            <label>Subject<select id="seriesSubject"></select></label>
+            <label
+              >Framing<select id="seriesFrame">
+                <option value="auto">Auto</option>
+                <option value="full">Full photo</option>
+                <option value="center">Portrait</option>
+              </select></label
+            >
+            <label>Quality<select id="seriesQuality"></select></label>
+            <label
+              >Long edge<select id="seriesSize">
+                <option value="1200">1,200 px</option>
+                <option value="2400" selected>2,400 px</option>
+                <option value="4800">4,800 px</option>
+              </select></label
+            >
+            <label class="inline" id="seriesProtectChoice" hidden
+              ><input type="checkbox" id="seriesProtect" />Preserve expression</label
+            >
+            <label class="inline" id="seriesPenChoice" hidden
+              ><input type="checkbox" id="seriesPen" />Use the sampled pen</label
+            >
+          </fieldset>
+          <p id="seriesHelp">
+            Each photo gets a fresh frame. Brush marks, focus points and background samples stay in the
+            studio.
+          </p>
+          <label class="inline"
+            ><input type="checkbox" id="seriesRecipe" />Include settings in ZIP</label
+          >
+          <small id="seriesPrivacy">Only numbers identify the drawings in your ZIP.</small>
+        </section>
+        <section id="seriesQueue" aria-label="Photos and drawings">
+          <div class="bar">
+            <strong id="seriesCount">Photos</strong>
+            <input
+              type="file"
+              id="seriesFiles"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              hidden
+            />
+            <button class="outline" id="seriesChoose">Choose photos</button>
+          </div>
+          <div id="seriesEmpty">Drop up to 12 photos here. Each drawing stays on your device.</div>
+          <ol id="seriesList"></ol>
+        </section>
+      </div>
+      <div id="seriesFooter">
+        <div>
+          <output id="seriesStatus" role="status"></output
+          ><progress id="seriesProgress" aria-label="Photos processed" max="1" value="0"></progress>
+        </div>
+        <div class="buttons">
+          <button id="seriesStop" class="outline" hidden>Stop</button>
+          <button id="seriesRun" class="primary" disabled>Start drawing</button>
+          <button id="seriesSave" class="primary" hidden>Save ZIP</button>
+        </div>
+      </div>
+      <small>Save first. Closing clears this series.</small>
     </dialog>
     <dialog id="inkDialog" aria-labelledby="inkHeading">
       <div class="bar">

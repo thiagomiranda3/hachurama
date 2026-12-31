@@ -1,3 +1,6 @@
+import { seriesDialog } from './series-dialog.ts';
+import { studioStart } from './engine/series.ts';
+import { checkPhoto, readPixels } from './photo.ts';
 import { inkDialog } from './ink-dialog.ts';
 import { printDialog } from './print.ts';
 import { colorPanel } from './colors.ts';
@@ -143,8 +146,10 @@ $('restorePhoto').onclick = () => {
 };
 async function openFile(file: File | undefined, asReference = false) {
   if (!file) return;
-  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
-    notice('Choose a JPG, PNG or WebP photo.');
+  try {
+    checkPhoto(file);
+  } catch (error) {
+    notice((error as Error).message);
     return;
   }
   const url = URL.createObjectURL(file);
@@ -167,28 +172,14 @@ async function openFile(file: File | undefined, asReference = false) {
       show('results', 'both');
       return;
     }
-    const c = document.createElement('canvas');
-    const scale = Math.min(1, 2048 / Math.max(W, H));
-    c.width = Math.round(W * scale);
-    c.height = Math.round(H * scale);
-    if (Math.min(c.width, c.height) < 12)
-      throw Error('Please crop this very narrow image before importing it.');
-    const ctx = c.getContext('2d', { alpha: false, willReadFrequently: true });
-    if (!ctx) throw Error('Canvas unavailable');
-    ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, c.width, c.height);
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(img, 0, 0, c.width, c.height);
-    const pixels = ctx.getImageData(0, 0, c.width, c.height).data;
+    const decoded = readPixels(img);
     if (input) URL.revokeObjectURL(input.url);
     proofs.clear();
     looks.close();
     cache = drawings();
     stopWorker();
     input = {
-      pixels,
-      w: c.width,
-      h: c.height,
+      ...decoded,
       url,
       W,
       H,
@@ -212,18 +203,29 @@ async function openFile(file: File | undefined, asReference = false) {
     );
   }
 }
+function startSeries(files: File[] = []) {
+  if (locked || document.querySelector('dialog[open]')) return;
+  const studio = working();
+  seriesDialog(studio ? currentState() : studioStart(), studio, files, download);
+}
+$('startSeries').onclick = $('studioSeries').onclick = () => startSeries();
+function openSelection(files: File[]) {
+  if (files.length > 1) startSeries(files);
+  else openFile(files[0]);
+}
 for (const id of ['photo', 'reference'] as const)
   $(id).onchange = (e) => {
-    const file = (e.currentTarget as HTMLInputElement).files?.[0];
+    const files = Array.from((e.currentTarget as HTMLInputElement).files ?? []);
     (e.currentTarget as HTMLInputElement).value = '';
-    openFile(file, id === 'reference');
+    if (id === 'reference') openFile(files[0], true);
+    else openSelection(files);
   };
 window.addEventListener('paste', (e) => {
   if (document.querySelector('dialog[open]')) return;
-  const file = e.clipboardData?.files[0];
-  if (file) {
+  const files = Array.from(e.clipboardData?.files ?? []);
+  if (files.length) {
     e.preventDefault();
-    openFile(file);
+    openSelection(files);
   }
 });
 for (const event of ['dragenter', 'dragover'])
@@ -237,7 +239,7 @@ window.addEventListener('dragleave', (e) => {
 window.addEventListener('drop', (e) => {
   e.preventDefault();
   $('drag').hidden = true;
-  if (!document.querySelector('dialog[open]')) openFile(e.dataTransfer?.files[0]);
+  if (!document.querySelector('dialog[open]')) openSelection(Array.from(e.dataTransfer?.files ?? []));
 });
 for (const [id, label, lo, hi] of ranges) {
   const group = document.createElement('div');
@@ -877,6 +879,8 @@ $('exportLayers').onclick = () => openInk(true);
 $('parameters').onclick = () => save('json');
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.querySelector<HTMLButtonElement>('.close')!.onclick = () => dialog.close();
+  // A series contains unsaved results. Require a deliberate close.
+  if (dialog.id === 'seriesDialog') continue;
   dialog.addEventListener('click', (e) => {
     const rect = dialog.getBoundingClientRect();
     if (
