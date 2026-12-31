@@ -1,3 +1,4 @@
+import { checkEmphasis } from './check-emphasis.mjs';
 import { checkPencils } from './check-pencils.mjs';
 import { checkPatterns } from './check-patterns.mjs';
 import { checkTones } from './check-tones.mjs';
@@ -347,6 +348,7 @@ try {
   await checkSeries(page, ready, digest, save);
   await checkTones(page, ready, digest, save);
   await checkPatterns(page, ready, digest, save);
+  await checkEmphasis(page, ready, digest, save);
   await checkPencils(page, site, ready, digest, save);
   await page.click('#viewModes [data-show="both"]');
   for (const selector of ['#workPanel', '#example']) {

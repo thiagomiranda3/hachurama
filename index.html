@@ -258,6 +258,24 @@
             />
             <small id="patternInfo">Lighten repeating marks on brickwork, screens and shutters.</small>
           </div>
+          <button id="showEmphasis" class="text" hidden>Use full photo for portrait emphasis</button>
+          <div id="emphasisPanel" hidden>
+            <label class="row" for="emphasis"
+              >Portrait emphasis <output id="emphasisValue">0%</output></label
+            >
+            <input
+              id="emphasis"
+              type="range"
+              min="0"
+              max="100"
+              value="0"
+              aria-describedby="emphasisInfo"
+            />
+            <small id="emphasisInfo"
+              >Soften the surroundings and vary line weight around one subject.</small
+            >
+            <button id="aimEmphasis" class="text" hidden>Adjust portrait focus and reach</button>
+          </div>
           <div id="expressionPanel" hidden>
             <label class="inline"><input type="checkbox" id="expression" /> Preserve expression</label
             ><small id="expressionInfo">For a single, front-facing portrait.</small>

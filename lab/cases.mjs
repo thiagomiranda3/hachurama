@@ -1,3 +1,4 @@
+import { planStudies } from './plan-studies.mjs';
 import { pencilAnimals } from './fur-color.mjs';
 import { pencilRefs } from './pencil-refs.mjs';
 import { patternStudies } from './pattern-studies.mjs';
@@ -57,6 +58,7 @@ function tuft(x, y, dx, dy, bend, span, n) {
   });
 }
 export const cases = catalog([
+  ...planStudies,
   ...scenes,
   ...muzzleStudies,
   ...projectionStudies,

@@ -133,12 +133,14 @@ This queue of 100 proposals is active alongside the [current product backlog](NE
 
 ### First twenty priorities
 
-- [ ] **R001 · T58 · Lost and found edges** — Fade low-priority boundaries into nearby values and resume at strong landmarks. Compare broken jawlines against lost silhouettes.
-- [ ] **R002 · T61 · Value grouping** — Plan large light, midtone and shadow masses before detail. Check thumbnail readability and retain small highlights.
-- [ ] **R003 · T59 · Edge hierarchy** — Rank silhouette, form, contact and texture edges. Compare line weight on a face against foliage.
-- [ ] **R004 · T11 · Globally optimal direction fields** — Solve for smooth axes over the frame with edge barriers and fixed brush constraints. Measure abrupt turns in flat areas.
-- [ ] **R005 · T55 · Gesture planning** — Group compatible marks into ordered runs with shared direction, reach and contact. Check pen lifts, overlaps and replay.
-- [ ] **R006 · T57 · Selective detail** — Redistribute a fixed stroke budget from background texture to focal features. Preserve manually protected peripheral detail.
+[Portrait studies, controls and experiments for R001–R006](PLANNING.md) · [Measurements and release decision](EXPERIMENTS.md#portrait-emphasis--2026-12-31). R004–R006 remain lab comparisons.
+
+- [x] **R001 · T58 · Lost and found edges** — Fade low-priority boundaries into nearby values and resume at strong landmarks. Compare broken jawlines against lost silhouettes.
+- [x] **R002 · T61 · Value grouping** — Plan large light, midtone and shadow masses before detail. Check thumbnail readability and retain small highlights.
+- [x] **R003 · T59 · Edge hierarchy** — Rank silhouette, form, contact and texture edges. Compare line weight on a face against foliage.
+- [x] **R004 · T11 · Globally optimal direction fields** — Solve for smooth axes over the frame with edge barriers and fixed brush constraints. Measure abrupt turns in flat areas.
+- [x] **R005 · T55 · Gesture planning** — Group compatible marks into ordered runs with shared direction, reach and contact. Check pen lifts, overlaps and replay.
+- [x] **R006 · T57 · Selective detail** — Redistribute a fixed stroke budget from background texture to focal features. Preserve manually protected peripheral detail.
 - [ ] **R007 · T02 · Surface normal estimation** — Estimate a confidence-weighted orientation map from local cues. Check cheeks and cylinders under different lighting before using it for hatching.
 - [ ] **R008 · T03 · Principal curvature directions** — Trace bends along estimated surface axes from T02. Suppress unstable turns on flat and nearly spherical patches.
 - [ ] **R009 · T05 · Intrinsic image decomposition** — Estimate reflectance and shading separately. Test colored stripes crossing a cast shadow without outlining the shadow as paint.

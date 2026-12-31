@@ -56,6 +56,13 @@ const recording = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
 // Older drawings can already own an opaque 2D context. A temporary surface
 // preserves ink coverage when switching to a tinted sheet on that same canvas.
 const temporary = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+// Releasing a paused replay also releases its two temporary canvases.
+export function endProgressivePaint(canvas: HTMLCanvasElement) {
+  const ink = temporary.get(canvas);
+  if (ink) recording.delete(ink);
+  temporary.delete(canvas);
+  recording.delete(canvas);
+}
 export function paint(
   canvas: HTMLCanvasElement,
   s: Sketch,

@@ -7,6 +7,7 @@ export interface Options extends Controls {
   natural?: boolean;
   quiet?: number;
   pattern?: number;
+  emphasis?: number;
   fringe?: boolean;
   coast?: boolean;
   breakers?: boolean;
@@ -51,6 +52,7 @@ export interface Sketch {
   subject: Subject;
   foreground?: number;
   patterned?: number;
+  emphasized?: number;
   paleEdges?: boolean;
   // Signed fraction of each original stroke used to build tone.
   toneMix?: Float32Array;

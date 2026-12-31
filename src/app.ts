@@ -47,6 +47,7 @@ type ElementFor<K extends string> = K extends
   | 'reference'
   | 'recipe'
   | 'reach'
+  | 'emphasis'
   | 'pattern'
   | 'quiet'
   | 'ink'
@@ -650,6 +651,11 @@ function preview(previous?: Sketch) {
         : hiddenLayers.includes('Edges')
           ? 'Edges are hidden in Drawing layers.'
           : edgeCount.toLocaleString('en') + ' traced strokes. Inspect them in Drawing layers.';
+  $('emphasisInfo').textContent = !settings.emphasis
+    ? 'Soften the surroundings and vary line weight around one subject.'
+    : art.emphasized === undefined
+      ? 'No reliable face for Preserve expression. Emphasis skipped.'
+      : 'The full photo is still here. Check the eyes and the edge of the jaw against Original.';
   $('patternInfo').textContent = !settings.pattern
     ? 'Lighten repeating marks on brickwork, screens and shutters.'
     : !art.patterned
@@ -788,6 +794,15 @@ function render(delay = 0) {
   $('contourPanel').hidden = !['realistic', 'fine hatching'].includes(settings.style);
   crossing.value = String(settings.crossing ?? 0);
   $('crossingPanel').hidden = $('contourPanel').hidden;
+  const emphasis =
+    settings.subject === 'person' &&
+    !$('contourPanel').hidden &&
+    ['ballpoint', 'colored pencil'].includes(settings.instrument);
+  $('showEmphasis').hidden = !emphasis || settings.scene;
+  $('emphasisPanel').hidden = !emphasis || !settings.scene;
+  $('emphasis').value = String(Math.round(100 * (settings.emphasis ?? 0)));
+  $('emphasisValue').textContent = $('emphasis').value + '%';
+  $('aimEmphasis').hidden = !settings.emphasis;
   const patterned =
     ['architecture', 'vehicle', 'objects'].includes(settings.subject) && !$('contourPanel').hidden;
   $('showWall').hidden = !patterned || settings.scene;
@@ -897,6 +912,17 @@ $('showSea').onclick = () => {
   document.querySelector<HTMLButtonElement>('#scenes [data-scene="1"]')!.click();
   coast.focus();
 };
+$('showEmphasis').onclick = () => {
+  settings.scene = true;
+  settings.autoFrame = false;
+  render();
+  $('emphasis').focus();
+};
+$('emphasis').oninput = () => {
+  settings.emphasis = Number($('emphasis').value) / 100;
+  render(260);
+};
+$('aimEmphasis').onclick = () => aim({ ...settings, scene: false }, input ?? undefined);
 $('showWall').onclick = () => {
   settings.scene = true;
   settings.autoFrame = false;

@@ -6,7 +6,7 @@ const suggestions: Record<Subject, string> = {
   universal:
     'Start here for mixed scenes. Pin the drawing before trying another subject so you can check what changed.',
   person:
-    'For one front-facing face, try Preserve expression. If a closed lip looks white, try Light color shading separately. Check the eyelids, catchlights and lips in Compare details.',
+    'For one front-facing face, try Preserve expression. For a busy background, use Full photo and increase Portrait emphasis. Check the eyelids and lips in Compare details.',
   animal:
     'Try a centered portrait in Ballpoint or Colored pencil. Check the muzzle, ears and eyes. Use Full photo for a whole animal, a group or a wider scene.',
   landscape:

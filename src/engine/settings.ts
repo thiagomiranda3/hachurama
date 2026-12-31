@@ -22,6 +22,7 @@ export const defaults: Required<Options> = {
   fringe: false,
   quiet: 0,
   pattern: 0,
+  emphasis: 0,
   backgroundHints: [],
   cx: 0.5,
   cy: 0.5,
@@ -69,6 +70,7 @@ const styleKeys = [
   ...switches,
   'quiet',
   'pattern',
+  'emphasis',
   'crossing',
   'ink',
   'length',
@@ -96,6 +98,7 @@ export function validStyle(s: Style) {
     switches.every((key) => typeof s[key] === 'boolean') &&
     valid(s.quiet, 0, 1) &&
     valid(s.pattern, 0, 1) &&
+    valid(s.emphasis, 0, 1) &&
     crossingAngles.includes(s.crossing) &&
     ranges.every(([id, , lo, hi]) => valid(s[id], lo / 100, hi / 100))
   );

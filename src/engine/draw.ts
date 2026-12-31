@@ -1,3 +1,4 @@
+import { emphasizePortrait } from './emphasis.ts';
 import { stencilCoat } from './fur-stencil.ts';
 import { planCoat, finishCoat } from './fur-finish.ts';
 import { coloredPencil } from './pencils.ts';
@@ -527,6 +528,27 @@ export function draw(
       if (paleEdges) sketch.paleEdges = true;
       sketch.foreground = matte.coverage;
       if (opts.quiet === 1) removeEmpty(sketch);
+    }
+    if (
+      textured &&
+      opts.scene &&
+      options.subject === 'person' &&
+      (opts.instrument === 'ballpoint' || opts.instrument === 'colored pencil') &&
+      opts.emphasis &&
+      (!protect || face)
+    ) {
+      progress('Balancing portrait edges');
+      const focus =
+        (opts.cx ?? 0.5) !== 0.5 || (opts.cy ?? 0.5) !== 0.5 || (opts.reach ?? 1) !== 1
+          ? { x: (opts.cx ?? 0.5) * w, y: (opts.cy ?? 0.5) * h, reach: opts.reach }
+          : undefined;
+      const stats = emphasizePortrait(sketch, f, fields, {
+        amount: opts.emphasis,
+        face: pattern ?? estimate(data, W, H, f.box, w, h),
+        matte: separate(data, W, H, { cx: opts.cx, cy: opts.cy, reach: opts.reach }),
+        focus,
+      });
+      sketch.emphasized = stats.faded;
     }
     return sketch;
   }

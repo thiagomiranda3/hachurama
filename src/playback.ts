@@ -1,5 +1,5 @@
 import { timeline } from './engine/timeline.ts';
-import { paint, type Color } from './engine/render.ts';
+import { endProgressivePaint, paint, type Color } from './engine/render.ts';
 import type { Sketch } from './engine/types.ts';
 import { GIFEncoder, quantize, applyPalette } from 'gifenc';
 
@@ -13,6 +13,7 @@ export function player(
 ) {
   let ticket = 0,
     drawn = 0,
+    complete: ImageData | undefined,
     sketch: Sketch | undefined,
     palette: Color = 'blue';
   const nib = document.querySelector<HTMLElement>('#nib')!,
@@ -38,7 +39,26 @@ export function player(
   function seek(value: number) {
     if (!sketch) return;
     const next = at(value / 1000);
-    if (next !== drawn) paint(canvas, sketch, 1850, palette, next > drawn ? drawn : 0, next);
+    if (next !== drawn) {
+      // A browser may round coverage differently across incremental
+      // canvas flushes. Hold only the finished studio preview while
+      // seeking, bounded by 1850² RGBA pixels. Exports use the paths.
+      const ctx = canvas.getContext('2d')!;
+      if (drawn === sketch.count && next < drawn) {
+        try {
+          complete = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        } catch {
+          complete = undefined;
+        }
+      }
+      if (next === sketch.count) {
+        endProgressivePaint(canvas);
+        if (complete && complete.width === canvas.width && complete.height === canvas.height)
+          ctx.putImageData(complete, 0, 0);
+        else paint(canvas, sketch, 1850, palette);
+        complete = undefined;
+      } else paint(canvas, sketch, 1850, palette, next > drawn ? drawn : 0, next);
+    }
     slider.value = String(value);
     drawn = next;
     positionTip();
@@ -78,6 +98,8 @@ export function player(
   };
   return (art?: Sketch, color: Color = 'blue') => {
     pause();
+    complete = undefined;
+    endProgressivePaint(canvas);
     sketch = art;
     nib.hidden = true;
     palette = color;
