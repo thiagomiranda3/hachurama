@@ -21,8 +21,8 @@ The goal is to match the finish and expression of individually directed ink stud
 ## TC-03 · Iterative drawing
 
 - [x] Evaluate stroke-based rendering research for composition, structural sketch, volumes, shadows, texture, correction and finishing.
-- [ ] Rasterize and prioritize residuals in tone, contours and orientation. Optical depth is the first proxy.
-- [ ] Compare adding, removing, shortening, moving and adjusting strokes. Protect expression, keep the best iteration and allow rollback.
+- [x] Rasterize and prioritize residuals in tone, contours and orientation. Optical depth is the first proxy.
+- [x] Compare adding, removing, shortening, moving and adjusting strokes. Protect expression, keep the best iteration and allow rollback.
 - [x] Fix candidate order, tie breaks, seed, pass caps and convergence tolerance. Record pressure refinement loss after every pass.
 
 ## TC-04 · Subject profiles
@@ -56,9 +56,9 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 
 ## TC-06 · Pen physics
 
-- [ ] Couple variable pressure, velocity, acceleration, tilt and width to deposition along each curve.
-- [ ] Simulate skipping, pooling, saturation and paper texture.
-- [ ] Model seeded correlated tremor and gesture continuity. Inspect tips, crossings and gradients at actual size and 10×.
+- [x] Couple variable pressure, velocity, acceleration, tilt and width to deposition along each curve.
+- [x] Simulate skipping, pooling, saturation and paper texture.
+- [x] Model seeded correlated tremor and gesture continuity. Inspect tips, crossings and gradients at actual size and 10×.
 
 ## TC-07 · Fur and hair
 
@@ -102,7 +102,7 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 ## TC-13 · Finish, style and instrument
 
 - [x] Combine Delicate, Classic and Intense finishes with all subjects.
-- [ ] Compare realistic ballpoint, sketch, crosshatching, stippling, engraving, technical, minimal, scribble, continuous line and hyperreal studies on the same composition.
+- [x] Compare realistic ballpoint, sketch, crosshatching, stippling, engraving, technical, minimal, scribble, continuous line and hyperreal studies on the same composition.
 - [ ] Validate blue and black ballpoint, gel, India ink, fineliner, fountain pen and graphite against physical marks.
 
 ## TC-14 · Playback

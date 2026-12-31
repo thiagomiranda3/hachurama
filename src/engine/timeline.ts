@@ -28,6 +28,7 @@ export function sequence(art: Sketch, color: Color) {
   const meta = {
     version: 1,
     order: 'calculation',
+    mark: art.continuous ? 'round' : art.dry ? 'dry' : 'tapered',
     durationModel: 'estimated',
     seconds,
     width: art.w,

@@ -19,6 +19,8 @@ export interface Region {
   bust?: boolean;
 }
 export interface Sketch {
+  dry?: boolean;
+  continuous?: boolean;
   w: number;
   h: number;
   margin: number;

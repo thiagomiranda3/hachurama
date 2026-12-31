@@ -1,3 +1,4 @@
+import { motion } from './pen.ts';
 import type { Sketch } from './types.ts';
 export const palettes = {
   blue: ['#121b64', '#1c338d', '#0a1047', '#ffffff'],
@@ -23,21 +24,31 @@ function paths(
     const k = p[i + 8] / (Math.hypot(u - x, v - y) || 1);
     const dx = (y - v) * k,
       dy = (u - x) * k;
+    let entry = 0.73,
+      exit = 0.86;
+    if (sketch.dry && p[i + 10] !== 3) {
+      const length = Math.hypot(u - x, v - y) || 1;
+      const tilt = Math.abs(v - y) / length;
+      const left = motion(0.23, length, p[i + 9], tilt, Math.sin(a + b));
+      const right = motion(0.78, length, p[i + 9], tilt, Math.sin(c + d));
+      entry = 0.75 * left.width;
+      exit = 0.73 * right.width;
+    }
     visit(
       palette[p[i + 10]],
       p[i + 9],
       x,
       y,
-      a + 0.73 * dx,
-      b + 0.73 * dy,
-      c + 0.86 * dx,
-      d + 0.86 * dy,
+      a + entry * dx,
+      b + entry * dy,
+      c + exit * dx,
+      d + exit * dy,
       u,
       v,
-      c - 0.86 * dx,
-      d - 0.86 * dy,
-      a - 0.73 * dx,
-      b - 0.73 * dy,
+      c - exit * dx,
+      d - exit * dy,
+      a - entry * dx,
+      b - entry * dy,
     );
   }
 }
@@ -61,6 +72,21 @@ export function paint(
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.scale(scale, scale);
     ctx.translate(s.margin, s.margin);
+  }
+  if (s.continuous) {
+    const p = s.points;
+    ctx.lineCap = 'round';
+    for (let j = start * 11; j < end * 11; j += 11) {
+      ctx.strokeStyle = palettes[palette][p[j + 10]];
+      ctx.globalAlpha = p[j + 9];
+      ctx.lineWidth = p[j + 8];
+      ctx.beginPath();
+      ctx.moveTo(p[j], p[j + 1]);
+      ctx.bezierCurveTo(p[j + 2], p[j + 3], p[j + 4], p[j + 5], p[j + 6], p[j + 7]);
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    return;
   }
   paths(
     { ...s, points: s.points.subarray(start * 11, end * 11) },
@@ -91,26 +117,46 @@ export function svg(s: Sketch, palette: Color = 'blue', exact = false) {
   paths(s, palettes[palette], (color, alpha, x, y, a, b, c, d, u, v, e, f, g, h) => {
     while (layers[group] && index === layers[group].end) group++;
     if (!index || index === layers[group - 1]?.end) chunk += '<g id="' + layers[group].name + '">';
-    chunk +=
-      '<path fill="' +
-      color +
-      '" opacity="' +
-      (exact ? alpha : Math.round(alpha * 1000) / 1000) +
-      '" d="M' +
-      xy(x, y) +
-      'C' +
-      xy(a, b) +
-      ' ' +
-      xy(c, d) +
-      ' ' +
-      xy(u, v) +
-      ' ' +
-      xy(e, f) +
-      ' ' +
-      xy(g, h) +
-      ' ' +
-      xy(x, y) +
-      'Z"/>\n';
+    if (s.continuous) {
+      const p = s.points,
+        j = index * 11;
+      chunk +=
+        '<path fill="none" stroke="' +
+        color +
+        '" stroke-linecap="round" stroke-width="' +
+        p[j + 8] / scale +
+        '" opacity="' +
+        alpha +
+        '" d="M' +
+        xy(x, y) +
+        'C' +
+        xy(p[j + 2], p[j + 3]) +
+        ' ' +
+        xy(p[j + 4], p[j + 5]) +
+        ' ' +
+        xy(u, v) +
+        '"/>\n';
+    } else
+      chunk +=
+        '<path fill="' +
+        color +
+        '" opacity="' +
+        (exact ? alpha : Math.round(alpha * 1000) / 1000) +
+        '" d="M' +
+        xy(x, y) +
+        'C' +
+        xy(a, b) +
+        ' ' +
+        xy(c, d) +
+        ' ' +
+        xy(u, v) +
+        ' ' +
+        xy(e, f) +
+        ' ' +
+        xy(g, h) +
+        ' ' +
+        xy(x, y) +
+        'Z"/>\n';
     if (++index === layers[group].end) chunk += '</g>';
     if (chunk.length > 65536) {
       chunks.push(chunk);

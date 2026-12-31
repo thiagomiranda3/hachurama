@@ -1,3 +1,4 @@
+import { optimize } from './geometry.mjs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
@@ -27,6 +28,7 @@ const manifest = {
   baseline,
   quality: process.env.QUALITY || 'normal',
   settings: { scene: true, seed: 928371 },
+  geometry: process.env.GEOMETRY === '1',
   adaptive: process.env.ADAPTIVE === '1',
   studies: [],
 };
@@ -65,7 +67,20 @@ for (const study of cases) {
     results: [],
   };
   manifest.studies.push(row);
-  const render = (options) => draw(pixels(photo), w, h, { ...manifest.settings, ...options });
+  let fields;
+  const render = (options) =>
+    draw(
+      pixels(photo),
+      w,
+      h,
+      { ...manifest.settings, ...options },
+      undefined,
+      manifest.geometry
+        ? (value) => {
+            fields = value;
+          }
+        : undefined,
+    );
   const base = original(pixels(photo), w, h, manifest.settings);
   const reference = assist(study, base);
   const images = [photo],
@@ -73,7 +88,7 @@ for (const study of cases) {
   let target;
   for (const variant of ['assisted', 'universal', subject]) {
     const start = performance.now();
-    const art =
+    let art =
       variant === 'assisted'
         ? reference
         : render({
@@ -81,6 +96,13 @@ for (const study of cases) {
             subject: variant.toLowerCase(),
             quality: process.env.QUALITY || 'normal',
           });
+    let geometry;
+    if (manifest.geometry && variant === subject) {
+      const step = optimize(art, fields);
+      geometry = { accepted: step.accepted, errors: step.errors, rolledBack: step.rolledBack };
+      art = step.art;
+    }
+    fields = undefined;
     const elapsed = performance.now() - start;
     const canvas = createCanvas(1, 1);
     const painter = variant === 'assisted' ? paintOriginal : paint;
@@ -125,6 +147,7 @@ for (const study of cases) {
       );
     row.results.push({
       variant,
+      geometry,
       elapsed: variant === 'assisted' ? null : elapsed,
       frame,
       box: art.box,

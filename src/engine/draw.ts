@@ -1,3 +1,4 @@
+import { dryPen, continuous } from './pen.ts';
 import { resolve, finishStrokes } from './profiles.ts';
 import { refine } from './refine.ts';
 import type { Region, Options, Sketch } from './types.ts';
@@ -187,6 +188,14 @@ export function draw(
   H: number,
   options: Partial<Options> = {},
   progress: (stage: string) => void = () => {},
+  inspect?: (fields: {
+    w: number;
+    h: number;
+    tone: Float32Array;
+    edge: Float32Array;
+    flow: Float32Array;
+    mask: Float32Array;
+  }) => void,
 ): Sketch {
   if (W < 12 || H < 12 || data.length !== W * H * 4) throw Error('Invalid image size or pixel count.');
   const opts = { seed: 928371, ...resolve(data, W, H, options) };
@@ -205,6 +214,25 @@ export function draw(
     if (opts.subject === 'landscape' && edge[i] < 0.035) flow[i] *= 0.24;
     if (opts.subject === 'architecture' && Math.abs(Math.sin(2 * flow[i])) < 0.19)
       flow[i] = (Math.round((flow[i] * 2) / PI) * PI) / 2;
+  }
+  if (opts.style === 'continuous') {
+    const points = continuous(w, h, tone, edge, opts.seed);
+    const margin = round((52 * opts.side) / 1376);
+    const density = opts.instrument === 'graphite' ? 0.72 : opts.instrument === 'fineliner' ? 0.82 : 1;
+    for (let i = 0; i < points.length; i += 11) points[i + 8] *= density;
+    return {
+      continuous: true,
+      points,
+      margin,
+      w: w + 2 * margin,
+      h: h + 2 * margin,
+      box: f.box,
+      isolated: isolated || f.bust,
+      subject: opts.subject,
+      count: points.length / 11,
+      iterations: [],
+      layers: [{ name: 'Structure', end: points.length / 11 }],
+    };
   }
   const pos = (x: number, y: number) => max(0, min(h - 1, round(y))) * w + max(0, min(w - 1, round(x)));
   let points = new Float32Array(11 * 96000),
@@ -574,12 +602,13 @@ export function draw(
           0.08,
         );
       }
+  inspect?.({ w, h, tone, edge, flow, mask });
   const margin = round(((isolated ? 106 : f.bust ? 72 : 52) * opts.side) / 1376);
   layers.push({ name: 'Finish', end: size / 11 });
   const result = points.slice(0, size);
   const materialConfidence = finishStrokes(result, w, h, fields, f.warm, opts);
   const iterations = opts.iterations ? refine(result, w, h, tone, edge, opts.iterations, progress) : [];
-  return {
+  const sketch: Sketch = {
     subject: opts.subject,
     iterations,
     materialConfidence,
@@ -592,4 +621,5 @@ export function draw(
     count: size / 11,
     points: result,
   };
+  return opts.instrument === 'dry ballpoint' ? dryPen(sketch, opts.seed) : sketch;
 }

@@ -117,6 +117,7 @@ export const budgets = {
 export const finishes = { delicate: 0.74, classic: 1, intense: 1.23 };
 export const instruments = {
   ballpoint: [1, 1, 1],
+  'dry ballpoint': [1, 1, 1],
   gel: [1.14, 1.15, 0.56],
   fineliner: [0.73, 1.28, 0.28],
   'india ink': [1.48, 1.33, 0.84],
@@ -133,6 +134,7 @@ export const styles = [
   'minimal',
   'scribble',
   'hyperreal',
+  'continuous',
 ] as const;
 export const choices = {
   subject: ['auto', ...Object.keys(profiles)],
@@ -285,7 +287,7 @@ export function finishStrokes(
       p[j + 4] += dy * 0.44;
       p[j + 5] -= dx * 0.44;
     }
-    if (instrument !== 'ballpoint') {
+    if (instrument !== 'ballpoint' && instrument !== 'dry ballpoint') {
       const speed = clamp(len / 74),
         tilt = Math.abs(dy) / (len || 1);
       drift = 0.81 * drift + 0.19 * Math.sin(x * 3.4 + y * 0.73 + j);
