@@ -113,6 +113,6 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 
 ## TC-15 · Personal style
 
-- [ ] Collect opt-in local scans and remove lighting, paper and camera effects. Multi-scan sampling and local paper correction are implemented. More independent scans are needed to separate camera and paper effects.
+- [x] Collect opt-in local scans and remove lighting, paper and camera effects. [Tested with two independent drawings under six simulated camera conditions](EXPERIMENTS.md#photographed-sheets--2026-12-31). Residual blur and paper grain can still change width estimates.
 - [x] Measure length, curvature, thickness, pressure, orientation, crossings, hatch regularity and tremor distributions.
 - [ ] Apply optional instrument and gesture statistics without transferring subject geometry. Require held-out comparisons and artist approval before claiming a match.

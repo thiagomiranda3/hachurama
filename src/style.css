@@ -923,3 +923,162 @@ summary {
 #measurements {
   margin-top: 0.85rem;
 }
+
+#pageDialog {
+  width: min(910px, 95vw);
+  max-width: 95vw;
+  max-height: 94dvh;
+  padding: clamp(15px, 3vw, 26px);
+}
+.pageNumber {
+  color: var(--blue);
+  font-variant-numeric: tabular-nums;
+}
+#pageHelp,
+#foldHelp {
+  font-size: 13px;
+  color: var(--gray);
+  margin: 8px 0 12px;
+}
+.sheetChoices {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.sheetChoices select {
+  width: 100%;
+  min-height: 38px;
+  font-size: 13px;
+}
+#pagePreview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
+}
+.pageMat {
+  background: var(--paper);
+  height: clamp(235px, 48dvh, 520px);
+  border-radius: 12px;
+  padding: 22px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#pageArea {
+  position: relative;
+  width: fit-content;
+  max-width: 100%;
+  touch-action: none;
+}
+.pageMat canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  max-height: calc(clamp(235px, 48dvh, 520px) - 44px);
+  box-shadow: 0 1px 5px #0a103526;
+}
+#cornerHandles button {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: var(--blue);
+  box-shadow: 0 1px 7px #0a10353d;
+  color: white;
+  border-radius: 50%;
+  border: 2px solid white;
+  padding: 0;
+  width: 27px;
+  min-height: 27px;
+  cursor: grab;
+  font-size: 12px;
+  touch-action: none;
+  user-select: none;
+}
+#cornerHandles button:nth-child(n + 5) {
+  background: #aa490d;
+}
+#cornerHandles button:active {
+  cursor: grabbing;
+}
+#cornerHandles button::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+}
+#pagePreview figcaption {
+  margin: 9px 0 0;
+  font-size: 12px;
+  text-align: center;
+  color: var(--gray);
+}
+.pageActions {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+#pageStatus {
+  color: var(--gray);
+  font-size: 12px;
+  text-align: center;
+}
+#pageStatus.error {
+  color: #93311d;
+}
+.pageActions button {
+  flex-shrink: 0;
+}
+#pageTabs {
+  display: none;
+}
+@media (max-width: 670px) {
+  .sheetChoices {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 8px;
+  }
+  #foldRatio {
+    grid-column: 1/-1;
+  }
+  #pageTabs {
+    display: flex;
+    margin: 14px 0 0;
+  }
+  #pageTabs button {
+    flex: 1;
+  }
+  #pagePreview {
+    display: block;
+    margin: 10px 0;
+  }
+  #pagePreview figcaption,
+  #pagePreview:not(.proof) figure:last-child,
+  #pagePreview.proof figure:first-child {
+    display: none;
+  }
+  .pageMat {
+    height: clamp(222px, 35dvh, 400px);
+  }
+  .pageMat canvas {
+    max-height: calc(clamp(222px, 35dvh, 400px) - 44px);
+  }
+  .pageActions {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  #pageStatus {
+    order: -1;
+    flex-basis: 100%;
+  }
+}
+
+#pageLens {
+  position: absolute;
+  z-index: 2;
+  width: min(112px, 65%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid white;
+  box-shadow: 0 2px 14px #0b124840;
+  pointer-events: none;
+}

@@ -220,9 +220,13 @@
         <details id="samplePen">
           <summary>Sample a pen</summary>
           <p>
-            Choose up to 12 drawings on plain paper at the same scale. Use even lighting and a
-            straight-on view. Recipes include summary measurements. The scans stay on this device.
+            Choose up to 12 drawings made with the same pen. Recipes include measurements only. Your
+            scans stay on this device.
           </p>
+          <label class="inline"
+            ><input id="correctScan" type="checkbox" /> Correct photographed pages</label
+          >
+          <small>Adjust the corners, folds and lighting before sampling a pen.</small>
           <div class="transport">
             <input
               id="scan"
@@ -316,6 +320,73 @@
     </main>
     <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden />
     <input type="file" id="reference" accept="image/jpeg,image/png,image/webp" hidden />
+    <dialog id="pageDialog" aria-labelledby="pageHeading" aria-describedby="pageHelp">
+      <div class="bar">
+        <div>
+          <small class="pageNumber" id="pageNumber"></small>
+          <h3 id="pageHeading">Correct the page</h3>
+        </div>
+        <button class="close" aria-label="Cancel sampling">×</button>
+      </div>
+      <p id="pageHelp">
+        Drag the corners onto the paper or use the arrow keys. Keep the desk and fingers outside.
+      </p>
+      <div class="sheetChoices">
+        <label
+          >Page shape
+          <select id="pageRatio">
+            <option value="0">Estimate from edges</option>
+            <option value="0.7071067811865476">A4 · portrait</option>
+            <option value="1.4142135623730951">A4 · landscape</option>
+            <option value="0.7727272727272727">Letter · portrait</option>
+            <option value="1.2941176470588236">Letter · landscape</option>
+            <option value="1">Square</option>
+          </select>
+        </label>
+        <label
+          >Fold
+          <select id="pageFold">
+            <option value="flat">None</option>
+            <option value="horizontal">Horizontal</option>
+            <option value="vertical">Vertical</option>
+          </select>
+        </label>
+        <label id="foldRatio" hidden>
+          <span class="row">Fold position <output id="creaseValue">50%</output></span>
+          <input type="range" min="10" max="90" value="50" id="creaseRatio" />
+        </label>
+      </div>
+      <p id="foldHelp" hidden>
+        Move the orange handles to the crease. Set its position on the flat page.
+      </p>
+      <div id="pageTabs" class="modes">
+        <button aria-pressed="true" id="showSheet">Photo</button>
+        <button aria-pressed="false" id="showProof">Corrected</button>
+      </div>
+      <div id="pagePreview">
+        <figure>
+          <div class="pageMat">
+            <div id="pageArea">
+              <canvas id="scanPhoto" aria-label="Page outline"></canvas>
+              <div id="cornerHandles"></div>
+              <canvas id="pageLens" width="224" height="224" hidden aria-hidden="true"></canvas>
+            </div>
+          </div>
+          <figcaption>Photo</figcaption>
+        </figure>
+        <figure>
+          <div class="pageMat">
+            <canvas id="scanProof" aria-label="Corrected ink on white paper"></canvas>
+          </div>
+          <figcaption>Ink used for measurement</figcaption>
+        </figure>
+      </div>
+      <div class="pageActions">
+        <button id="pageReset" class="text">Reset corners</button>
+        <output role="status" id="pageStatus"></output>
+        <button id="acceptSheet" class="primary" disabled>Use page</button>
+      </div>
+    </dialog>
     <dialog id="focusDialog">
       <div class="bar">
         <h3>Portrait focus</h3>

@@ -1,3 +1,4 @@
+import { sheets } from './scan-sources.mjs';
 import { marks } from './mark-sources.mjs';
 import { cases } from './cases.mjs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
@@ -6,7 +7,11 @@ import { createHash } from 'node:crypto';
 import { basename } from 'node:path';
 
 await mkdir('.local', { recursive: true });
-for (const study of process.argv.includes('--marks') ? marks : cases) {
+for (const study of process.argv.includes('--marks')
+  ? marks
+  : process.argv.includes('--scans')
+    ? sheets
+    : cases) {
   const name = basename(study.file);
   const root = 'https://upload.wikimedia.org/wikipedia/commons/';
   // Wikimedia stores file names in the first two levels of a content directory.

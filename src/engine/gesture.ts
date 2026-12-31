@@ -81,6 +81,17 @@ export function measure(pixels: Uint8ClampedArray, w: number, h: number, detaile
     paper = gray.map((v, i) => Math.max(v, average[i]));
   }
   const strength = gray.map((v, i) => clamp((paper[i] - v - 0.025) / Math.max(0.12, paper[i] - 0.025)));
+  return measureStrength(strength, w, h, detailed);
+}
+
+// Both direct scans and rectified sheets enter the same line detector here.
+export function measureStrength(
+  strength: Float32Array,
+  w: number,
+  h: number,
+  detailed = true,
+): Gesture {
+  if (w * h !== strength.length || w < 24 || h < 24) throw Error('Use a larger scan.');
   const samples: number[] = [],
     widths: number[] = [];
   let angle = 0;

@@ -1,3 +1,4 @@
+import { checkSheet } from './check-sheet.mjs';
 import { verifyInk } from '../lab/browser-ink.mjs';
 import { preview } from 'vite';
 import { chromium } from 'playwright-core';
@@ -185,6 +186,7 @@ try {
   assert.equal(await digest(), pencil);
   assert.match((await save('svg')).toString().slice(0, 3200), /fill-rule="evenodd"/);
   await page.click('#samplePen summary');
+  await checkSheet(page, save);
   await page.setInputFiles('#scan', ['public/ink.webp', 'public/ink.webp']);
   await page.waitForSelector('#removeScan:enabled');
   await page.click('#measurements summary');

@@ -1,10 +1,9 @@
 import { nibDescriptions } from './engine/nib.ts';
-import SampleWorker from './engine/sample.worker.ts?worker&inline';
-import { features } from './engine/traces.ts';
+import { penPanel } from './pens.ts';
 import { patch } from './engine/patch.ts';
 import { drawings } from './engine/cache.ts';
 import { sequence } from './engine/timeline.ts';
-import { merge, validGesture, applyGesture, type Gesture } from './engine/gesture.ts';
+import { validGesture, applyGesture } from './engine/gesture.ts';
 import { edit, validMark, visibleLayers, layerNames } from './engine/edits.ts';
 import { editor } from './editor.ts';
 import { player, record } from './playback.ts';
@@ -292,7 +291,7 @@ for (const key of controls) {
   $('profiles').append(label);
 }
 function reset() {
-  usePen();
+  pens.set();
   setLayers([]);
   adjustments.set([]);
   settings = { ...defaults };
@@ -366,7 +365,7 @@ $('recipe').onchange = async (e) => {
       $(id).value = String(Math.round(settings[id] * 100));
       $(id + 'Value').textContent = $(id).value + '%';
     }
-    usePen(gesture);
+    pens.set(gesture);
     setLayers(hidden);
     adjustments.set(edits);
     color = p.color;
@@ -388,99 +387,7 @@ for (const b of buttons('colors'))
     group('colors', 'color', color);
     if (art) preview();
   };
-let customPen: Gesture | undefined,
-  scanId = 0;
-const scan = $('scan') as HTMLInputElement;
-function usePen(pen?: Gesture) {
-  scanId++;
-  customPen = pen;
-  $('penInfo').textContent = pen
-    ? (pen.samples ? pen.samples + ' scan' + (pen.samples === 1 ? '' : 's') + ' · ' : '') +
-      'Width ' +
-      pen.width.toFixed(2) +
-      '× · Pressure ' +
-      pen.pressure.toFixed(2) +
-      '×'
-    : '';
-  $('measurements').hidden = !pen?.stats;
-  const body = $('penTable').querySelector('tbody')!;
-  body.replaceChildren();
-  const labels = [
-    'Length (px)',
-    'Curvature',
-    'Width (px)',
-    'Ink intensity',
-    'Angle (°)',
-    'Crossings / 100 px',
-    'Hatch regularity',
-    'Local wobble (px)',
-  ];
-  if (pen?.stats)
-    for (const [i, name] of features.entries()) {
-      const row = body.insertRow();
-      row.insertCell().textContent = labels[i];
-      for (const n of pen.stats[name])
-        row.insertCell().textContent = (name === 'angle' ? (n * 180) / Math.PI : n).toFixed(2);
-    }
-  ($('removeScan') as HTMLButtonElement).disabled = !pen;
-}
-$('chooseScan').onclick = () => scan.click();
-$('removeScan').onclick = () => {
-  usePen();
-  render();
-};
-scan.onchange = async () => {
-  const files = Array.from(scan.files ?? []);
-  scan.value = '';
-  if (!files.length) return;
-  if (files.length > 12) {
-    notice('Choose at most 12 drawings at a time.');
-    return;
-  }
-  const id = ++scanId;
-  const sampler = new SampleWorker();
-  const pens: Gesture[] = [];
-  const button = $('chooseScan') as HTMLButtonElement;
-  button.disabled = true;
-  try {
-    for (const file of files) {
-      button.textContent = 'Measuring ' + (pens.length + 1) + ' of ' + files.length + '…';
-      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type))
-        throw Error('Choose a JPG, PNG or WebP scan.');
-      const img = await createImageBitmap(file);
-      try {
-        if (scanId !== id) return;
-        const canvas = document.createElement('canvas');
-        const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        const ctx = canvas.getContext('2d')!;
-        ctx.fillStyle = 'white';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const source = ctx.getImageData(0, 0, canvas.width, canvas.height);
-        const sampled = await new Promise<Gesture>((resolve, reject) => {
-          sampler.onmessage = ({ data }) =>
-            data.error ? reject(Error(data.error)) : resolve(data.pen);
-          sampler.onerror = () => reject(Error('Could not read that drawing.'));
-          sampler.postMessage(source, [source.data.buffer]);
-        });
-        if (scanId !== id) return;
-        pens.push(sampled);
-      } finally {
-        img.close();
-      }
-    }
-    usePen(merge(pens));
-    render();
-  } catch (error) {
-    if (scanId === id) notice(error instanceof Error ? error.message : 'Could not read that drawing.');
-  } finally {
-    sampler.terminate();
-    button.disabled = false;
-    button.textContent = 'Choose drawings';
-  }
-};
+const pens = penPanel(render, notice);
 let hiddenLayers: string[] = [];
 const layerInputs = layerNames.map((name) => {
   const label = document.createElement('label'),
@@ -504,7 +411,7 @@ function setLayers(hidden: string[]) {
   for (const el of layerInputs) el.checked = !hidden.includes(el.value);
 }
 function compose(base: Sketch) {
-  return visibleLayers(edit(applyGesture(base, customPen), adjustments.get()), hiddenLayers);
+  return visibleLayers(edit(applyGesture(base, pens.value), adjustments.get()), hiddenLayers);
 }
 const adjustments = editor($('picture'), () => {
   if (last && art) {
@@ -796,7 +703,7 @@ function raster(canvas: HTMLCanvasElement) {
 async function save(ext: 'png' | 'svg' | 'json') {
   if (!art || locked || !input) return;
   const snapshot = art,
-    gesture = customPen,
+    gesture = pens.value,
     hidden = hiddenLayers,
     edits = adjustments.get(),
     params = { ...settings, color },
