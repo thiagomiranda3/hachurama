@@ -801,3 +801,21 @@ An uncertain alternate cut cannot certify the first. Test agreement in full patc
 Several alternatives failed. Relaxing the position penalty recovered a nose but admitted pieces of furniture. Texture alone retained long rails. A strict second grid suppressed useful drawings of a pale dog in front of wire. A four-pass test increased browser cost without changing the decision counts on the first validation group. A non-integral sampling ratio left 18% of the grid background in the estimated mask. Repeating the last row or column while testing local disagreement gave excessive weight to frame pixels. Restrict the comparison to full windows.
 
 The browser test checks the displayed package version. The welcome screen was also inspected at 320, 375 and 1,280 px. On narrow screens the version sits below the repository link so the action arrows stay with their labels.
+
+## Light color shading · 2026-12-31
+
+[Examples, measurements and reproduction](VALUES.md) cover P17. Sources, credits, original crops, SHA-256 digests, guides and measurement windows for the new photographs are in `lab/value-studies.mjs` and `lab/warm-studies.mjs`. All 23 additions use CC0 images. An extra crop of an existing independent review file was noticed by the disjointness test. It was excluded, the affected pair was rerun and the catalog now performs that check before a normal proof. The independent file stayed outside development.
+
+### How it works
+
+1. Use the active photo box, mask and a 688-pixel long edge. A red–green response with a larger penalty for yellow than blue separates a small pink region from most ochre skin. Require local agreement at three scales. Measure exposure, soft edges and peaks of reflected light on the existing analysis planes. Check the original green channel too, because exposure normalization can clip a glint and the surrounding skin to the same value.
+2. Label connected areas. At least 55% of the eligible pressure must be in one elongated band. Reject tiny marks, broad color casts and low contrast. Use the covariance of the color support to estimate its short axis. Look outward in both directions, up to a few local standard deviations. Require darker material on both sides and at least one steep transition. The measurements cannot identify a lip or separate all fabrics from skin.
+3. A double-angle structure tensor follows the color boundary. Short strokes, occasional crossing strokes and continuous pressure come from a separate seeded sequence. Stop both ends at a fall in support. Earlier geometry, pressure, natural tips and dry-pen randomness remain reproducible. Apply the same finish to the additional strokes. Classify them as hatching for line balance and append a removable Midtones layer. An explicit Person drawing with Preserve expression skips the pass entirely.
+4. The standalone test swatch uses a raised band, a glint and a dark backing. Rotate it, duplicate it or remove its backing to check for accidental changes. A separate browser check toggles the layer, opens a recipe written before this pass existed and verifies the OpenRaster stack.
+
+### Rejected approaches
+
+- Strong chroma alone produced stripes and shaded a flag. Low chroma alone filled skin and fingernails. An axis test helped with the nails, but left an isolated patch on a cheek in `auburn`.
+- A less selective version added 6,525 strokes in `cheer`, including marks near the brows and smile. It also darkened the jacket in `lapel`. Neither drawing changes with the released option.
+- Suppressing every bright pixel removed the wet highlight and its surroundings together. The blank patches looked like a row of teeth again. Measuring local peaks before clipping preserved the distinction between a small reflection and a pale area. Brightness is still imperfect near the center of `steam`.
+- Showing only the largest improvements would overstate the benefit. The error increased on the last four portraits as a group. Review the actual openings of the eyes and mouth, including the unchanged drawings, before revisiting the default. See P28.

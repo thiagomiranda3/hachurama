@@ -1,6 +1,6 @@
 {
   "name": "hachurama",
-  "version": "3.31.0",
+  "version": "3.32.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -38,6 +38,8 @@
     "backgrounds": "node lab/check-backgrounds.mjs",
     "surfaces": "node lab/check-surfaces.mjs",
     "coast": "node lab/check-coast.mjs",
+    "strip": "node lab/strip.mjs",
+    "values": "node lab/check-values.mjs",
     "balance": "node lab/check-balance.mjs",
     "guide": "node lab/check-guidance.mjs",
     "crossing": "node lab/check-crossing.mjs",

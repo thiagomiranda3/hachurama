@@ -1,3 +1,4 @@
+import { lightTones } from './light-tones.ts';
 import { crosshatch } from './crossing.ts';
 import { reinforce } from './contours.ts';
 import { classifyInk } from './balance.ts';
@@ -462,6 +463,28 @@ export function draw(
     if (textured && opts.crossing && (!protect || face)) {
       progress('Turning crosshatching');
       sketch.crossings = crosshatch(sketch, f, fields, opts.crossing, opts.style === 'fine hatching');
+    }
+    // Append after all changes to the original passes. This also keeps the
+    // random sequence of the dry pen identical through the last old stroke.
+    if (textured && opts.lightTones && opts.subject === 'person' && !protect) {
+      const marks = lightTones(data, W, H, f, fields, opts);
+      if (marks.length) {
+        const points = new Float32Array(sketch.points.length + marks.length);
+        points.set(sketch.points);
+        points.set(marks, sketch.points.length);
+        finishStrokes(points.subarray(sketch.points.length), w, h, fields, f.warm, pressureSettings);
+        const count = points.length / 11;
+        const weights = new Float32Array(count);
+        weights.set(sketch.toneMix);
+        weights.fill(1, sketch.count);
+        sketch = {
+          ...sketch,
+          points,
+          count,
+          toneMix: weights,
+          layers: [...sketch.layers, { name: 'Midtones', end: count }],
+        };
+      }
     }
     if (opts.instrument === 'dry ballpoint') sketch = dryPen(sketch, opts.seed);
     else if (opts.natural && opts.style !== 'stipple') {

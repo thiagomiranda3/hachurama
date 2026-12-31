@@ -58,6 +58,7 @@ const manifest = {
   settings: { scene: true, seed: 928371 },
   fibers: process.env.FIBERS,
   style: process.env.STYLE ?? 'realistic',
+  lightTones: process.env.LIGHT_TONES === '1' || undefined,
   expression: process.env.EXPRESSION === '1',
   geometry: process.env.GEOMETRY === '1',
   quiet: Number(process.env.QUIET ?? 0) / 100,
@@ -205,6 +206,7 @@ for (const study of review?.entries ?? cases) {
         ? reference
         : render({
             style: variant === 'universal' ? 'realistic' : manifest.style,
+            lightTones: variant !== 'universal' && manifest.lightTones,
             expression: variant !== 'universal' && manifest.expression,
             quiet: variant === 'universal' ? 0 : manifest.quiet,
             crossing: variant === 'universal' ? 0 : manifest.crossing,

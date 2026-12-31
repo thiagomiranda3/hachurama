@@ -1,3 +1,4 @@
+import { checkTones } from './check-tones.mjs';
 import { checkSeries } from './check-series.mjs';
 import { checkInk } from './check-ink.mjs';
 import { checkPrint } from './check-print.mjs';
@@ -342,6 +343,7 @@ try {
   await checkPrint(page, ready, digest, save);
   await checkInk(page, ready, digest, save);
   await checkSeries(page, ready, digest, save);
+  await checkTones(page, ready, digest, save);
   await page.click('#viewModes [data-show="both"]');
   for (const selector of ['#workPanel', '#example']) {
     await page.waitForSelector(selector);

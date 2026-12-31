@@ -85,7 +85,7 @@ This review covers published features. It is not a timed trial or a claim about 
 
 ## Follow-up observations
 
-- [ ] **P17 · Light midtones in portraits.** Test the lower lip in the concentrated front view and a second, independently sourced portrait. Recover the faint internal value of a closed lip while preserving bright teeth, moist highlights, skin texture and closed eyelids. Check compact reflections in a pale animal and glass as controls. Keep ambiguous expressions unchanged and never add mouth geometry.
+- [x] **P17 · Light midtones in portraits.** [Examples and limits](VALUES.md). Test the lower lip in the concentrated front view and a second, independently sourced portrait. Recover the faint internal value of a closed lip while preserving bright teeth, moist highlights, skin texture and closed eyelids. Check compact reflections in a pale animal and glass as controls. Keep ambiguous expressions unchanged and never add mouth geometry.
 - [ ] **P18 · Broken water near shore.** Shorten oversized crossing strokes in the transition from open water to bright foam. Retain the actual direction of the breaker, the thin lip of a dark wave, shore texture and reflections. Check at least two new water surfaces plus a dry textured ground. Avoid flattening the existing surf study.
 - [ ] **P19 · Repeating backgrounds.** In a scene with a high-contrast wall, reduce the visual weight of short repeating marks behind a more continuous foreground object. Check the black bicycle, two new layered scenes and the staircase sign. Preserve wheel spokes, a genuine repeating facade and fabric texture. Test with Connected edges both on and off.
 - [ ] **P20 · Broad automotive reflections.** Compare smooth metal in sun and deep shade. Preserve the broad brightness gradient on painted panels, chrome and the windshield. Keep the shape of the headlamps and avoid diagonal scratches across glass. Include optically similar non-vehicle controls.
@@ -104,3 +104,7 @@ This review covers published features. It is not a timed trial or a claim about 
 ## Remaining outline risks
 
 - [ ] **P27 · Thin features against the background.** A white sliver on the far side of a black cat can disappear into paper. A dark folded ear can still disappear into a grainy floor when changing scale. Use new profiles and asymmetrical ears against varied grounds. Measure tiny windows at multiple native sizes, after reflection and after re-encoding. Keep reliable cuts and all brush overrides. Look for a faster alternative to the two directional checks. Report coverage, severe loss, processing time and unchanged drawings together.
+
+## Remaining portrait risks
+
+- [ ] **P28 · Restrain shading on a smile.** On previously unseen portraits compare the balance of light inside a colored band with the surrounding contrast. Check where a band is already well shaded, where reflected light cuts it in half and where a smile is asymmetrical. Reduce over-darkening and abrupt ends. Keep the separation between light lips and teeth. Report results with and without the original concentrated portrait and reserve a new final group. A separate Midtones strength control would also allow local correction without changing the other hatching.

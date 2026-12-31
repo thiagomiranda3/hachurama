@@ -1,3 +1,6 @@
+import { reviewStudies } from './review-studies.mjs';
+import { warmStudies } from './warm-studies.mjs';
+import { valueStudies } from './value-studies.mjs';
 import { mirrorStudies } from './mirror-studies.mjs';
 import { scaleStudies } from './scale-studies.mjs';
 import { backdropStudies } from './backdrop-studies.mjs';
@@ -52,6 +55,8 @@ export const cases = catalog([
   ...backdropStudies,
   ...scaleStudies,
   ...mirrorStudies,
+  ...valueStudies,
+  ...warmStudies,
   ...portraits,
   ...heads,
   ...coats,
@@ -493,6 +498,9 @@ export const cases = catalog([
     },
   },
 ]);
+// Check the independent photographs before any normal run, including
+// proofs. Different crops and names can still reuse the same file.
+catalog([...cases, ...reviewStudies]);
 export function assist(study, base) {
   const points = new Float32Array(base.points.length + 11 * study.guides.length);
   points.set(base.points);

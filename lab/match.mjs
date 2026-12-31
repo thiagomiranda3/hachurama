@@ -13,6 +13,7 @@ export async function matchFolders(dirs, changed = []) {
     'baseline',
     'quality',
     'expression',
+    'lightTones',
     'coat',
     'style',
     'adaptive',

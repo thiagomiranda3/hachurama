@@ -15,6 +15,7 @@ export interface Options extends Controls {
   adaptive?: boolean;
   surfaceLines?: boolean;
   expression?: boolean;
+  lightTones?: boolean;
   cx: number;
   cy: number;
   reach: number;

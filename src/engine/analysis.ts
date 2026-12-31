@@ -80,7 +80,7 @@ export function frameData(
   };
 }
 // Double-angle structure tensor. Parallel and antiparallel directions agree.
-function tensor(a: Float32Array, w: number, h: number, step: number, radius: number) {
+export function tensor(a: Float32Array, w: number, h: number, step: number, radius: number) {
   const n = w * h,
     xx = arr(n),
     xy = arr(n),

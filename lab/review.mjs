@@ -37,6 +37,7 @@ export async function reserve(cases, manifest, proofMode, proofDir) {
     'guidance',
     'geometry',
     'expression',
+    'lightTones',
     'fringe',
     'coat',
     'surfaceLines',

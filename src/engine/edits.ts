@@ -195,6 +195,7 @@ export const layerNames = [
   'Strands',
   'Flyaways',
   'Edges',
+  'Midtones',
   'Contours',
 ];
 export function visibleLayers(base: Sketch, hidden: string[]) {

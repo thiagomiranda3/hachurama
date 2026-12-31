@@ -31,7 +31,11 @@ export function encodeLook(state: Recipe) {
 export function decodeLook(text: string): Look {
   if (text.length > maxLookBytes || new TextEncoder().encode(text).length > maxLookBytes)
     throw Error('The look is too large.');
-  return validate(JSON.parse(text));
+  const look = JSON.parse(text);
+  // Early v1 files predate the Midtones layer. Preserve the saved appearance.
+  if (look?.style && typeof look.style === 'object' && !Object.hasOwn(look.style, 'lightTones'))
+    look.style.lightTones = false;
+  return validate(look);
 }
 
 export function protectedPortrait({ settings }: Recipe) {

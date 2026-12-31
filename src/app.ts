@@ -277,6 +277,11 @@ expression.onchange = () => {
   settings.expression = expression.checked;
   render();
 };
+const lightTones = $('lightTones') as HTMLInputElement;
+lightTones.onchange = () => {
+  settings.lightTones = lightTones.checked;
+  render();
+};
 const fringe = $('fringe') as HTMLInputElement;
 fringe.onchange = () => {
   settings.fringe = fringe.checked;
@@ -558,19 +563,30 @@ function preview(previous?: Sketch) {
     : art.expressionConfidence === undefined
       ? 'No reliable match. Using Universal pressure. Use Protect for local edits.'
       : 'Pattern confidence · ' + Math.round(100 * art.expressionConfidence) + '%';
+  const passes = last?.art.layers ?? art.layers;
+  const tones = passes.some((layer) => layer.name === 'Midtones');
+  $('lightTonesPanel').hidden =
+    art.subject !== 'person' || !['realistic', 'fine hatching'].includes(settings.style);
+  $('lightTonesInfo').textContent = lightTones.disabled
+    ? 'Preserve expression keeps the original shading.'
+    : !settings.lightTones
+      ? 'Add light hatching where pink tones fade to white.'
+      : !tones
+        ? 'No clear band of pink found. Drawing unchanged.'
+        : hiddenLayers.includes('Midtones')
+          ? 'Show Midtones in Drawing layers to see this shading.'
+          : 'Compare with and without Midtones in Drawing layers.';
   let edgeCount = 0,
     fibers = 0,
     previousEnd = 0;
-  for (const layer of last?.art.layers ?? art.layers) {
+  for (const layer of passes) {
     if (layer.name === 'Edges') edgeCount = layer.end - previousEnd;
     if (layer.name === 'Strands' || layer.name === 'Flyaways') fibers += layer.end - previousEnd;
     previousEnd = layer.end;
   }
   for (const el of layerInputs)
-    if (['Edges', 'Strands', 'Flyaways'].includes(el.value))
-      el.parentElement!.hidden = !(last?.art.layers ?? art.layers).some(
-        (layer) => layer.name === el.value,
-      );
+    if (['Edges', 'Strands', 'Flyaways', 'Midtones'].includes(el.value))
+      el.parentElement!.hidden = !passes.some((layer) => layer.name === el.value);
   $('inspectEdges').hidden = !edgeCount || hiddenLayers.includes('Edges');
   $('crossingInfo').textContent = !settings.crossing
     ? 'Choose how the second pass crosses the first.'
@@ -687,6 +703,13 @@ function render(delay = 0) {
   $('surfacePanel').hidden =
     !settings.adaptive || !['realistic', 'fine hatching'].includes(settings.style);
   expression.checked = !!settings.expression;
+  lightTones.checked = !!settings.lightTones;
+  lightTones.disabled = settings.subject === 'person' && expression.checked;
+  $('lightTonesPanel').hidden =
+    !(
+      settings.subject === 'person' ||
+      (settings.subject === 'auto' && last?.input === input && last?.art.subject === 'person')
+    ) || !['realistic', 'fine hatching'].includes(settings.style);
   const landscape =
     settings.subject === 'landscape' && ['realistic', 'fine hatching'].includes(settings.style);
   contours.checked = !!settings.contours;
