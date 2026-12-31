@@ -1,53 +1,17 @@
+import { anchor, darkness, portraitWindows as features } from './anchors.mjs';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { loadImage } from '@napi-rs/canvas';
 import { join } from 'node:path';
 
 // Regions measured on the photographs, independent of the algorithm's estimates.
 // The engine never sees these boxes. Verify the two eyes separately.
-const features = {
-  jemison: [
-    [138, 293, 77, 60],
-    [274, 289, 74, 65],
-    [185, 436, 125, 66],
-  ],
-  fisher: [
-    [155, 252, 75, 57],
-    [266, 242, 74, 60],
-    [205, 349, 103, 63],
-  ],
-  astronaut: [
-    [42, 80, 30, 22],
-    [86, 81, 32, 22],
-    [49, 122, 58, 28],
-  ],
-};
 const uncertain = ['covered', 'rest', 'spectacles', 'beard', 'crew', 'stage', 'reunion', 'gesture'];
 const dir = process.argv[2];
 if (!dir) throw Error('Pass an expression comparison folder');
 const run = JSON.parse(await readFile(join(dir, 'manifest.json'), 'utf8'));
 assert.ok(run.expression && !run.geometry && !run.adaptive);
 assert.equal(run.quality, 'normal');
-function darkness(image) {
-  const ctx = createCanvas(image.width, image.height).getContext('2d');
-  ctx.drawImage(image, 0, 0);
-  const data = ctx.getImageData(0, 0, image.width, image.height).data;
-  return Float32Array.from({ length: image.width * image.height }, (_, i) => 1 - data[4 * i + 1] / 255);
-}
-function anchor(ink, W, [x, y, w, h]) {
-  let mass = 0,
-    mx = 0,
-    my = 0;
-  for (let j = y; j < y + h; j++)
-    for (let i = x; i < x + w; i++) {
-      const v = ink[j * W + i] ** 2;
-      mass += v;
-      mx += i * v;
-      my += j * v;
-    }
-  assert.ok(mass > 0);
-  return [mass, mx / mass, my / mass];
-}
 for (const id of [...uncertain, ...Object.keys(features)]) {
   const row = run.studies.find((s) => s.id === id);
   assert.ok(row, 'Missing study ' + id);

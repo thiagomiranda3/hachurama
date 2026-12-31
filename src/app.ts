@@ -42,6 +42,7 @@ const buttons = (id: string) => $(id).querySelectorAll('button');
 const defaults: Options = {
   ...initial,
   adaptive: false,
+  surfaceLines: false,
   expression: false,
   coat: false,
   cx: 0.5,
@@ -258,6 +259,11 @@ coat.onchange = () => {
   settings.coat = coat.checked;
   render();
 };
+const surfaceLines = $('surfaceLines') as HTMLInputElement;
+surfaceLines.onchange = () => {
+  settings.surfaceLines = surfaceLines.checked;
+  render();
+};
 const adaptive = $('adaptive') as HTMLInputElement;
 adaptive.onchange = () => {
   settings.adaptive = adaptive.checked;
@@ -305,6 +311,7 @@ $('recipe').onchange = async (e) => {
       (gesture !== undefined && !validGesture(gesture)) ||
       (p?.expression !== undefined && typeof p.expression !== 'boolean') ||
       (p?.coat !== undefined && typeof p.coat !== 'boolean') ||
+      (p?.surfaceLines !== undefined && typeof p.surfaceLines !== 'boolean') ||
       (p?.adaptive !== undefined && typeof p.adaptive !== 'boolean') ||
       !Array.isArray(hidden) ||
       hidden.length > layerNames.length ||
@@ -331,6 +338,7 @@ $('recipe').onchange = async (e) => {
     settings = {
       ...defaults,
       adaptive: p.adaptive ?? false,
+      surfaceLines: p.surfaceLines ?? false,
       expression: p.expression ?? false,
       coat: p.coat ?? false,
       cx: p.cx,
@@ -569,6 +577,30 @@ function preview(previous?: Sketch) {
     art.materialConfidence === undefined
       ? 'Adjust ink to local texture and light.'
       : 'Texture confidence · ' + Math.round(100 * art.materialConfidence) + '%';
+  const labels: Record<string, string> = {
+    skin: 'soft hatching',
+    fur: 'bundles',
+    metal: 'glints',
+    glass: 'highlight gaps',
+    wood: 'grain lines',
+    fabric: 'folds',
+    water: 'ripples',
+    stone: 'short grain',
+    leaves: 'leaf groups',
+  };
+  const threshold = Math.max(1, (last?.art.count ?? art.count) * 0.012);
+  const responses = Object.entries(art.materialUse ?? {})
+    .filter(([, n]) => n > threshold)
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 3)
+    .map(([name]) => labels[name]);
+  $('materialInfo').textContent = !settings.surfaceLines
+    ? 'Use different marks for smooth, grainy and reflective areas.'
+    : art.subject === 'person' && !art.materialUse
+      ? 'No reliable face pattern. Kept pressure-only adjustments.'
+      : responses.length
+        ? 'Strongest responses · ' + responses.join(', ')
+        : 'No strong response. Subtle or unchanged strokes.';
   $('stats').textContent =
     art.count.toLocaleString('en') +
     ' strokes · ' +
@@ -598,6 +630,9 @@ $('cancel').onclick = () => {
 };
 function render(delay = 0) {
   adaptive.checked = !!settings.adaptive;
+  surfaceLines.checked = !!settings.surfaceLines;
+  $('surfacePanel').hidden =
+    !settings.adaptive || !['realistic', 'fine hatching'].includes(settings.style);
   expression.checked = !!settings.expression;
   coat.checked = !!settings.coat;
   $('coatPanel').hidden =

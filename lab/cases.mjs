@@ -1,3 +1,4 @@
+import { surfaceStudies } from './surface-studies.mjs';
 import { coats } from './coat-studies.mjs';
 import { heads } from './head-studies.mjs';
 import { portraits } from './portraits.mjs';
@@ -35,6 +36,7 @@ export const cases = catalog([
   ...portraits,
   ...heads,
   ...coats,
+  ...surfaceStudies,
   {
     id: 'kitten',
     subject: 'Animal',

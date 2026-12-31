@@ -316,3 +316,46 @@ The validation compares against Universal and also removes only the extra layers
 | Directional coherence | 0.62813 | 0.62013 | 0.62384 |
 
 The extra layers improved coherence, photo tone error and recall relative to the same profile alone. They cost some precision and increased directed ink error by 0.00119. Most of the advantage over Universal in directed tone comes from the Animal pressure response. Added marks ranged from 220 to 13,111. On the three human cases the effect was subtle. The full frame and enlarged panels showed no new marks across the glasses, iris reflections or smile. The pale dog's ear and the dark labrador's muzzle remain lighter than the assisted studies. Fine flyaways cannot fix busy gravel or recover the contrast missing from the underexposed kitten. The effect remains optional. Inspect the paired details at export size. For digital print checks use `npm run proof -- reports/<folder> ruff velvet wind`.
+
+## Mixed surfaces · 2026-12-31
+
+The [eight additional directed studies](../lab/surface-studies.mjs) all use CC0 sources. For each photograph, inspect the directed proof and registered crops first. On the second proof, shorten the planks where a post occludes the edge, break the arc above the hand, remove a stray line in the reflection and follow the current with a faint curve instead of a detached group of straight strokes. On the extra wet leaf study, reserve the glints and keep the droplet outlines already in the underdrawing.
+
+| Case | Main contrast | Source |
+| --- | --- | --- |
+| Table | Grain, phone edge, tinted glass | [freestocks.org](https://commons.wikimedia.org/wiki/File:Sunglasses_and_phone_on_the_table_%2826465082504%29.jpg) |
+| Brook | Fine branches crossing foam and rocks | [NaNaWe](https://commons.wikimedia.org/wiki/File:Stream-1346447.jpg) |
+| Sewing | Thread, skin and metal | [Kris Atomic](https://commons.wikimedia.org/wiki/File:Seamstress_at_work_%28Unsplash%29.jpg) |
+| Pier | Planks, posts, cast shadows and water | [Stch2022](https://commons.wikimedia.org/wiki/File:Walking_on_a_wooden_board_boat_pier_at_Derwentwater_Lake.jpg) |
+| Window | Reflected sky over a steering wheel | [Ant Rozetsky](https://commons.wikimedia.org/wiki/File:Vintage_car_window_reflection_%28Unsplash%29.jpg) |
+| Denim | Cloth, stitching and a frown | [Brooke Cagle](https://commons.wikimedia.org/wiki/File:Man_in_denim_jacket_posing_%28Unsplash%29.jpg) |
+| Still | Leaves and long-exposure water | [Free Nature Stock](https://commons.wikimedia.org/wiki/File:Autumn_Leaves_River.jpg) |
+| Maple | Specular droplets and wet pavement | [Antti Pääkkönen](https://commons.wikimedia.org/wiki/File:Fallen_Maple_Leaf_%28Unsplash%29.jpg) |
+
+The optional pass measures overlapping neighborhoods. Local color, anisotropy, highlight prominence, roughness and repeated intensity reversals modulate nine responses. Each point on the grid holds weights, which are interpolated before altering a curve. Weak evidence leaves the original stroke alone. Strong edges and high-priority expression regions veto geometric changes. A proposed change is undone if samples along the curve cross a sufficiently large change in value or the isolation mask.
+
+The first version mistook flat warm color for skin and treated the cup as a mix of grain, soft hatching and hair. On the coffee study its detail error rose by 0.00381 over adaptive pressure alone. Require local variation for skin, downweight responses unlikely for the chosen subject and measure repeated peaks across potential ripples. This removed the coffee error to five decimal places. On five development photographs (table, brook, sewing, coffee and rocket), detail error changed from 0.05502 to 0.05464. A smooth specular surface can still suggest ripples. The UI names drawing effects rather than inferring object identity.
+
+```sh
+npm run references
+PROOF=1 CASES=table,pier,brook,window,sewing,denim,still,maple npm run lab -- surfaceproof
+export CASES=maple,pier,window,denim,still,car,surf,flower,ruff,watkins
+ADAPTIVE=1 npm run lab -- matpressval
+MATERIALS=1 npm run lab -- matval
+npm run surfaces -- reports/<pressure> reports/<materials>
+unset CASES
+```
+
+| Mean on ten comparisons | Universal | Pressure only | Pressure and geometry |
+| --- | ---: | ---: | ---: |
+| Photo edge F1 | 0.53523 | 0.54688 | 0.54746 |
+| Photo MS-SSIM | 0.61896 | 0.61094 | 0.61086 |
+| Directed full-frame ink error | 0.11276 | 0.10786 | 0.10766 |
+| Directed detail error | 0.08185 | 0.08324 | 0.08346 |
+| Directed detail MS-SSIM | 0.80222 | 0.79121 | 0.79064 |
+
+Keep the effect opt-in. The two adaptive variants retained the same number of strokes and registration in every pair. For measurable changes, the mean change in the normal derivative at grid lines was 0.983 to 1.023 times the change elsewhere. The number of new extrema outside a five-pixel neighborhood by 0.08 or more near a strong transition was at most 36 per image, on the waves. Inspect the full frame, enlarged panels and print crops. I saw no repeating seams or doubled edges. Small differences on the waves and the persistent dark background around the maple leaf remain limitations. The individual stroke response has a smaller effect than the underlying subject choice.
+
+The first material trial moved the ink center by 0.745 registered pixel around one eye and 0.720 at the mouth in the Watkins study. Reject that version. For Person, require a reliable pattern or retain pressure alone. Test the paired pressure-only result for byte equality in that case. Reserve an area around both eyes and the mouth on reliable portraits. The ten-case table includes this regression case and is not a blind result. The largest measured shift in three existing frontal controls was 0.0043 pixel.
+
+Two new CC0 controls followed the correction. The [smile under a brim by Allef Vinicius](https://commons.wikimedia.org/wiki/File:Smiling_woman_%28Unsplash%29.jpg) changed by at most 0.0002 pixel in the three registered windows. The [sunglasses and leather portrait by Dami Adebayo](https://commons.wikimedia.org/wiki/File:Confidence_is_key_%28unsplash%29.jpg) retained the pressure-only PNG byte for byte. Run the same pair of commands and the surface check with `CASES=jemison,fisher,astronaut,brim,lapel`. The measurements concern ink distribution. A small change does not guarantee a faithful expression.

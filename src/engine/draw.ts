@@ -1,3 +1,4 @@
+import { surfaceStrokes } from './surface-strokes.ts';
 import { strands } from './coat.ts';
 import { hatch } from './hatching.ts';
 import { frameData, analyze } from './analysis.ts';
@@ -367,15 +368,23 @@ export function draw(
       size = result.length;
       layers[layers.length - 1].end = size / 11;
     }
+    const textured = opts.style === 'realistic' || opts.style === 'fine hatching';
+    const adapt = textured && opts.adaptive && opts.surfaceLines;
+    const coat =
+      textured && opts.coat && (options.subject === 'animal' || options.subject === 'person');
+    const pattern =
+      face ??
+      (!protect && opts.subject === 'person' && (adapt || coat)
+        ? estimate(data, W, H, f.box, w, h)
+        : null);
+    // Do not reshape a portrait if the facial features cannot be protected.
+    const materialUse =
+      adapt && (opts.subject !== 'person' || pattern)
+        ? surfaceStrokes(result, f, fields, { data, width: W, height: H }, opts.subject, pattern)
+        : undefined;
     const underlying = result;
-    if (
-      opts.coat &&
-      (opts.style === 'realistic' || opts.style === 'fine hatching') &&
-      (options.subject === 'animal' || options.subject === 'person') &&
-      (!protect || face)
-    ) {
+    if (coat && (!protect || face)) {
       progress('Following fur and hair');
-      const pattern = face ?? (opts.subject === 'person' ? estimate(data, W, H, f.box, w, h) : null);
       const { guards, strays } = strands(f, fields, opts, pattern);
       if (guards.length || strays.length) {
         result = new Float32Array(size + guards.length + strays.length);
@@ -402,6 +411,7 @@ export function draw(
       subject: opts.subject,
       iterations,
       materialConfidence,
+      materialUse,
       layers,
       w: w + 2 * margin,
       h: h + 2 * margin,

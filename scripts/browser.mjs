@@ -101,6 +101,7 @@ try {
   await ready();
   assert.equal(await digest(), hatched);
   await page.selectOption('#style', 'realistic');
+  assert.equal(await page.isVisible('#surfacePanel'), false);
   await page.check('#adaptive');
   await page.selectOption('#subject', 'animal');
   assert.equal(await page.isVisible('#expressionPanel'), false);
@@ -109,7 +110,12 @@ try {
   assert.match(await page.textContent('#stats'), /animal/);
   assert.match(await page.textContent('#surfaceInfo'), /confidence/);
   assert.match(await page.textContent('#coatInfo'), /added strokes/);
+  const pressureOnly = await digest();
+  await page.check('#surfaceLines');
+  await ready();
+  assert.match(await page.textContent('#materialInfo'), /Strongest responses/);
   const furry = await digest();
+  assert.notEqual(furry, pressureOnly);
   await page.uncheck('#coat');
   await ready();
   const plain = await digest();
@@ -181,10 +187,13 @@ try {
   assert.ok(JSON.parse(custom).gesture.pressure > 0);
   assert.equal(JSON.parse(custom).settings.adaptive, true);
   assert.equal(JSON.parse(custom).settings.coat, true);
+  assert.equal(JSON.parse(custom).settings.surfaceLines, true);
   const sequence = JSON.parse(await save('sequence'));
   assert.equal(sequence.strokes.length, JSON.parse(custom).strokes);
   assert.equal(sequence.order, 'calculation');
   await page.click('#removeScan');
+  await page.uncheck('#surfaceLines');
+  await ready();
   await page.setInputFiles('#recipe', {
     name: 'custom.json',
     mimeType: 'application/json',
@@ -192,6 +201,7 @@ try {
   });
   await page.waitForSelector('#removeScan:enabled');
   await ready();
+  assert.ok(await page.isChecked('#surfaceLines'));
   if (process.env.MEDIA) {
     assert.equal((await save('gif')).subarray(0, 3).toString(), 'GIF');
     if (await page.isVisible('#webm')) assert.equal((await save('webm')).readUInt32BE(0), 0x1a45dfa3);

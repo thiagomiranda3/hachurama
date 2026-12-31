@@ -1,7 +1,9 @@
+import type { ResponseWeights } from './surface-field.ts';
 import type { Controls, Subject } from './profiles.ts';
 export interface Options extends Controls {
   coat?: boolean;
   adaptive?: boolean;
+  surfaceLines?: boolean;
   expression?: boolean;
   cx: number;
   cy: number;
@@ -29,6 +31,7 @@ export interface Sketch {
   box: number[];
   isolated: boolean;
   subject: Subject;
+  materialUse?: ResponseWeights;
   materialConfidence?: number;
   expressionConfidence?: number;
   iterations: number[];

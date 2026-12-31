@@ -77,7 +77,7 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 
 - [x] Evaluate local binary patterns, Gabor responses, entropy, spectra and co-occurrence alongside shape, color and light.
 - [x] Blend region responses with confidence and soft boundaries in mixed scenes.
-- [ ] Distinguish skin hatching, fur bundles, metal glints, glass gaps, wood grain, fabric folds, water ripples, stone and leaves.
+- [x] Distinguish skin hatching, fur bundles, metal glints, glass gaps, wood grain, fabric folds, water ripples, stone and leaves.
 - [x] Allow local material overrides with a neutral fallback. Check for doubled contours and halos.
 
 ## TC-10 · Processing budgets

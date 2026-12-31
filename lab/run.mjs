@@ -58,7 +58,8 @@ const manifest = {
   expression: process.env.EXPRESSION === '1',
   geometry: process.env.GEOMETRY === '1',
   coat: process.env.COAT === '1',
-  adaptive: process.env.ADAPTIVE === '1',
+  surfaceLines: process.env.MATERIALS === '1',
+  adaptive: process.env.ADAPTIVE === '1' || process.env.MATERIALS === '1',
   studies: [],
 };
 if (!styles.includes(manifest.style) || !Object.hasOwn(budgets, manifest.quality))
@@ -168,6 +169,7 @@ for (const study of cases) {
             style: variant === 'universal' ? 'realistic' : manifest.style,
             expression: variant !== 'universal' && manifest.expression,
             coat: variant !== 'universal' && manifest.coat,
+            surfaceLines: variant !== 'universal' && manifest.surfaceLines,
             adaptive: variant !== 'universal' && manifest.adaptive,
             subject: variant.toLowerCase(),
             quality: process.env.QUALITY || 'normal',
@@ -253,6 +255,7 @@ for (const study of cases) {
       peakRSSKiB: process.resourceUsage().maxRSS,
       iterations: art.iterations,
       materialConfidence: art.materialConfidence,
+      materialUse: art.materialUse,
       expressionConfidence: art.expressionConfidence,
     });
     console.log(id, variant, Math.round(elapsed), 'ms', art.count, 'strokes', score.mae.toFixed(5));
@@ -276,7 +279,8 @@ for (const study of cases) {
           'Assisted',
           'Universal',
           (manifest.style === 'realistic' ? subject : subject + ' · ' + manifest.style) +
-            (manifest.coat ? ' · strands' : ''),
+            (manifest.coat ? ' · strands' : '') +
+            (manifest.surfaceLines ? ' · materials' : ''),
         ][i],
         i * width + 12,
         23,
