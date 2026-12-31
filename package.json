@@ -1,6 +1,6 @@
 {
   "name": "hachurama",
-  "version": "3.8.0",
+  "version": "3.9.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -26,7 +26,8 @@
     "references": "node lab/fetch.mjs",
     "proof": "node lab/proof.mjs",
     "backends": "node lab/backends.mjs",
-    "interactive": "node lab/interactive.mjs"
+    "interactive": "node lab/interactive.mjs",
+    "portraits": "node lab/check-portraits.mjs"
   },
   "devDependencies": {
     "@napi-rs/canvas": "1.2.1",

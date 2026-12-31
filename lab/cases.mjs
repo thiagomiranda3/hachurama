@@ -1,3 +1,4 @@
+import { portraits } from './portraits.mjs';
 import { catalog } from './catalog.mjs';
 import { scenes } from './scenes.mjs';
 // Guides belong to the reference study only. Coordinates are in source pixels.
@@ -29,6 +30,7 @@ function tuft(x, y, dx, dy, bend, span, n) {
 }
 export const cases = catalog([
   ...scenes,
+  ...portraits,
   {
     id: 'kitten',
     subject: 'Animal',

@@ -216,3 +216,40 @@ Choose one to twelve drawings made with a single instrument on plain paper. Crop
 The panel reports P10, P50 and P90 separately for each feature, averaged with equal weight per drawing. Length is the sum of eight-connected steps. Curvature is one minus chord over path length. Angles are unsigned modulo 180 degrees. Crossings per hundred centerline pixels include opposite branches that thin into nearby forks. Hatch regularity compares distances to adjacent lines along opposite normals. Wobble measures short local departures from a chord. Image resolution, compression, textured paper and crowded regions can all bias these values. A static sample cannot recover the actual drawing sequence, hand motion or pen pressure.
 
 Only bounded statistical summaries reach the recipe. Four-value recipes still work. The new statistics modulate width and ink, leaving every control point unchanged. A local synthetic test checks parallel lines, crossing lines and uneven lighting. The browser test combines two samples and restores a recipe. The two inputs in that test are duplicates, so it tests the interface only. Hold out independent drawings and obtain an artist review before claiming a personal match. Never commit private profiles or comparisons.
+
+## Expression under occlusion · 2026-12-31
+
+Inspect the directed proofs before comparing the two automatic drawings. The additional portraits come from eight separate sources. Each entry in [the portrait catalogue](../lab/portraits.mjs) records the license, source crop, checksum, subject, split, detail box and hand-directed curves. The frozen drawing engine supplies the underdrawing. No catalogue or guide reaches the browser bundle.
+
+| Condition | Source | Directed intervention |
+| --- | --- | --- |
+| Closed lids and profile | [Elijah Hiett, CC0](https://commons.wikimedia.org/wiki/File:Breathe_it_in_%28Unsplash%29.jpg) | Respect the single closed lash line, thin the shadow above the lip and leave the cheek pale. |
+| Hand over one eye | [shoelessRVA_photography, CC0](https://commons.wikimedia.org/wiki/File:Face_palm.jpg) | Separate fingers and retain the folds on the visible side. |
+| Eyeglasses at low resolution | [New Hampshire House portrait](https://commons.wikimedia.org/wiki/File:Rep_Robert_Greene_State_of_NH_Pic.jpg) | Separate frames from the eyes and mark each corner of the smile. |
+| Several small faces | [NASA, STS-107](https://commons.wikimedia.org/wiki/File:STS-107_Crew_in_front_of_T-38_-_GPN-2003-00086.jpg) | Separate features where visible, restrain the background and keep the group intact. |
+| Beard and stray hair | [Seth Doyle, CC0](https://commons.wikimedia.org/wiki/File:Monochrome_bearded_man_%28Unsplash%29.jpg) | Preserve reflected light in the eye and separate short beard highlights from the longer hair. |
+| Opposite profiles in blue and amber light | [Mostafameraji, CC0](https://commons.wikimedia.org/wiki/File:Alien_Theater,_by_Albert_Camus-City_Theater_of_Tehran-Canon_Photography-2016-Photo_By_Mostafa_Meraji_25.jpg) | Control the weight of the dark curtains and follow the silhouettes of the stage gestures. |
+| Eyes closed during a kiss | [US Navy, Kelvin Edwards](https://commons.wikimedia.org/wiki/File:US_Navy_070530-N-8655E-002_Machinist%27s_Mate_2nd_Class_Ryan_Martin_greets_by_his_wife_with_the_traditional_first_kiss_as_he_arrives_home_to_Naval_Station_Norfolk_from_a_seven-month_deployment_aboard_fast-attack_submarine_U.jpg) | Trace the touching lips once, preserve the closed lids and keep sunlit hair distinct from the cheek. |
+| Hair and fingers over pursed lips | [Timothy Paul Smith, CC0](https://commons.wikimedia.org/wiki/File:Blowing_A_Kiss_%28Unsplash%29.jpg) | Keep the hand in front of the lips. Reduce the weight of two hairs after the first proof made a strand as dark as the eyelid. |
+
+```sh
+npm run references
+PROOF=1 CASES=reunion,gesture,stage,covered,rest,spectacles,crew,beard npm run lab -- portraitproof
+# Inspect the proofs first.
+EXPRESSION=1 CASES=jemison,fisher,astronaut,reunion,gesture,stage,covered,rest,spectacles,crew,beard npm run lab -- safelids
+npm run portraits -- "$(ls -td reports/*-safelids-* | head -1)"
+```
+
+The first detector placed a mouth inside a beard. That study moved to development. Reject a candidate if ink density immediately below the proposed lip does not fall by more than 0.035. Do not search for a substitute. If no estimate survives, Preserve expression uses the Universal response with the same independent material and instrument choices. This is limited to explicit Person mode. Waves and flower heads can produce very strong false matches when assigned the wrong subject.
+
+For a confident estimate, retain the chosen instrument response and glints near the features. Ease only smooth, low-priority cheek and forehead shadows. Lock the pre-refinement pressure at importance 0.82 or greater. The detector does not add teeth, mirror lids or trace its own landmark estimates. The Brow and Beard brushes shorten and align existing hatching along a gesture. Dense outlines, white marks and previously protected regions stay fixed.
+
+| Study | Universal detail MAE | Protected detail MAE | Largest local ink centroid shift (px) |
+| --- | ---: | ---: | ---: |
+| Jemison | .004657 | .004364 | .0266 |
+| Fisher | .004710 | .004673 | .0214 |
+| Astronaut | .007284 | .007057 | .0216 |
+
+The check measures squared green-channel darkness in three independently marked boxes. The largest movement must stay below half a registered pixel and the mass change below five percent in each box. Visual inspection remains necessary. The asymmetric smile, reflections and lid angles remain readable. The overall ink error still favors Universal on all three. On each of the eight ambiguous portraits the entire 2,100-pixel PNG was identical to Universal. Contact between the lips stayed visible in the side view. The group and stage faces remain too small for fine expression work. The earlier unrestricted pass had a lower detail error on the closed profile (.01132 vs .01329). Keep abstention because the profile has no matching second eye. Person generation took 0.63–2.01 seconds per study in the local lab, excluding painting and metrics. The cumulative process peak was 1.58 GiB.
+
+Keep these settings optional. The tests measure stability on the cases above. An unchanged baseline can still put too much ink in a fold or lose a small lip corner. Test a separate, contour-constrained hatch treatment on unfamiliar portraits before altering any default.

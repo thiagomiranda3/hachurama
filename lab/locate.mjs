@@ -2,9 +2,11 @@ import { locate } from '../src/engine/expression.ts';
 import { cases } from './cases.mjs';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 for (const a of cases) {
+  if (a.split === 'blind' && process.env.BLIND !== '1') continue;
   const image = await loadImage(a.file),
     [, , w, h] = a.crop,
     ctx = createCanvas(w, h).getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(image, ...(a.sourceCrop ?? a.crop), 0, 0, w, h);
   const data = ctx.getImageData(0, 0, w, h).data;
   const ink = Float32Array.from(

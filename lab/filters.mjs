@@ -5,9 +5,11 @@ import { metrics } from './metrics.mjs';
 import { mkdir, writeFile } from 'node:fs/promises';
 await mkdir('reports', { recursive: true });
 for (const study of cases.filter((c) => c.subject === 'Person')) {
+  if (study.split === 'blind' && process.env.BLIND !== '1') continue;
   const [x, y, w, h] = study.crop,
     [left, top, W, H] = study.region;
   const ctx = createCanvas(w, h).getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
   ctx.drawImage(await loadImage(study.file), ...(study.sourceCrop ?? study.crop), 0, 0, w, h);
   const data = ctx.getImageData(0, 0, w, h).data;
   const p = Float32Array.from(

@@ -356,10 +356,19 @@ export function draw(
   }
   const face =
     opts.expression && options.subject === 'person' ? estimate(data, W, H, f.box, w, h) : null;
-  const original = face
-    ? Float32Array.from({ length: result.length / 11 }, (_, j) => result[11 * j + 9])
-    : null;
-  const materialConfidence = finishStrokes(result, w, h, fields, f.warm, opts);
+  const original = face ? new Float32Array(result.length / 11) : undefined;
+  // An uncertain portrait should keep the original pressure, even when the
+  // subject control is set to Person. Honor independent material and style choices.
+  const fallback = opts.expression && options.subject === 'person' && !face;
+  const materialConfidence = finishStrokes(
+    result,
+    w,
+    h,
+    fields,
+    f.warm,
+    fallback ? { ...opts, subject: 'universal', profile: { ...opts.profile, glint: 1 } } : opts,
+    original,
+  );
   const iterations = opts.iterations ? refine(result, w, h, tone, edge, opts.iterations, progress) : [];
   if (face && original) preserve(result, original, face, w, h, edge, fine, mid);
   const sketch: Sketch = {

@@ -541,7 +541,7 @@ function preview(previous?: Sketch) {
   $('expressionInfo').textContent = !settings.expression
     ? 'For a single, front-facing portrait.'
     : art.expressionConfidence === undefined
-      ? 'No reliable match. Use Protect under Local adjustments.'
+      ? 'No reliable match. Using Universal pressure. Use Protect for local edits.'
       : 'Pattern confidence · ' + Math.round(100 * art.expressionConfidence) + '%';
   $('surfaceInfo').textContent =
     art.materialConfidence === undefined

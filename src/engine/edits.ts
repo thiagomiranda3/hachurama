@@ -12,6 +12,8 @@ export const tools = [
   'fur',
   'metal',
   'skin',
+  'brow',
+  'beard',
   'glass',
   'wood',
   'fabric',
@@ -88,6 +90,25 @@ export function edit(base: Sketch, marks: Mark[], indexed = true) {
           p[j + 2 * k] += weight * (cx + d * dx - p[j + 2 * k]);
           p[j + 2 * k + 1] += weight * (cy + d * dy - p[j + 2 * k + 1]);
         }
+      }
+      if (tool === 'brow' || tool === 'beard') {
+        const u = p[j + 6] - p[j],
+          v = p[j + 7] - p[j + 1],
+          length = Math.hypot(u, v);
+        // Keep dense contours fixed. Favor short, parallel hair marks on a beard.
+        const mix = weight * (1 - smooth((p[j + 9] - 0.52) / 0.37));
+        const sign = dx * u + dy * v < 0 ? -1 : 1;
+        const a = norm > 0 ? Math.atan2(sign * dy, sign * dx) : Math.atan2(v, u);
+        const cap = Math.max(base.w, base.h) * (tool === 'beard' ? 0.009 : 0.016);
+        const target = Math.min(length, cap * (0.75 + 0.25 * Math.sin(0.7 * cx + 0.9 * cy)));
+        for (let k = 0; k < 4; k++) {
+          const along = (k / 3 - 0.5) * target;
+          const across = k === 1 || k === 2 ? target * (tool === 'brow' ? -0.065 : 0.021) : 0;
+          p[j + 2 * k] += mix * (cx + along * Math.cos(a) - across * Math.sin(a) - p[j + 2 * k]);
+          p[j + 2 * k + 1] +=
+            mix * (cy + along * Math.sin(a) + across * Math.cos(a) - p[j + 2 * k + 1]);
+        }
+        p[j + 8] *= 1 - 0.15 * mix;
       }
       if (tool === 'pressure') p[j + 8] *= 1 + weight * 0.48;
       if (tool === 'emphasize') p[j + 9] = clamp(p[j + 9] * (1 + weight * 0.76));

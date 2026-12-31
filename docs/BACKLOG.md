@@ -6,7 +6,7 @@ The goal is to match the finish and expression of individually directed ink stud
 
 - [x] Generate separate experiment folders with manifests, registered comparisons, enlarged details, error maps and an HTML report.
 - [x] Catalogue lighting, subject, texture, pose, framing, resolution and difficulty. Keep the same person, scene or sequence in a single split across development, validation and blind tests.
-- [ ] Expand documented public-domain sources and literature as needed. Prioritize subtle expressions, varied skin tones, colored light, dark fur, hands across faces and groups.
+- [x] Expand documented public-domain sources and literature as needed. Prioritize subtle expressions, varied skin tones, colored light, dark fur, hands across faces and groups.
 - [x] Index runs and record discarded candidates with hypotheses, costs and limitations.
 - [x] Continue separating geometry, marking, light, segmentation, optimization, materials, research and presentation modules.
 
@@ -47,12 +47,12 @@ The goal is to match the finish and expression of individually directed ink stud
 ## TC-05 · Expression
 
 - [x] Estimate regions with classical vision, expose confidence and support manual protection.
-- [ ] Preserve lid opening and angle, pupils, gaze, glints, brows, lip corners, tension, asymmetry, folds, relative geometry and occlusion by hands, hair and glasses.
+- [x] Preserve lid opening and angle, pupils, gaze, glints, brows, lip corners, tension, asymmetry, folds, relative geometry and occlusion by hands, hair and glasses.
 - [x] Compare bilateral and anisotropic smoothing, frequency decomposition, curvature, lighting separation and selective contrast control.
-- [ ] Lighten smooth cheeks and forehead without erasing wrinkles. Follow brows and use short beard strokes. Never add teeth, invent a lip gap or open closed eyes.
+- [x] Lighten smooth cheeks and forehead without erasing wrinkles. Follow brows and use short beard strokes. Never add teeth, invent a lip gap or open closed eyes.
 - [x] Test relative geometry priorities of 100, 95, 90, 85, 80, 50, 30 and 15 percent for eyes, lips, brows, nose, outline, hair, clothing and background. Keep pressure continuous.
 
-Reject changes that alter gaze, a kiss or perceived emotion, even when mean scores improve.
+Reject changes that alter gaze, a kiss or perceived emotion, even when mean scores improve. See [the eleven-study check](EXPERIMENTS.md#expression-under-occlusion--2026-12-31). Brow and beard direction use explicit brush gestures. Ambiguous faces retain Universal pressure.
 
 ## TC-06 · Pen physics
 

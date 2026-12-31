@@ -225,6 +225,7 @@ export function finishStrokes(
   fields: Fields,
   warm: Float32Array,
   settings: ReturnType<typeof resolve>,
+  unweighted?: Float32Array,
 ) {
   const { subject, profile, style, instrument } = settings;
   const [width, deposit, motion] = instruments[instrument];
@@ -250,6 +251,8 @@ export function finishStrokes(
         smooth((low[i] - 0.16) * 6) * (1 - smooth((low[i] - 0.43) * 5)) * (1 - smooth(activity[i] * 9));
       pressure *= 1 - 0.13 * softShadow * (1 - strength) * (1 - smooth(contrast * 36)) + 0.028 * ridge;
     }
+    // Keep the instrument, style and material response when restoring portrait pressure.
+    const personWeight = subject === 'person' ? pressure : 1;
     if (!white && subject === 'animal') {
       const texture = smooth((activity[i] - 0.012) * 19 + contrast * 4);
       pressure *= 0.65 + 0.35 * texture;
@@ -297,6 +300,7 @@ export function finishStrokes(
       p[j + 8] *= width * (instrument === 'fountain' ? 0.68 + 0.78 * tilt : 1);
     }
     p[j + 8] *= profile.width * scale;
+    if (unweighted) unweighted[j / 11] = clamp((p[j + 9] * pressure) / personWeight);
     p[j + 9] = clamp(p[j + 9] * pressure);
   }
   return surface?.confidence;

@@ -121,7 +121,15 @@ export function locate(fine: Float32Array, w: number, h: number): Face | null {
       }
     }
   }
-  return face && face.confidence > 0.58 ? face : null;
+  if (!face || face.confidence <= 0.58) return null;
+  // Reject an unbroken shadow below the proposed mouth. It may be facial hair
+  // or a dark object alongside the face. Do not search for a substitute.
+  const separation = (face.right.x - face.left.x) / z;
+  const mx = face.mouth.x / z - 0.5,
+    my = face.mouth.y / z - 0.5;
+  const lip = mean(mx, my, 0.18 * separation, 0.04 * separation);
+  const below = mean(mx, my + 0.1 * separation, 0.18 * separation, 0.045 * separation);
+  return lip - below > 0.035 ? face : null;
 }
 
 // Continuous protection, not discrete ink strengths. No left-right mirroring.
@@ -211,7 +219,10 @@ export function preserve(
     const under = (eye: Point) =>
       Math.exp(-(((x - eye.x) / (0.29 * d)) ** 2 + ((y - eye.y - 0.21 * d) / (0.145 * d)) ** 2));
     const cheek = Math.max(under(face.left), under(face.right));
-    const tint = 1 - 0.3 * cheek * face.confidence * (1 - protect) * (0.7 + 0.3 * shadow);
-    p[j + 9] = p[j + 10] === 3 ? before : clamp((a + (before - a) * area) * tint);
+    const forehead = Math.exp(-((dx / 0.53) ** 2 + ((dy + 0.56) / 0.19) ** 2));
+    const tint =
+      1 - (0.3 * cheek + 0.21 * forehead) * face.confidence * (1 - protect) * (0.7 + 0.3 * shadow);
+    const lock = Math.max(area, smooth((priority - 0.6) / 0.22));
+    p[j + 9] = p[j + 10] === 3 || priority >= 0.82 ? before : clamp((a + (before - a) * lock) * tint);
   }
 }

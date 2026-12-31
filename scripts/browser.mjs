@@ -80,6 +80,7 @@ try {
   await ready();
   assert.match(await page.textContent('#expressionInfo'), /No reliable match/);
   assert.equal(JSON.parse(await save('parameters')).settings.expression, true);
+  assert.equal(await digest(), final, 'An uncertain portrait must retain the Universal result');
   await page.check('#adaptive');
   await page.selectOption('#subject', 'animal');
   assert.equal(await page.isVisible('#expressionPanel'), false);
@@ -90,6 +91,7 @@ try {
   await page.click('#editor summary');
   await page.check('#editing');
   const untouched = await digest();
+  for (const tool of ['brow', 'beard']) await page.selectOption('#brush', tool);
   await page.selectOption('#brush', 'contour');
   const box = await page.locator('#picture').boundingBox();
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);
