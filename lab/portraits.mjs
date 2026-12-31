@@ -112,6 +112,7 @@ export const portraits = [
         0.21 * spot(x, y, 406, 402, 42, 160),
     ),
     date: '2026-12-31',
+    split: 'development',
   },
   portrait(
     'stage',

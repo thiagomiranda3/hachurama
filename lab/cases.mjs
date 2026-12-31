@@ -1,3 +1,4 @@
+import { heads } from './head-studies.mjs';
 import { portraits } from './portraits.mjs';
 import { catalog } from './catalog.mjs';
 import { scenes } from './scenes.mjs';
@@ -31,6 +32,7 @@ function tuft(x, y, dx, dy, bend, span, n) {
 export const cases = catalog([
   ...scenes,
   ...portraits,
+  ...heads,
   {
     id: 'kitten',
     subject: 'Animal',

@@ -5,9 +5,10 @@ import { optimize } from './geometry.mjs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
-import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile, appendFile, readdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { draw } from '../src/engine/draw.ts';
+import { styles, budgets } from '../src/engine/profiles.ts';
 import { paint, svg } from '../src/engine/render.ts';
 import { cases, assist } from './cases.mjs';
 import { metrics } from './metrics.mjs';
@@ -25,18 +26,41 @@ for (const file of ['draw', 'framing', 'focus', 'render', 'types']) {
 }
 const { draw: original } = await import(pathToFileURL(snapshot + '/draw.ts'));
 const { paint: paintOriginal } = await import(pathToFileURL(snapshot + '/render.ts'));
+// Capture the actual code under test, including uncommitted candidates.
+// A HEAD label alone cannot distinguish two iterations in one checkout.
+const sourceHash = createHash('sha256');
+for (const directory of ['src/engine', 'lab']) {
+  for (const name of (await readdir(directory)).filter((file) => /\.(?:ts|mjs)$/.test(file)).sort()) {
+    const file = directory + '/' + name;
+    sourceHash
+      .update(file + '\0')
+      .update(await readFile(file))
+      .update('\0');
+  }
+}
+const sourceDigest = sourceHash.digest('hex');
+const modified = Boolean(
+  execFileSync('git', ['status', '--porcelain', '--', 'src/engine', 'lab'], {
+    encoding: 'utf8',
+  }).trim(),
+);
 const manifest = {
   hash,
+  sourceDigest,
+  modified,
   label,
   baseline,
   quality: process.env.QUALITY || 'normal',
   settings: { scene: true, seed: 928371 },
   fibers: process.env.FIBERS,
+  style: process.env.STYLE ?? 'realistic',
   expression: process.env.EXPRESSION === '1',
   geometry: process.env.GEOMETRY === '1',
   adaptive: process.env.ADAPTIVE === '1',
   studies: [],
 };
+if (!styles.includes(manifest.style) || !Object.hasOwn(budgets, manifest.quality))
+  throw Error('Unknown style or quality');
 function crop(source, [x, y, w, h], width = w, height = h) {
   const c = createCanvas(width, height),
     ctx = c.getContext('2d');
@@ -139,6 +163,7 @@ for (const study of cases) {
       variant === 'assisted'
         ? reference
         : render({
+            style: variant === 'universal' ? 'realistic' : manifest.style,
             expression: variant !== 'universal' && manifest.expression,
             adaptive: variant !== 'universal' && manifest.adaptive,
             subject: variant.toLowerCase(),
@@ -226,7 +251,16 @@ for (const study of cases) {
     ctx.fillStyle = '#172365';
     ctx.font = '16px sans-serif';
     list.forEach((c, i) => {
-      ctx.fillText(['Photo', 'Assisted', 'Universal', subject][i], i * width + 12, 23);
+      ctx.fillText(
+        [
+          'Photo',
+          'Assisted',
+          'Universal',
+          manifest.style === 'realistic' ? subject : subject + ' · ' + manifest.style,
+        ][i],
+        i * width + 12,
+        23,
+      );
       ctx.drawImage(c, i * width, 36, width, height);
     });
     await save(panel, id + '-' + name);
@@ -234,6 +268,7 @@ for (const study of cases) {
 }
 if (!manifest.studies.length) throw Error('No matching studies. Blind controls require BLIND=1.');
 if (process.env.PROOF === '1') {
+  await writeFile(dir + '/proof.json', JSON.stringify(manifest, null, 2));
   console.log(dir);
   process.exit(0);
 }
@@ -246,6 +281,9 @@ manifest.summary = manifest.studies
       id,
       split,
       gain,
+      photoGain: after.photo.msSSIM - before.photo.msSSIM,
+      edgeGain: after.photo.fineEdgeF1 - before.photo.fineEdgeF1,
+      recallGain: after.photo.recall - before.photo.recall,
       elapsed: after.elapsed,
       peakRSSKiB: after.peakRSSKiB,
       svgBytes: after.svgBytes,
@@ -254,8 +292,20 @@ manifest.summary = manifest.studies
   })
   .sort((a, b) => a.gain - b.gain);
 const summary =
-  '<h2>Changes from Universal</h2><p>Sorted by detail similarity gain, worst first. Peak memory is cumulative for this process.</p><table><thead><tr>' +
-  ['Case', 'Split', 'Profile', 'MS-SSIM change', 'Engine (ms)', 'Peak (MiB)', 'SVG (MiB)', 'Strokes']
+  '<h2>Changes from Universal</h2><p>Sorted by detail similarity to the assisted drawing, worst first. The other three changes compare each rendering with the photograph. Peak memory is cumulative for this process.</p><table><thead><tr>' +
+  [
+    'Case',
+    'Split',
+    'Profile',
+    'Detail MS-SSIM',
+    'Photo MS-SSIM',
+    'Edge F1',
+    'Recall',
+    'Engine (ms)',
+    'Peak (MiB)',
+    'SVG (MiB)',
+    'Strokes',
+  ]
     .map((label) => '<th>' + label + '</th>')
     .join('') +
   '</tr></thead><tbody>' +
@@ -268,6 +318,9 @@ const summary =
           r.split,
           r.subject,
           r.gain.toFixed(5),
+          r.photoGain.toFixed(5),
+          r.edgeGain.toFixed(5),
+          r.recallGain.toFixed(5),
           Math.round(r.elapsed),
           Math.round(r.peakRSSKiB / 1024),
           (r.svgBytes / 1048576).toFixed(2),
@@ -284,7 +337,14 @@ await writeFile(
   dir + '/index.html',
   '<!doctype html><html lang="en"><meta charset="utf-8"><title>Hachurama study</title><style>body{font:16px system-ui;margin:2rem auto;max-width:1400px;padding:0 1rem;color:#172365}img{max-width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}table{border-collapse:collapse}</style><h1>' +
     label +
-    '</h1><a href="manifest.json">Measurements</a>' +
+    '</h1><p>' +
+    manifest.quality +
+    ' · ' +
+    manifest.style +
+    ' · ' +
+    hash +
+    (modified ? ' with local changes' : '') +
+    '</p><a href="manifest.json">Measurements</a>' +
     summary +
     manifest.studies
       .map(
@@ -310,6 +370,14 @@ await writeFile(
 );
 await appendFile(
   'reports/history.jsonl',
-  JSON.stringify({ dir, hash, label, quality: process.env.QUALITY || 'normal' }) + '\n',
+  JSON.stringify({
+    dir,
+    hash,
+    sourceDigest,
+    modified,
+    label,
+    quality: manifest.quality,
+    style: manifest.style,
+  }) + '\n',
 );
 console.log(dir);

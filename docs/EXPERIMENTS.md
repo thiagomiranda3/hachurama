@@ -253,3 +253,37 @@ For a confident estimate, retain the chosen instrument response and glints near 
 The check measures squared green-channel darkness in three independently marked boxes. The largest movement must stay below half a registered pixel and the mass change below five percent in each box. Visual inspection remains necessary. The asymmetric smile, reflections and lid angles remain readable. The overall ink error still favors Universal on all three. On each of the eight ambiguous portraits the entire 2,100-pixel PNG was identical to Universal. Contact between the lips stayed visible in the side view. The group and stage faces remain too small for fine expression work. The earlier unrestricted pass had a lower detail error on the closed profile (.01132 vs .01329). Keep abstention because the profile has no matching second eye. Person generation took 0.63–2.01 seconds per study in the local lab, excluding painting and metrics. The cumulative process peak was 1.58 GiB.
 
 Keep these settings optional. The tests measure stability on the cases above. An unchanged baseline can still put too much ink in a fold or lose a small lip corner. Test a separate, contour-constrained hatch treatment on unfamiliar portraits before altering any default.
+
+## Fine hatching · 2026-12-31
+
+Choose **Person** and **Fine hatching** for this trial. Leave Adaptive surfaces and Preserve expression off. Compare this pair with Universal and Realistic on the same full frame, seed and budget. This compares two complete settings, so it cannot attribute all differences to the change of style alone.
+
+The five additional [directed studies](../lab/head-studies.mjs) come from [Vanessa Serpas](https://commons.wikimedia.org/wiki/File:Woman_with_hair_over_her_face_%28Unsplash%29.jpg), [Ehimetalor Unuabona](https://commons.wikimedia.org/wiki/File:Woman_in_glasses_smiling_%28Unsplash%29.jpg), [Foto Sushi](https://commons.wikimedia.org/wiki/File:Gray-haired_man_portrait_%28Unsplash%29.jpg), [Larm Rmah](https://commons.wikimedia.org/wiki/File:Deep_Eyes_%28Unsplash%29.jpg) and [NASA / Bill Stafford](https://commons.wikimedia.org/wiki/File:Jessica_Watkins_Astronaut_portrait.jpg). Four were dedicated to the public domain under CC0. The last is a US government photograph. Inspect the hair crossing the face, the shadow across a smile, reflections in glasses, flowers crossing a dark iris and the pair of catchlights. The second set of proofs removed a line behind the fringe and reduced dark tooth divisions.
+
+```sh
+npm run references
+PROOF=1 CASES=wind,shade,silver,bouquet,watkins npm run lab -- hatchproofs
+# After checking the studies, run the two comparisons separately.
+STYLE="fine hatching" CASES=gesture,beard,jemison,fisher,astronaut npm run lab -- finedraw
+STYLE="fine hatching" CASES=bouquet,watkins,wind,shade,silver,reunion,stage,rest,covered,spectacles,crew npm run lab -- finefinal
+npm run compare -- "$(ls -td reports/*-finedraw-* | head -1)" "$(ls -td reports/*-finefinal-* | head -1)"
+```
+
+Build three inclined hatch families on jittered grids. Follow gradual changes of direction in smooth planes. Use a fourth family for short marks along measured edges. Stop extending each curve at a change in light. Correct the deposited ink by sampling the actual cubic with a tapered weight. Apply extra pressure to two-sided maxima that persist across two scales. Test a small bright point against an eight-direction ring before reserving white within a dark mass.
+
+The first pass lost the lower smile on a small portrait. A broad increase in local contrast burdened smooth skin. Adding separate strokes to local maxima left short, disconnected marks around the eyes. Reject those variants. The fourth pass kept the pressure adjustment on existing curves. The dim reflection in the occluded kiss portrait was still hard to see, so that case moved to development. The fifth pass restored the small reflection. In two fresh controls, paired reflections stayed visible and the partly obscured eye behind the flowers stayed dark. High preserved the small reflection but softened the teeth in the small portrait.
+
+| Normal, 11 validation groups | Universal | Fine hatching |
+| --- | ---: | ---: |
+| Photo MS-SSIM | .62466 | .73887 |
+| Photo edge F1 | .52878 | .65659 |
+| Photo edge recall | .98081 | .95419 |
+| Photo Chamfer distance in pixels | 7.724 | 4.298 |
+| Assisted detail MAE | .01631 | .10245 |
+| Assisted detail MS-SSIM | .98298 | .56693 |
+| Mean generation time in ms | 1529 | 1357 |
+| Mean strokes | 251465 | 265080 |
+
+All eleven cases gained photo similarity and edge F1. All eleven lost edge recall. The biggest recall loss was in the hand across the face. The assisted drawings share the original stroke layout with Universal and diverge from the new hatching even at equal tone. Realistic remains the default. Prefer the optional style for quieter cheeks and clear planes. Inspect hair, faint folds and small faces carefully. The metrics do not establish that people prefer this style.
+
+The comparison command weights each scene or person equally within a split. New lab manifests record the source digest of the engine and lab alongside HEAD and the local change flag. Proof runs write `proof.json` in their own folders. Never compare expression stability based on frame averages alone.

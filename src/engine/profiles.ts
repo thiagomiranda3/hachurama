@@ -126,6 +126,7 @@ export const instruments = {
 } as const;
 export const styles = [
   'realistic',
+  'fine hatching',
   'sketch',
   'crosshatching',
   'stipple',

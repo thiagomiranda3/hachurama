@@ -1,3 +1,4 @@
+import { hatch } from './hatching.ts';
 import { frameData, analyze } from './analysis.ts';
 import { pen } from './strokes.ts';
 import { estimate, preserve } from './expression.ts';
@@ -73,7 +74,16 @@ export function draw(
       layers: [{ name: 'Structure', end: points.length / 11 }],
     };
   }
-  const brush = pen(f, fields, opts, g);
+  // Use the same style and instrument as Universal on an uncertain portrait.
+  const protect = opts.expression && options.subject === 'person';
+  const face = protect ? estimate(data, W, H, f.box, w, h) : null;
+  const pressureSettings =
+    protect && !face
+      ? { ...opts, subject: 'universal' as const, profile: { ...opts.profile, glint: 1 } }
+      : opts;
+  const brush = pen(f, fields, pressureSettings, g);
+  if (opts.style === 'fine hatching')
+    return complete(hatch(f, fields, pressureSettings, brush, r, g, progress));
   const { pos, stroke, curve } = brush;
   progress('Layering lines and hatching');
   // Long low-pressure bundles give the light areas a flowing structure.
@@ -344,46 +354,38 @@ export function draw(
           0.08,
         );
       }
-  inspect?.({ w, h, tone, edge, flow, mask });
-  const margin = round(((isolated ? 106 : f.bust ? 72 : 52) * opts.side) / 1376);
   layers.push({ name: 'Finish', end: brush.size / 11 });
-  let result: Float32Array = brush.points.slice(0, brush.size);
-  let size = result.length;
-  if (experiment?.finish) {
-    result = experiment.finish(result, fields, w, h, opts.seed);
-    size = result.length;
-    layers[layers.length - 1].end = size / 11;
+  return complete(layers);
+  function complete(layers: Sketch['layers']): Sketch {
+    inspect?.({ w, h, tone, edge, flow, mask });
+    const margin = round(((isolated ? 106 : f.bust ? 72 : 52) * opts.side) / 1376);
+    let result: Float32Array = brush.points.slice(0, brush.size);
+    let size = result.length;
+    if (experiment?.finish) {
+      result = experiment.finish(result, fields, w, h, opts.seed);
+      size = result.length;
+      layers[layers.length - 1].end = size / 11;
+    }
+    const original = face ? new Float32Array(result.length / 11) : undefined;
+    const materialConfidence = finishStrokes(result, w, h, fields, f.warm, pressureSettings, original);
+    const iterations = opts.iterations
+      ? refine(result, w, h, tone, edge, opts.iterations, progress)
+      : [];
+    if (face && original) preserve(result, original, face, w, h, edge, fine, mid);
+    const sketch: Sketch = {
+      expressionConfidence: face?.confidence,
+      subject: opts.subject,
+      iterations,
+      materialConfidence,
+      layers,
+      w: w + 2 * margin,
+      h: h + 2 * margin,
+      margin,
+      box: f.box,
+      isolated: isolated || f.bust,
+      count: size / 11,
+      points: result,
+    };
+    return opts.instrument === 'dry ballpoint' ? dryPen(sketch, opts.seed) : sketch;
   }
-  const face =
-    opts.expression && options.subject === 'person' ? estimate(data, W, H, f.box, w, h) : null;
-  const original = face ? new Float32Array(result.length / 11) : undefined;
-  // An uncertain portrait should keep the original pressure, even when the
-  // subject control is set to Person. Honor independent material and style choices.
-  const fallback = opts.expression && options.subject === 'person' && !face;
-  const materialConfidence = finishStrokes(
-    result,
-    w,
-    h,
-    fields,
-    f.warm,
-    fallback ? { ...opts, subject: 'universal', profile: { ...opts.profile, glint: 1 } } : opts,
-    original,
-  );
-  const iterations = opts.iterations ? refine(result, w, h, tone, edge, opts.iterations, progress) : [];
-  if (face && original) preserve(result, original, face, w, h, edge, fine, mid);
-  const sketch: Sketch = {
-    expressionConfidence: face?.confidence,
-    subject: opts.subject,
-    iterations,
-    materialConfidence,
-    layers,
-    w: w + 2 * margin,
-    h: h + 2 * margin,
-    margin,
-    box: f.box,
-    isolated: isolated || f.bust,
-    count: size / 11,
-    points: result,
-  };
-  return opts.instrument === 'dry ballpoint' ? dryPen(sketch, opts.seed) : sketch;
 }

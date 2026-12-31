@@ -81,6 +81,24 @@ try {
   assert.match(await page.textContent('#expressionInfo'), /No reliable match/);
   assert.equal(JSON.parse(await save('parameters')).settings.expression, true);
   assert.equal(await digest(), final, 'An uncertain portrait must retain the Universal result');
+  await page.selectOption('#style', 'fine hatching');
+  await ready();
+  const hatched = await digest();
+  assert.notEqual(hatched, final);
+  const fineRecipe = await save('parameters');
+  assert.equal(JSON.parse(fineRecipe).settings.style, 'fine hatching');
+  await page.selectOption('#style', 'realistic');
+  await ready();
+  assert.equal(await digest(), final);
+  await page.setInputFiles('#recipe', {
+    name: 'fine.json',
+    mimeType: 'application/json',
+    buffer: fineRecipe,
+  });
+  await page.waitForFunction(() => document.querySelector('#style').value === 'fine hatching');
+  await ready();
+  assert.equal(await digest(), hatched);
+  await page.selectOption('#style', 'realistic');
   await page.check('#adaptive');
   await page.selectOption('#subject', 'animal');
   assert.equal(await page.isVisible('#expressionPanel'), false);
