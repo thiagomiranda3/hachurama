@@ -19,6 +19,15 @@ test('structural comparison penalizes a shifted pupil and line', () => {
   assert.equal(identical.chamfer, 0);
   assert.ok(identical.ssimByWindow.every((x) => Math.abs(x - 1) < 1e-8));
   assert.ok(other.ssimByWindow.every((x) => x < 1));
+  assert.ok(identical.msSSIM > 0.999999);
+  assert.ok(other.msSSIM < identical.msSSIM);
+  assert.ok(other.edgeCentroidShift > 1);
+  assert.ok(other.recall < 1);
+  assert.ok(other.fineEdgeF1 < 1);
+  assert.equal(
+    other.histogram.reduce((a, b) => a + b),
+    w * w,
+  );
   assert.ok(other.chamfer > 1);
   assert.ok(other.gradient < identical.gradient);
 });

@@ -1,3 +1,4 @@
+import { multiscale } from './scales.mjs';
 // All maps share a coordinate system and use 0 for paper and 1 for solid ink.
 function gradients(p, w, h) {
   const x = new Float32Array(p.length),
@@ -78,19 +79,46 @@ export function metrics(a, b, w, h) {
     paper = 0,
     saturated = 0,
     ink = 0,
-    detail = 0;
+    hitsA = 0,
+    hitsB = 0,
+    nA = 0,
+    nB = 0,
+    ax = 0,
+    ay = 0,
+    bx = 0,
+    by = 0,
+    weightA = 0,
+    weightB = 0;
+  const histogram = Array(16).fill(0);
+  const cols = Math.ceil(w / 12);
+  const tiles = new Float64Array(cols * Math.ceil(h / 12) * 3);
   for (let i = 0; i < a.length; i++) {
     const u = g.a[i],
       v = k.a[i];
+    const x = i % w,
+      y = Math.floor(i / w);
+    const tile = 3 * (Math.floor(x / 12) + Math.floor(y / 12) * cols);
+    tiles[tile] += k.x[i] ** 2 - k.y[i] ** 2;
+    tiles[tile + 1] += 2 * k.x[i] * k.y[i];
+    tiles[tile + 2] += v * v;
+    ax += u * x;
+    ay += u * y;
+    weightA += u;
+    bx += v * x;
+    by += v * y;
+    weightB += v;
+    histogram[Math.min(15, Math.floor(b[i] * 16))]++;
     if (u > 0.15) {
       total += e[i];
       edgeCount++;
-      if (e[i] <= 1) detail++;
+      nA++;
+      if (e[i] <= 1) hitsA++;
     }
     if (v > 0.15) {
       total += d[i];
       edgeCount++;
-      if (d[i] <= 1) detail++;
+      nB++;
+      if (d[i] <= 1) hitsB++;
     }
     gradient += Math.abs(u - v);
     norm += u + v;
@@ -100,11 +128,28 @@ export function metrics(a, b, w, h) {
     paper += Number(b[i] < 0.04);
     saturated += Number(b[i] > 0.85);
   }
-  const n = w * h;
+  let directed = 0,
+    totalEnergy = 0;
+  for (let i = 0; i < tiles.length; i += 3) {
+    directed += Math.hypot(tiles[i], tiles[i + 1]);
+    totalEnergy += tiles[i + 2];
+  }
+  const n = w * h,
+    recall = nA ? hitsA / nA : 1,
+    precision = nB ? hitsB / nB : 1;
   return {
     ssimByWindow: structural(a, b, w, h),
     chamfer: total / (edgeCount || 1),
-    fineEdgeF1: edgeCount ? detail / edgeCount : 1,
+    fineEdgeF1: (2 * precision * recall) / (precision + recall || 1),
+    recall,
+    precision,
+    msSSIM: multiscale(a, b, w, h),
+    histogram,
+    coherence: totalEnergy ? Math.min(1, directed / totalEnergy) : 0,
+    edgeCentroidShift: Math.hypot(
+      ax / (weightA || 1) - bx / (weightB || 1),
+      ay / (weightA || 1) - by / (weightB || 1),
+    ),
     gradient: 1 - gradient / (norm || 1),
     orientation: norm ? (2 * angle) / norm : 1,
     mae: err / n,

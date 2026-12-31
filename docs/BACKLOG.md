@@ -13,14 +13,14 @@ The goal is to match the finish and expression of individually directed ink stud
 ## TC-02 · Quantitative and artistic evaluation
 
 - [x] Record the photo-to-paper transform and crop loss independently.
-- [ ] Measure multi-scale structural similarity, edge Chamfer, gradient alignment, relative positions and fine-detail recall. Verify synthetic eye and line displacements.
-- [ ] Compare tone histograms, ink density, saturation, blank paper, direction coherence and curve fragmentation.
-- [ ] Collect time, peak memory, paths and SVG bytes. Aggregate by region and category and surface worst cases.
+- [x] Measure multi-scale structural similarity, edge Chamfer, gradient alignment, relative positions and fine-detail recall. Verify synthetic eye and line displacements.
+- [x] Compare tone histograms, ink density, saturation, blank paper, direction coherence and curve fragmentation.
+- [x] Collect time, peak memory, paths and SVG bytes. Aggregate by region and category and surface worst cases.
 - [ ] Judge geometry against photographs and finish against directed studies. Record visual preferences at thumbnail, print and magnified scales even when metrics disagree.
 
 ## TC-03 · Iterative drawing
 
-- [ ] Evaluate stroke-based rendering research for composition, structural sketch, volumes, shadows, texture, correction and finishing.
+- [x] Evaluate stroke-based rendering research for composition, structural sketch, volumes, shadows, texture, correction and finishing.
 - [ ] Rasterize and prioritize residuals in tone, contours and orientation. Optical depth is the first proxy.
 - [ ] Compare adding, removing, shortening, moving and adjusting strokes. Protect expression, keep the best iteration and allow rollback.
 - [x] Fix candidate order, tie breaks, seed, pass caps and convergence tolerance. Record pressure refinement loss after every pass.
@@ -69,7 +69,7 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 ## TC-08 · Calibration
 
 - [ ] Grow paired photo and assisted sets. Bound a small set of interpretable parameters and freeze the starting point.
-- [ ] Compare grids, seeded random search, simulated annealing, CMA-ES, genetic algorithms, particle swarms and multi-objective search.
+- [x] Compare grids, seeded random search, simulated annealing, CMA-ES, genetic algorithms, particle swarms and multi-objective search.
 - [ ] Use equal evaluation budgets, score quality and complexity, validate finalists on a separate split and review visually.
 - [ ] Version category settings. Replace blind controls after any tuning on those images. Reproduce the winning settings from a seed.
 

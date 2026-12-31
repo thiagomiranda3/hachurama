@@ -52,10 +52,16 @@ for (const study of cases) {
   const bytes = await readFile(file);
   const digest = createHash('sha256').update(bytes).digest('hex');
   if (digest !== study.digest) throw Error('Unexpected source file for ' + id);
-  const photo = crop(await loadImage(bytes), study.crop);
+  const originalPhoto = await loadImage(bytes);
+  const photo = crop(originalPhoto, study.crop);
   const { width: w, height: h } = photo;
   const roi = [region[0] - study.crop[0], region[1] - study.crop[1], ...region.slice(2)];
-  const row = { ...study, results: [] };
+  const row = {
+    ...study,
+    sourceSize: [originalPhoto.width, originalPhoto.height],
+    studyCropLoss: 1 - (w * h) / (originalPhoto.width * originalPhoto.height),
+    results: [],
+  };
   manifest.studies.push(row);
   const render = (options) => draw(pixels(photo), w, h, { ...manifest.settings, ...options });
   const base = original(pixels(photo), w, h, manifest.settings);
@@ -78,6 +84,7 @@ for (const study of cases) {
       (x) => x * ratio,
     );
     const aligned = crop(canvas, frame, w, h);
+    await save(aligned, id + '-' + variant + '-aligned');
     const zoom = crop(
       canvas,
       [
@@ -146,16 +153,73 @@ for (const study of cases) {
     await save(panel, id + '-' + name);
   }
 }
+manifest.summary = manifest.studies
+  .map(({ subject, id, split, results }) => {
+    const [, before, after] = results;
+    const gain = after.detail.msSSIM - before.detail.msSSIM;
+    return {
+      subject,
+      id,
+      split,
+      gain,
+      elapsed: after.elapsed,
+      peakRSSKiB: after.peakRSSKiB,
+      svgBytes: after.svgBytes,
+      strokes: after.count,
+    };
+  })
+  .sort((a, b) => a.gain - b.gain);
+const summary =
+  '<h2>Changes from Universal</h2><p>Sorted by detail similarity gain, worst first. Peak memory is cumulative for this process.</p><table><thead><tr>' +
+  ['Case', 'Split', 'Profile', 'MS-SSIM change', 'Engine (ms)', 'Peak (MiB)', 'SVG (MiB)', 'Strokes']
+    .map((label) => '<th>' + label + '</th>')
+    .join('') +
+  '</tr></thead><tbody>' +
+  manifest.summary
+    .map(
+      (r) =>
+        '<tr>' +
+        [
+          r.id,
+          r.split,
+          r.subject,
+          r.gain.toFixed(5),
+          Math.round(r.elapsed),
+          Math.round(r.peakRSSKiB / 1024),
+          (r.svgBytes / 1048576).toFixed(2),
+          r.strokes,
+        ]
+          .map((v) => '<td>' + v + '</td>')
+          .join('') +
+        '</tr>',
+    )
+    .join('') +
+  '</tbody></table>';
 await writeFile(dir + '/manifest.json', JSON.stringify(manifest, null, 2));
 await writeFile(
   dir + '/index.html',
-  '<!doctype html><html lang="en"><meta charset="utf-8"><title>Hachurama study</title><style>body{font:16px system-ui}img{max-width:100%}</style><h1>' +
+  '<!doctype html><html lang="en"><meta charset="utf-8"><title>Hachurama study</title><style>body{font:16px system-ui;margin:2rem auto;max-width:1400px;padding:0 1rem;color:#172365}img{max-width:100%}th,td{text-align:left;padding:8px;border-bottom:1px solid #ddd}table{border-collapse:collapse}</style><h1>' +
     label +
     '</h1><a href="manifest.json">Measurements</a>' +
+    summary +
     manifest.studies
       .map(
-        ({ id }) =>
-          '<h2>' + id + '</h2><img src="' + id + '-overview.png"><img src="' + id + '-detail.png">',
+        ({ id, subject }) =>
+          '<h2>' +
+          id +
+          '</h2><img alt="Comparison" src="' +
+          id +
+          '-overview.png"><img alt="Detail" src="' +
+          id +
+          '-detail.png"><p>Inspect differences in <a href="' +
+          id +
+          '-universal-error.png">Universal</a> and <a href="' +
+          id +
+          '-' +
+          subject +
+          '-error.png">' +
+          subject +
+          '</a></p>',
       )
       .join('') +
     '</html>',

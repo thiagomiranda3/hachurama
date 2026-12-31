@@ -17,7 +17,8 @@
     "test:browser": "node scripts/browser.mjs",
     "check": "npm run test && npm run build && npm run test:browser",
     "format": "prettier --write src scripts tests lab *.html *.json *.ts",
-    "lab": "node lab/run.mjs"
+    "lab": "node lab/run.mjs",
+    "calibrate": "node lab/calibrate.mjs"
   },
   "devDependencies": {
     "@napi-rs/canvas": "1.2.1",

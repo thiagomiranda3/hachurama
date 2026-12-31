@@ -2,12 +2,15 @@
 
 ## Reproduce the comparisons
 
-Use a full clone with the first public commit available. The lab checks the digest of each source. It uses the [public-domain NASA astronaut portrait](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut) for the smile study and [Chelsea by Stefan van der Walt](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea) for fur. Fetch the second development input once on the developer machine. No research files are requested by the studio.
+Use a full clone with the first public commit available. The lab checks the digest of each source. It uses the [public-domain NASA astronaut portrait](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut) for the smile study and [Chelsea by Stefan van der Walt](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea) for fur. Use [Camera by Lav Varshney](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.camera) and [Coffee by Rachel Michetti](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee) as CC0 validation photos. Fetch the three additional inputs once on the developer machine. No research files are requested by the studio.
 
 ```sh
 npm ci
 mkdir -p .local
-curl -fsSL https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/astronaut.png -o .local/astronaut.png
+for name in astronaut camera coffee
+do
+  curl -fsSL "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/$name.png" -o ".local/$name.png"
+done
 npm run lab -- normal
 QUALITY=high npm run lab -- high
 ```
@@ -20,7 +23,7 @@ The assisted targets start with the drawing engine and renderer pinned to `049d6
 
 ## Pressure trials · 2026-12-30
 
-Keep full framing on each study crop and seed 928371. First adjust ink only. Measure the mean absolute ink difference to the assisted study on a 0–1 scale and the symmetric edge distance to the photo in aligned source pixels. Lower is closer for both. The lab also measures local structural similarity over 4, 8, 16 and 32 pixel windows. That diagnostic is distinct from canonical MS-SSIM.
+Keep full framing on each study crop and seed 928371. First adjust ink only. Measure the mean absolute ink difference to the assisted study on a 0–1 scale and the symmetric edge distance to the photo in aligned source pixels. Lower is closer for both. The lab also measures local structural similarity over 4, 8, 16 and 32 pixel windows. These diagnostics complement the five-scale measure described below.
 
 | Study | Trial | Mean absolute ink difference | Photo edge distance |
 | --- | --- | ---: | ---: |
@@ -44,3 +47,28 @@ Test one change per run. Preserve framing, resolution, seed and candidate budget
 The browser test runs a full-resolution PNG export, counts SVG paths, reloads a saved recipe and compares the resulting vector text. It also exercises cancellation, layer selection, contour editing, brush undo, pen measurement and restoring settings. Run `MEDIA=1 npm run test:browser` to check GIF and WebM signatures in Chrome. Video recording depends on MediaRecorder support and system load. Timing is estimated from stroke length and pressure.
 
 For penetration into paper, glare and absolute force, a single flat image is ambiguous. The sample tool estimates relative ink strength from paper-normalized luminance and measures cross sections at local maxima. It modifies stroke width and deposition only. Orientation is currently a horizontal versus vertical bias. A full artistic profile needs additional scans, held-out drawings and artist review.
+
+## Occlusion and reflection controls
+
+The side portrait uses individual contours along the ear, brow, nose, lips and camera plus reduced pressure on the lit cheek and in the background. An early bridge line cut across the nose. I realigned that guide with the edge of the profile. The coffee study separates the porcelain rim, liquid, handle, saucer and spoon with arcs and negative marks. Reducing the weight of the first rim guide removed a doubled edge. These cases are validation controls for the earlier specialist parameters. A later parameter change informed by these results must move the affected control into development.
+
+| Detail | Universal MS-SSIM | Specialist MS-SSIM | Decision |
+| --- | ---: | ---: | --- |
+| Profile and camera | 0.99189 | 0.99235 | Preserve the narrow visible eye. No clear overall preference. |
+| Cup rim and coffee | 0.97792 | 0.83324 | Prefer Universal. The Food texture disrupts the rim and reflection. |
+| Cat eyes | 0.99712 | 0.99686 | The Animal background reads better at a distance. Eyes are a near tie. |
+| Smile and gaze | 0.97431 | 0.97452 | The small change does not establish a perceptual improvement. |
+
+The lab implements [multi-scale structural similarity](https://live.ece.utexas.edu/publications/2003/zw_asil2003_msssim.pdf) with normalized luminance, 11-sample Gaussian windows, reflected boundaries, 2×2 box reductions, five scale weights and nonnegative pooled contrast terms. Edge recall and precision use a one-pixel tolerance. The centroid shift follows gradient mass rather than identifying anatomy. Memory is cumulative process high-water RSS. Individual timings exclude SVG serialization.
+
+## Calibration trial
+
+Run `npm run calibrate -- reports/<run-directory>` after the comparison. The command writes `calibration.json` in that directory. It does not modify a production profile. The development split supplies the objective and the validation split evaluates only the final candidate per method. The implementation rejects overlapping groups and ignores blind cases.
+
+With seed 928371, each method evaluates the origin plus 64 candidates. The two bounded parameters adjust apparent ink in light and dark areas on a 128-bin raster proxy. Zero preserves the existing stroke geometry and deposition. The scalar score weights full-image absolute error by 0.6 and detail error by 0.4. Compare grid, uniform random, simulated annealing, genetic selection, particle swarm, a two-dimensional [CMA-ES](https://arxiv.org/abs/1604.00772) implementation and Pareto selection. The trace retains every candidate and the non-dominated set.
+
+All seven selected the unchanged origin. The development score was 0.005009. Validation errors were 0.028271 overall and 0.018598 on details. Reject a global adjustment. Shared baseline geometry, quantization and few images can strongly favor the origin. This trial compares a cheap surrogate with fixed path counts. It cannot rank methods on changes to geometry or complexity.
+
+## Rendering research
+
+[Hertzmann's layered rendering](https://mrl.cs.nyu.edu/publications/painterly98/hertzmann-siggraph98.pdf) motivates revisiting regions with visible residuals at progressively finer scales. The current engine uses an ordered texture pass, volume hatching, structure and finishing. Its coverage optimizer can change pressure without moving a stroke. A geometry trial must score displaced curves against a separate contour and orientation residual, preserve highlights, and keep a rollback point. Avoid randomized depth order because it changes the result of highlights and animated playback.
