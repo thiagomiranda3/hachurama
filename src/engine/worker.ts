@@ -4,6 +4,11 @@ const send = (message: Response, transfer: Transferable[] = []) =>
   self.postMessage(message, { transfer });
 self.onmessage = ({ data: { pixels, w, h, options } }: MessageEvent<Request>) => {
   try {
+    if (options.quality !== 'normal' && options.quality !== 'draft') {
+      send({ stage: 'Sketching a quick preview' });
+      const draft = draw(pixels, w, h, { ...options, quality: 'draft' });
+      send({ draft }, [draft.points.buffer]);
+    }
     const art = draw(pixels, w, h, options, (stage) => send({ stage }));
     send({ art }, [art.points.buffer]);
   } catch (error) {

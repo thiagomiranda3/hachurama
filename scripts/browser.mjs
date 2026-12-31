@@ -67,6 +67,7 @@ try {
   await page.fill('#position', '1000');
   assert.equal((await digest()) === final, true);
   await page.selectOption('#quality', 'experimental');
+  await page.waitForSelector('#busy.withDraft');
   await page.click('#cancel');
   await ready();
   assert.equal(await page.inputValue('#quality'), 'normal');
@@ -102,6 +103,9 @@ try {
   assert.deepEqual(JSON.parse(custom).hidden, ['Shadows']);
   assert.ok(JSON.parse(custom).gesture.pressure > 0);
   assert.equal(JSON.parse(custom).settings.adaptive, true);
+  const sequence = JSON.parse(await save('sequence'));
+  assert.equal(sequence.strokes.length, JSON.parse(custom).strokes);
+  assert.equal(sequence.order, 'calculation');
   await page.click('#removeScan');
   await page.setInputFiles('#recipe', {
     name: 'custom.json',

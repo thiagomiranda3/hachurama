@@ -91,3 +91,22 @@ The candidate starts with Universal geometry. On a 16-pixel grid it samples over
 | Smile | 0.00185 | 0.00283 | 0.97431 | 0.97454 |
 
 The sky is easier to separate from the truss. The cup rim stays continuous and much closer to the directed example than the original Food result (0.83324). No clear expression benefit. Keep the control optional. The adaptive calculation cannot add a second contour since it scales existing opacity. Local brushes can change geometry. Inspect those at high zoom. Restore removes local adjustments within a brush footprint. Skin, metal, glass, wood, fabric, water, fur, leaves and stone are user choices, not automatic semantic labels.
+
+## CPU baseline and export size
+
+Run `npm run bench`. One sequential pass on an Apple M3 Max using Node 26.13.1, the native lab canvas and the full Chelsea reference gave the measurements below. Each row ran on CPU. Engine time excludes the separate draft shown during longer browser jobs. The preview column measures replay at 1,850 px. Export time covers serialization, excluding file I/O. The run writes the exact stage times and error histories under `reports/`. Timings depend on the device and load.
+
+| Level | Paths | Passes | Engine ms | Preview ms | Compact ms | Full ms | Compact MiB | Full MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Draft | 69,997 | 0 | 331 | 143 | 75 | 92 | 8 | 21 |
+| Normal | 169,815 | 0 | 1,071 | 461 | 156 | 190 | 20 | 50 |
+| High | 191,158 | 2 | 1,481 | 591 | 174 | 234 | 22 | 57 |
+| Artist | 217,554 | 4 | 1,866 | 627 | 208 | 255 | 26 | 65 |
+| Master | 244,663 | 8 | 2,200 | 650 | 275 | 278 | 29 | 73 |
+| Experimental | 244,663 | 32 | 4,561 | 674 | 232 | 301 | 29 | 73 |
+
+Normal spent about 600 ms on light and direction analysis. Refinement dominated Experimental. The process reached 1,424 MiB peak RSS across the entire sequence including both SVG serializations. Do not interpret this as a per-photo browser memory requirement. The time ranges in the backlog are exploratory ceilings. The current pass limits are intentionally finite and add no delay to reach a time target.
+
+Compact SVG reduced the serialized byte count by 60–63%. Rounding displaces each control coordinate by at most 0.025 paper units and opacity by 0.0005. Cubic Bernstein weights are nonnegative and sum to one, so the coordinate bound holds along each path as well. The maximum positional displacement is 0.03536 paper units. Overlapping marks can compound opacity error. Full precision is available for archival export.
+
+Stroke JSON records visible calculation order, local control points, margin, width, effective opacity, palette, start time and duration in seconds. The same estimated clock drives playback. It preserves overlaps without a separate presentation sort. Reordering is intentionally absent. Timing and pressure describe simulated gestures and do not reconstruct physical pen measurements.

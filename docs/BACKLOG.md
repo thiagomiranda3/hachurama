@@ -68,7 +68,7 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 
 ## TC-08 · Calibration
 
-- [ ] Grow paired photo and assisted sets. Bound a small set of interpretable parameters and freeze the starting point.
+- [x] Grow paired photo and assisted sets. Bound a small set of interpretable parameters and freeze the starting point.
 - [x] Compare grids, seeded random search, simulated annealing, CMA-ES, genetic algorithms, particle swarms and multi-objective search.
 - [ ] Use equal evaluation budgets, score quality and complexity, validate finalists on a separate split and review visually.
 - [ ] Version category settings. Replace blind controls after any tuning on those images. Reproduce the winning settings from a seed.
@@ -82,9 +82,9 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 
 ## TC-10 · Processing budgets
 
-- [ ] Separate quick preview and final export. Vary analysis size, candidate count, strategies and refinement passes.
-- [ ] Benchmark Draft (1–3 s), Normal (5–15 s), High (30–90 s), Artist (3–10 min), Master (15–60 min) and Experimental (convergence). These are exploration budgets, never artificial delays.
-- [ ] Show progress, cancel and preserve the best result. Record actual work for repeatability across machines.
+- [x] Separate quick preview and final export. Vary analysis size, candidate count, strategies and refinement passes.
+- [x] Benchmark Draft (1–3 s), Normal (5–15 s), High (30–90 s), Artist (3–10 min), Master (15–60 min) and Experimental (convergence). These are exploration budgets, never artificial delays.
+- [x] Show progress, cancel and preserve the best result. Record actual work for repeatability across machines.
 
 ## TC-11 · Assisted editing
 
@@ -94,10 +94,10 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 
 ## TC-12 · Performance
 
-- [ ] Profile analysis, rendering and export. Keep CPU output as the reference.
+- [x] Profile analysis, rendering and export. Keep CPU output as the reference.
 - [ ] Evaluate Rust or C++ WebAssembly, SIMD, workers and WebGPU with a fixed merge order.
 - [ ] Expand the last-result cache and incremental playback. Test analysis caching, tiling, stroke indexes, region updates and batches.
-- [ ] Compare bounded vector compression with full precision export.
+- [x] Compare bounded vector compression with full precision export.
 
 ## TC-13 · Finish, style and instrument
 
@@ -107,7 +107,7 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 
 ## TC-14 · Playback
 
-- [ ] Record order, duration, geometry and pressure. Distinguish calculation order from any presentation order.
+- [x] Record order, duration, geometry and pressure. Distinguish calculation order from any presentation order.
 - [x] Offer estimated real time, time lapse, pause, rewind, speed, tip and pressure controls.
 - [x] Export video and GIF. Preserve overlaps and verify seeking to the end against the static drawing.
 

@@ -1,30 +1,9 @@
+import { timeline } from './engine/timeline.ts';
 import { paint, type Color } from './engine/render.ts';
 import type { Sketch } from './engine/types.ts';
 import { GIFEncoder, quantize, applyPalette } from 'gifenc';
 
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-export function timeline(art: Sketch) {
-  const p = art.points,
-    time = new Float64Array(art.count + 1);
-  for (let i = 0, j = 0; i < art.count; i++, j += 11) {
-    const distance = Math.hypot(p[j + 6] - p[j], p[j + 7] - p[j + 1]);
-    time[i + 1] = time[i] + 0.035 + (distance * (1 + 0.34 * p[j + 9])) / 230;
-  }
-  return Object.assign(
-    (fraction: number) => {
-      let l = 0,
-        r = art.count;
-      while (l < r) {
-        const m = Math.ceil((l + r) / 2);
-        if (time[m] <= time[art.count] * fraction) l = m;
-        else r = m - 1;
-      }
-      return l;
-    },
-    { seconds: time[art.count] },
-  );
-}
-
 export function player(
   canvas: HTMLCanvasElement,
   play: HTMLButtonElement,

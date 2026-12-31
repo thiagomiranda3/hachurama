@@ -1,3 +1,4 @@
+import { sequence } from './engine/timeline.ts';
 import { measure, validGesture, applyGesture, type Gesture } from './engine/gesture.ts';
 import { edit, validMark, visibleLayers, layerNames } from './engine/edits.ts';
 import { editor } from './editor.ts';
@@ -22,7 +23,8 @@ type ElementFor<K extends string> = K extends
       ? HTMLDialogElement
       : K extends 'picture'
         ? HTMLCanvasElement
-        : K extends 'play' | 'gif' | 'webm' | 'png' | 'svg' | 'parameters' | 'less' | 'more'
+        : K extends
+              'sequence' | 'play' | 'gif' | 'webm' | 'png' | 'svg' | 'parameters' | 'less' | 'more'
           ? HTMLButtonElement
           : K extends `${string}Value`
             ? HTMLOutputElement
@@ -415,6 +417,23 @@ const adjustments = editor($('picture'), () => {
     preview();
   }
 });
+$('sequence').onclick = async () => {
+  if (!input || !art || locked) return;
+  const snapshot = art,
+    name = input.base,
+    palette = color;
+  exporting(true);
+  $('sequence').textContent = 'Saving…';
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 30));
+    download(sequence(snapshot, palette), 'strokes.json', name);
+  } catch {
+    notice('Could not save the stroke sequence.');
+  } finally {
+    $('sequence').textContent = 'Stroke JSON';
+    exporting(false);
+  }
+};
 const replay = player(
   $('picture'),
   $('play'),
@@ -441,7 +460,8 @@ for (const ext of ['gif', 'webm'] as const) {
 }
 function exporting(on: boolean) {
   locked = on;
-  for (const id of ['gif', 'webm', 'png', 'svg', 'parameters'] as const) $(id).disabled = on || !art;
+  for (const id of ['sequence', 'gif', 'webm', 'png', 'svg', 'parameters'] as const)
+    $(id).disabled = on || !art;
 }
 function preview() {
   if (!art) return;
@@ -496,6 +516,7 @@ function render(delay = 0) {
   replay();
   $('stats').textContent = 'Drawing…';
   $('stage').textContent = 'Preparing photo';
+  $('busy').classList.remove('withDraft');
   $('busy').hidden = false;
   $('metadata').textContent = '';
   art = null;
@@ -511,8 +532,14 @@ function render(delay = 0) {
     try {
       worker = new DrawingWorker();
       worker.onmessage = ({ data }: MessageEvent<Response>) => {
+        if ('draft' in data) {
+          paint($('picture'), compose(data.draft), 1050, color);
+          $('busy').classList.add('withDraft');
+          return;
+        }
         if ('stage' in data) {
-          $('stage').textContent = data.stage;
+          $('stage').textContent =
+            ($('busy').classList.contains('withDraft') ? 'Preview · ' : '') + data.stage;
           return;
         }
         if ('error' in data) {
@@ -642,6 +669,8 @@ async function save(ext: 'png' | 'svg' | 'json') {
         settings: { ...params, profileVersion },
         subject: snapshot.subject,
         iterations: snapshot.iterations,
+        analysisSide: Math.max(snapshot.w, snapshot.h) - 2 * snapshot.margin,
+        completedPasses: Math.max(0, snapshot.iterations.length - 1),
         isolated: snapshot.isolated,
         box: snapshot.box,
         strokes: snapshot.count,

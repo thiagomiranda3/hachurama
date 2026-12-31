@@ -1,6 +1,6 @@
 {
   "name": "hachurama",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -18,7 +18,8 @@
     "check": "npm run test && npm run build && npm run test:browser",
     "format": "prettier --write src scripts tests lab *.html *.json *.ts",
     "lab": "node lab/run.mjs",
-    "calibrate": "node lab/calibrate.mjs"
+    "calibrate": "node lab/calibrate.mjs",
+    "bench": "node lab/bench.mjs"
   },
   "devDependencies": {
     "@napi-rs/canvas": "1.2.1",

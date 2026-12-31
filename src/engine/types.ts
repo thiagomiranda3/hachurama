@@ -37,4 +37,4 @@ export interface Request {
   h: number;
   options: Options;
 }
-export type Response = { stage: string } | { error: string } | { art: Sketch };
+export type Response = { draft: Sketch } | { stage: string } | { error: string } | { art: Sketch };
