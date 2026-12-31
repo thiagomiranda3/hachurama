@@ -19,6 +19,17 @@ export function catalog(studies) {
       !properties.every((v) => v.trim())
     )
       throw Error('Missing metadata for ' + id);
+    // Validate before drawing. A flattened array of numbers can otherwise
+    // be mistaken for a batch of guides with missing coordinates.
+    const guides = study.guides;
+    if (
+      !Array.isArray(guides) ||
+      !guides.length ||
+      !guides.every(
+        (g) => Array.isArray(g) && (g.length === 10 || g.length === 11) && g.every(Number.isFinite),
+      )
+    )
+      throw Error('Invalid guide in ' + id);
     for (let k = 0; k < 2; k++)
       if (region[k] < crop[k] || region[k] + region[k + 2] > crop[k] + crop[k + 2])
         throw Error('Invalid detail for ' + id);

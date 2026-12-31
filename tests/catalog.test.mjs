@@ -24,3 +24,8 @@ test('crops from one source or scene must not cross splits', () => {
   assert.throws(() => catalog([a, { ...b, group: a.group }]), /leakage/);
   assert.throws(() => catalog([a, { ...b, digest: a.digest }]), /leakage/);
 });
+test('a flattened, short or non-finite guide cannot enter a proof', () => {
+  const a = cases[0];
+  for (const guides of [[], a.guides[0], [[2, 3]], [[...a.guides[0].slice(0, 9), NaN]]])
+    assert.throws(() => catalog([{ ...a, guides }]), /Invalid guide/);
+});

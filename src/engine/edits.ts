@@ -195,6 +195,7 @@ export const layerNames = [
   'Strands',
   'Flyaways',
   'Edges',
+  'Spokes',
   'Midtones',
   'Contours',
 ];

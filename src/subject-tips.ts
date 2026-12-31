@@ -12,11 +12,11 @@ const suggestions: Record<Subject, string> = {
   landscape:
     'Use Full photo to try Breaking waves near foam. With a level horizon, try Sea and sky for the open water.',
   vehicle:
-    'Check wheel rims and reflections. Connected edges can clarify the outline or darken the gaps around chrome.',
+    'Check wheel rims and reflections. Use Full photo to soften a repeating wall behind the vehicle. Connected edges can darken gaps around chrome.',
   architecture:
-    'Use Connected edges for long joints and cables. Inspect small gaps where windows meet the frame.',
+    'Use Connected edges for long joints and cables. Inspect small gaps where windows meet the frame. Keep wall patterns at full strength when they are the subject.',
   objects:
-    'Check openings, bright rims and small inscriptions. Compare Universal if narrow spaces fill with ink.',
+    'Check openings, bright rims and small inscriptions. Use Full photo to soften wall patterns. Compare Universal if narrow spaces fill with ink.',
   food: 'Inspect pale ingredients and the surface underneath. Use a light touch with crosshatching on glossy areas.',
   botanical:
     'Check overlapping petals and leaf veins. Pin a Universal drawing first if the background is dark.',

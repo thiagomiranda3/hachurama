@@ -219,6 +219,21 @@
               >Trace long curves, corners and fine wires in a separate layer.</small
             >
           </div>
+          <button id="showWall" class="text" hidden>Use full photo to soften wall patterns</button>
+          <div id="patternPanel" hidden>
+            <label class="row" for="pattern"
+              >Soften wall patterns <output id="patternValue">0%</output></label
+            >
+            <input
+              id="pattern"
+              type="range"
+              min="0"
+              max="100"
+              value="0"
+              aria-describedby="patternInfo"
+            />
+            <small id="patternInfo">Lighten repeating marks on brickwork, screens and shutters.</small>
+          </div>
           <div id="expressionPanel" hidden>
             <label class="inline"><input type="checkbox" id="expression" /> Preserve expression</label
             ><small id="expressionInfo">For a single, front-facing portrait.</small>

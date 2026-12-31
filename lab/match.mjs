@@ -22,6 +22,7 @@ export async function matchFolders(dirs, changed = []) {
     'geometry',
     'fibers',
     'quiet',
+    'pattern',
     'fringe',
     'coast',
     'breakers',

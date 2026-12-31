@@ -1,3 +1,4 @@
+import { subdue } from './pattern.ts';
 import { breakers } from './breakers.ts';
 import { lightTones } from './light-tones.ts';
 import { crosshatch } from './crossing.ts';
@@ -464,6 +465,17 @@ export function draw(
     if (textured && opts.crossing && (!protect || face)) {
       progress('Turning crosshatching');
       sketch.crossings = crosshatch(sketch, f, fields, opts.crossing, opts.style === 'fine hatching');
+    }
+    if (
+      textured &&
+      opts.scene &&
+      opts.pattern &&
+      (options.subject === 'vehicle' ||
+        options.subject === 'objects' ||
+        options.subject === 'architecture')
+    ) {
+      progress('Checking repeating surfaces');
+      subdue(data, W, H, sketch, opts);
     }
     if (textured && opts.breakers && opts.scene && options.subject === 'landscape') {
       progress('Following breaking waves');

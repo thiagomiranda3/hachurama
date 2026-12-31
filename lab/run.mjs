@@ -73,6 +73,7 @@ const manifest = {
   lightTones: process.env.LIGHT_TONES === '1' || undefined,
   expression: process.env.EXPRESSION === '1',
   geometry: process.env.GEOMETRY === '1',
+  pattern: Number(process.env.PATTERN ?? 0) / 100,
   quiet: Number(process.env.QUIET ?? 0) / 100,
   balance: process.env.BALANCE ? JSON.parse(process.env.BALANCE) : undefined,
   guidance: process.env.GUIDANCE,
@@ -88,6 +89,8 @@ const manifest = {
 };
 if (manifest.guidance && !['guide', 'direction'].includes(manifest.guidance))
   throw Error('Unknown gesture');
+if (!Number.isFinite(manifest.pattern) || manifest.pattern < 0 || manifest.pattern > 1)
+  throw Error('Expected PATTERN between 0 and 100.');
 if (!crossingAngles.includes(manifest.crossing)) throw Error('Unknown crossing angle');
 if (manifest.balance !== undefined && !validBalance(manifest.balance))
   throw Error('Invalid line balance');
@@ -223,6 +226,7 @@ for (const study of review?.entries ?? cases) {
             style: variant === 'universal' ? 'realistic' : manifest.style,
             lightTones: variant !== 'universal' && manifest.lightTones,
             expression: variant !== 'universal' && manifest.expression,
+            pattern: variant === 'universal' ? 0 : manifest.pattern,
             quiet: variant === 'universal' ? 0 : manifest.quiet,
             crossing: variant === 'universal' ? 0 : manifest.crossing,
             contours: variant !== 'universal' && manifest.contours,
@@ -333,6 +337,7 @@ for (const study of review?.entries ?? cases) {
       transversal: transversal(art, study),
       seascape: art.seascape,
       foreground: art.foreground,
+      patterned: art.patterned,
       box: art.box,
       cropLoss: 1 - (art.box[2] - art.box[0]) * (art.box[3] - art.box[1]),
       score,
@@ -373,6 +378,7 @@ for (const study of review?.entries ?? cases) {
             (manifest.balance ? ' · line balance' : '') +
             (manifest.guidance ? ' · ' + manifest.guidance : '') +
             (manifest.crossing ? ' · ' + manifest.crossing + '° crossing' : '') +
+            (manifest.pattern ? ' · walls ' + Math.round(100 * manifest.pattern) + '%' : '') +
             (manifest.contours ? ' · connected edges' : '') +
             (manifest.coast ? ' · sea and sky' : '') +
             (manifest.breakers ? ' · breaking waves' : '') +

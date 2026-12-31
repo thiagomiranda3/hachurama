@@ -6,6 +6,7 @@ export type BackgroundHint = [x: number, y: number, sign: -1 | 1];
 export interface Options extends Controls {
   natural?: boolean;
   quiet?: number;
+  pattern?: number;
   fringe?: boolean;
   coast?: boolean;
   breakers?: boolean;
@@ -47,6 +48,7 @@ export interface Sketch {
   isolated: boolean;
   subject: Subject;
   foreground?: number;
+  patterned?: number;
   paleEdges?: boolean;
   // Signed fraction of each original stroke used to build tone.
   toneMix?: Float32Array;

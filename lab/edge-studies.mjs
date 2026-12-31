@@ -520,7 +520,7 @@ const flight = plate(
     y < 298 - 0.34 * x
       ? 0.1 + 0.38 * soft(x, y, 292, 166, 45, 28)
       : 0.32 + 0.18 * soft(x, y, 480, 291, 149, 80),
-  { relief: 0.36 },
+  { relief: 0.36, split: 'development' },
 );
 
 // Two elevations with different amounts of light. The eaves turn at a
@@ -1780,7 +1780,7 @@ const bicycle = plate(
     0.31 * soft(x, y, 331, 255, 185, 115) -
     0.18 * (soft(x, y, 198, 295, 68, 65) + soft(x, y, 471, 289, 68, 65)) +
     0.27 * (soft(x, y, 578, 394, 86, 45) + soft(x, y, 41, 373, 54, 71)),
-  { subject: 'Vehicle', relief: 0.38 },
+  { subject: 'Vehicle', relief: 0.38, split: 'development' },
 );
 
 // In backlight the lit nosings become closer and thinner going up.
@@ -2690,3 +2690,5 @@ const ivy = plate(
   { subject: 'Vehicle', relief: 0.32 },
 );
 export const edgeStudies = [flight, corner, arcade, bicycle, landing, ivy];
+
+export { rule, rails, face, planes };

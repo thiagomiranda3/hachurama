@@ -41,7 +41,16 @@ type Photo = Pick<Request, 'pixels' | 'w' | 'h'> & {
   base: string;
 };
 type ElementFor<K extends string> = K extends
-  'position' | 'photo' | 'reference' | 'recipe' | 'reach' | 'quiet' | 'ink' | 'detail' | 'length'
+  | 'position'
+  | 'photo'
+  | 'reference'
+  | 'recipe'
+  | 'reach'
+  | 'pattern'
+  | 'quiet'
+  | 'ink'
+  | 'detail'
+  | 'length'
   ? HTMLInputElement
   : K extends 'thumb' | 'original' | 'focusImg' | 'large' | 'examplePhoto' | 'exampleAuto'
     ? HTMLImageElement
@@ -590,7 +599,7 @@ function preview(previous?: Sketch) {
     previousEnd = layer.end;
   }
   for (const el of layerInputs)
-    if (['Edges', 'Strands', 'Flyaways', 'Midtones'].includes(el.value))
+    if (['Edges', 'Strands', 'Flyaways', 'Midtones', 'Spokes'].includes(el.value))
       el.parentElement!.hidden = !passes.some((layer) => layer.name === el.value);
   $('inspectEdges').hidden = !edgeCount || hiddenLayers.includes('Edges');
   $('crossingInfo').textContent = !settings.crossing
@@ -612,6 +621,17 @@ function preview(previous?: Sketch) {
         : hiddenLayers.includes('Edges')
           ? 'Edges are hidden in Drawing layers.'
           : edgeCount.toLocaleString('en') + ' traced strokes. Inspect them in Drawing layers.';
+  $('patternInfo').textContent = !settings.pattern
+    ? 'Lighten repeating marks on brickwork, screens and shutters.'
+    : !art.patterned
+      ? 'No clear wall pattern behind a subject. Drawing unchanged.'
+      : art.patterned.toLocaleString('en') +
+        ' strokes lightened. ' +
+        (passes.some((layer) => layer.name === 'Spokes')
+          ? hiddenLayers.includes('Spokes')
+            ? 'Spokes are hidden in Drawing layers.'
+            : 'Check Spokes in Drawing layers.'
+          : 'Check the fine details against the background.');
   $('quietInfo').textContent = !settings.quiet
     ? 'Fade ink around one animal without cropping the photo.'
     : art.foreground === undefined
@@ -728,6 +748,12 @@ function render(delay = 0) {
   $('contourPanel').hidden = !['realistic', 'fine hatching'].includes(settings.style);
   crossing.value = String(settings.crossing ?? 0);
   $('crossingPanel').hidden = $('contourPanel').hidden;
+  const patterned =
+    ['architecture', 'vehicle', 'objects'].includes(settings.subject) && !$('contourPanel').hidden;
+  $('showWall').hidden = !patterned || settings.scene;
+  $('patternPanel').hidden = !patterned || !settings.scene;
+  $('pattern').value = String(Math.round(100 * (settings.pattern ?? 0)));
+  $('patternValue').textContent = $('pattern').value + '%';
   breakers.checked = !!settings.breakers;
   coast.checked = !!settings.coast;
   $('coastPanel').hidden = !landscape || !settings.scene;
@@ -830,6 +856,16 @@ const aim = focusDialog((params) => {
 $('showSea').onclick = () => {
   document.querySelector<HTMLButtonElement>('#scenes [data-scene="1"]')!.click();
   coast.focus();
+};
+$('showWall').onclick = () => {
+  settings.scene = true;
+  settings.autoFrame = false;
+  render();
+  $('pattern').focus();
+};
+$('pattern').oninput = () => {
+  settings.pattern = Number($('pattern').value) / 100;
+  render(260);
 };
 $('keepFrame').onclick = () => {
   settings.scene = true;

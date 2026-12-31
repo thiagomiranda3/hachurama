@@ -1,3 +1,4 @@
+import { patternStudies } from './pattern-studies.mjs';
 import { roadStudies } from './road-studies.mjs';
 import { tidalStudies } from './tidal-studies.mjs';
 import { coastalChecks } from './shore-checks.mjs';
@@ -66,6 +67,7 @@ export const cases = catalog([
   ...heads,
   ...coats,
   ...edgeStudies,
+  ...patternStudies,
   ...guideStudies,
   ...crossStudies,
   ...lineStudies,
