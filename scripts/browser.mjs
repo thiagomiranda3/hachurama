@@ -43,6 +43,9 @@ try {
       errors.push(r.url());
   });
   await page.goto(site);
+  const { version } = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'));
+  assert.equal(await page.textContent('#release'), 'v' + version);
+  assert.ok(await page.isVisible('#release'));
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
   await verifyInk(page);
   await page.click('#try');

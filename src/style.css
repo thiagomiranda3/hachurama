@@ -733,11 +733,21 @@ dialog p {
   }
 }
 
+.release {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 12px;
+}
+.release small {
+  color: var(--gray);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
 .note a {
   color: var(--blue);
   font-weight: 600;
-  display: inline-block;
-  margin-top: 12px;
+  padding-inline: 0;
 }
 #try {
   padding: 10px 15px;
@@ -762,8 +772,14 @@ dialog p {
   .note p {
     display: none;
   }
-  .note a {
+  .release {
     margin: 0;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0;
+  }
+  .release a {
+    min-height: 28px;
   }
   #demo:not(.single) {
     grid-template-columns: 1fr;
@@ -771,6 +787,21 @@ dialog p {
   #demo.single .sheet img {
     height: auto;
     min-height: 0;
+  }
+}
+@media (max-width: 400px) {
+  #welcome .note {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  #try {
+    padding-inline: 10px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  .release a {
+    font-size: 12px;
+    white-space: nowrap;
   }
 }
 #profiles {

@@ -8,7 +8,7 @@ import { createHash } from 'node:crypto';
 import { basename } from 'node:path';
 
 await mkdir('.local', { recursive: true });
-for (const study of process.argv.includes('--contact')
+let sources = process.argv.includes('--contact')
   ? contactSheets
   : process.argv.includes('--marks')
     ? marks
@@ -16,7 +16,18 @@ for (const study of process.argv.includes('--contact')
       ? sheets
       : process.argv.includes('--review')
         ? (await import('./review-studies.mjs')).reviewStudies
-        : cases) {
+        : cases;
+if (sources === cases && process.env.CASES !== undefined) {
+  const requested = process.env.CASES.split(',');
+  if (new Set(requested).size !== requested.length) throw Error('Duplicate reference ID.');
+  sources = requested.map((id) => {
+    const ref = cases.find((study) => study.id === id);
+    if (!ref || (ref.split === 'blind' && process.env.BLIND !== '1'))
+      throw Error('Unknown or reserved reference ID: ' + id);
+    return ref;
+  });
+}
+for (const study of sources) {
   const name = basename(study.file);
   const root = 'https://upload.wikimedia.org/wikipedia/commons/';
   // Wikimedia stores file names in the first two levels of a content directory.

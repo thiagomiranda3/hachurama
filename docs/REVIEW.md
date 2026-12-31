@@ -30,6 +30,8 @@ Each strip shows the photo, the assisted study, Universal and the subject with i
 
 ![Only the last drawing loses the far eye and nose](review/alert-strip.webp)
 
+**Update in 3.31** · On the same white dog, the automatic boundary check leaves the drawing intact. The wall remains visible. The image above documents the original result. See the [new animal comparisons and limits](OUTLINES.md).
+
 **Wave · Landscape with Sea and sky**
 
 ![Crest slopes down at right. The water keeps its natural slope.](review/longwave-strip.webp)

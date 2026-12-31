@@ -1,3 +1,4 @@
+import { version } from '../package.json';
 import { subjectTips } from './subject-tips.ts';
 import { seriesDialog } from './series-dialog.ts';
 import { studioStart } from './engine/series.ts';
@@ -70,6 +71,7 @@ function $<K extends string>(id: K): ElementFor<K> {
   if (!el) throw Error('Missing element ' + id);
   return el as ElementFor<K>;
 }
+$('release').textContent = 'v' + version;
 const buttons = (id: string) => $(id).querySelectorAll('button');
 let settings: Options = { ...defaults },
   color: Color = 'blue',

@@ -1,3 +1,4 @@
+import { connected, unexplained, disputed, recheck, retainDetail } from './projections.ts';
 import type { Sketch, BackgroundHint } from './types.ts';
 import { partition } from './cut.ts';
 import { blur, clamp, smooth, sample } from './focus.ts';
@@ -6,7 +7,7 @@ const array = (n: number) => new Float32Array(n);
 const { min, max, abs, hypot, log, round } = Math;
 type Focus = { cx?: number; cy?: number; reach?: number; backgroundHints?: BackgroundHint[] };
 
-function grid(data: Uint8ClampedArray, W: number, H: number) {
+export function grid(data: Uint8ClampedArray, W: number, H: number, mirror = false) {
   const k = min(1, 208 / max(W, H));
   const w = max(1, round(W * k)),
     h = max(1, round(H * k)),
@@ -15,8 +16,9 @@ function grid(data: Uint8ClampedArray, W: number, H: number) {
     A = array(n),
     B = array(n),
     count = array(n);
-  for (let y = 0, p = 0; y < H; y++)
-    for (let x = 0; x < W; x++, p += 4) {
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const p = 4 * (y * W + (mirror ? W - 1 - x : x));
       const i = Math.floor((y * h) / H) * w + Math.floor((x * w) / W);
       const r = data[p],
         g = data[p + 1],
@@ -39,37 +41,6 @@ function grid(data: Uint8ClampedArray, W: number, H: number) {
     2,
   );
   return { Y, A, B, w, h, n, energy };
-}
-
-// Retain only the component at the chosen focus. Flooding the outside
-// afterwards fills enclosed details such as the pupil of a pale animal.
-function connected(mask: Float32Array, w: number, h: number, cx: number, cy: number) {
-  const n = w * h,
-    stack = new Int32Array(n);
-  const filled = array(n);
-  const flood = (on: number, mark: number) => {
-    let top = 0;
-    const push = (i: number) => {
-      if (filled[i] !== on) return;
-      if (!on && !mask[i]) return;
-      filled[i] = mark;
-      stack[top++] = i;
-    };
-    if (!on) push(Math.floor(cy * h) * w + Math.floor(cx * w));
-    else for (let i = 0; i < n; i++) if (i < w || i >= n - w || i % w === 0 || i % w === w - 1) push(i);
-    while (top) {
-      const i = stack[--top];
-      if (i % w) push(i - 1);
-      if (i % w < w - 1) push(i + 1);
-      if (i >= w) push(i - w);
-      if (i < n - w) push(i + w);
-    }
-  };
-  flood(0, 1);
-  for (let i = 0; i < n; i++) filled[i] = 1 - filled[i];
-  flood(1, 2);
-  for (let i = 0; i < n; i++) filled[i] = Number(filled[i] !== 2);
-  return filled;
 }
 
 // Refine the cut using the two local color averages along each boundary.
@@ -175,13 +146,15 @@ function likelihood(g: ReturnType<typeof grid>, labels: Float32Array) {
   return response;
 }
 
-export function separate(
+function estimate(
+  automatic: boolean,
+  mirror: boolean,
   data: Uint8ClampedArray,
   W: number,
   H: number,
   { cx = 0.5, cy = 0.5, reach = 1, backgroundHints = [] }: Focus = {},
 ) {
-  const g = grid(data, W, H),
+  const g = grid(data, W, H, mirror),
     { Y, A, B, w, h, n, energy } = g;
   const short = min(w, h);
   if (short < 36) return null;
@@ -231,7 +204,7 @@ export function separate(
               ? 0
               : 0.5;
     }
-  let mask = seeds;
+  let mask: Float32Array = seeds;
   for (let pass = 0; pass < 2; pass++) {
     const scores = likelihood(g, pass ? blur(mask, w, h, 3) : mask);
     if (!scores) return null;
@@ -247,7 +220,12 @@ export function separate(
     });
     mask = connected(partition(w, h, preference, right, down), w, h, cx, cy);
   }
+  const cut = automatic ? recheck(g, mask, prior, radius, right, down, data, W, H, mirror) : { mask };
+  if (!cut) return null;
+  mask = cut.mask;
+  if (automatic && unexplained(g, mask)) return null;
   const output = feather(g, mask);
+  if (cut.scores) retainDetail(g, mask, output.mask, cut.scores);
   const coverage = mask.reduce((a, b) => a + b, 0) / n;
   if (coverage < 0.06 || coverage > 0.95) return null;
   if (output.contrast < 0.4) return null;
@@ -261,6 +239,77 @@ export function separate(
     coverage,
     contrast: output.contrast,
   };
+}
+
+// Integrate every source pixel over a common grid at four times the cut
+// resolution. Fractional coverage avoids assigning a whole boundary pixel
+// to one side. Integer overlap lengths also make the integral independent
+// of traversal order. The studio limits its input to a 2048 px long edge.
+export function averagePhoto(data: Uint8ClampedArray, W: number, H: number, w: number, h: number) {
+  const sum = new Float64Array(3 * w * h);
+  function add(i: number, p: number, a: number) {
+    sum[i] += a * data[p];
+    sum[i + 1] += a * data[p + 1];
+    sum[i + 2] += a * data[p + 2];
+  }
+  for (let y = 0, p = 0; y < H; y++) {
+    const j = Math.floor((y * h) / H);
+    const dy = max(0, (y + 1) * h - (j + 1) * H);
+    for (let x = 0; x < W; x++, p += 4) {
+      const i = Math.floor((x * w) / W);
+      const dx = max(0, (x + 1) * w - (i + 1) * W);
+      const address = 3 * (j * w + i);
+      add(address, p, (w - dx) * (h - dy));
+      if (dx) add(address + 3, p, dx * (h - dy));
+      if (dy) {
+        add(address + 3 * w, p, (w - dx) * dy);
+        if (dx) add(address + 3 * w + 3, p, dx * dy);
+      }
+    }
+  }
+  const result = new Uint8ClampedArray(w * h * 4);
+  for (let i = 0, j = 0; i < result.length; i += 4, j += 3) {
+    result[i] = sum[j] / (W * H);
+    result[i + 1] = sum[j + 1] / (W * H);
+    result[i + 2] = sum[j + 2] / (W * H);
+    result[i + 3] = 255;
+  }
+  return result;
+}
+
+export function separate(data: Uint8ClampedArray, W: number, H: number, focus: Focus = {}) {
+  const { cx = 0.5, cy = 0.5, reach = 1, backgroundHints = [] } = focus;
+  const automatic = cx === 0.5 && cy === 0.5 && reach === 1 && !backgroundHints.length;
+  // Two integer reductions preserve the 208 grid and its 2x fine
+  // residual. Keep small inputs and all manual hints at native sampling.
+  if (automatic && max(W, H) > 208 * 4) {
+    const k = 208 / max(W, H);
+    const width = max(1, round(W * k)) * 4,
+      height = max(1, round(H * k)) * 4;
+    if (width <= W && height <= H && min(width, height) >= 36 * 4) {
+      data = averagePhoto(data, W, H, width, height);
+      W = width;
+      H = height;
+    }
+  }
+  const cut = estimate(automatic, false, data, W, H, focus);
+  if (!cut || !automatic) return cut;
+  // Mirroring changes the pixel bins and the order of stratified samples.
+  // A reliable outline should survive either reading direction. A local
+  // hint is already an explicit choice, so leave the directed cut alone.
+  const other = estimate(true, true, data, W, H, focus);
+  if (!other) return null;
+  const { w, h, mask } = cut;
+  const delta = new Float32Array(mask.length);
+  let visible = 0;
+  for (let i = 0; i < mask.length; i++) {
+    const v = other.mask[i + w - 1 - 2 * (i % w)];
+    delta[i] = abs(mask[i] - v);
+    mask[i] = max(mask[i], v);
+    visible += Number(mask[i] >= 0.5);
+  }
+  if (disputed(delta, w, h)) return null;
+  return { ...cut, coverage: visible / mask.length, contrast: min(cut.contrast, other.contrast) };
 }
 
 export type Matte = NonNullable<ReturnType<typeof separate>>;

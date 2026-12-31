@@ -94,9 +94,13 @@ This review covers published features. It is not a timed trial or a claim about 
 
 ## Independent review findings
 
-P23 has priority because it concerns missing parts of the subject. Keep the nine review photos out of development. Use new images for directed studies, tuning and validation. Record where a control abstains.
+[Animal outline comparisons](OUTLINES.md) cover P23 and show two remaining risks. Keep the nine review photos out of development. Use new images for directed studies, tuning and validation. Record where a control abstains.
 
-- [ ] **P23 · Preserve a projecting muzzle.** Check a pale side view, a dark snout on a light dog, upright ears, a frontal animal and a patterned wall. Measure surviving ink at the nose, ear tips, eyes and tongue at several background strengths. If the boundary is unreliable, retain the photo marks. Compare to the existing animal controls and keep local brush overrides.
+- [x] **P23 · Preserve a projecting muzzle.** Check a pale side view, a dark snout on a light dog, upright ears, a frontal animal and a patterned wall. Measure surviving ink at the nose, ear tips, eyes and tongue at several background strengths. If the boundary is unreliable, retain the photo marks. Compare to the existing animal controls and keep local brush overrides.
 - [ ] **P24 · Blue objects and sky.** Distinguish a curved blue panel or blue wall from a sky band before Auto recommends Landscape. Test new blue objects, blue clothing, a studio ground, hazy sky, open water and near-vertical surf. Retain the conservative Universal fallback. Check explicit subject selections for exact equivalence.
 - [ ] **P25 · Pale interiors.** Study cut fruit and pale flowers in directional light. Test whether internal boundaries and short coherent shading can retain volume without darkening the white membrane, highlights, teeth or paper. Use two unrelated pale controls and a high-contrast dark background.
 - [ ] **P26 · Small eye reflections.** Measure the shape, area and position of compact highlights against new portraits under different lighting. Keep the pupil direction, lids and weak reflections. Include glasses, a wet nose and reflective metal. Reject changes that add a catchlight or replace an uncertain eye.
+
+## Remaining outline risks
+
+- [ ] **P27 · Thin features against the background.** A white sliver on the far side of a black cat can disappear into paper. A dark folded ear can still disappear into a grainy floor when changing scale. Use new profiles and asymmetrical ears against varied grounds. Measure tiny windows at multiple native sizes, after reflection and after re-encoding. Keep reliable cuts and all brush overrides. Look for a faster alternative to the two directional checks. Report coverage, severe loss, processing time and unchanged drawings together.

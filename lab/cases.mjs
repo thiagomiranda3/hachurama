@@ -1,3 +1,8 @@
+import { mirrorStudies } from './mirror-studies.mjs';
+import { scaleStudies } from './scale-studies.mjs';
+import { backdropStudies } from './backdrop-studies.mjs';
+import { projectionStudies } from './projection-studies.mjs';
+import { muzzleStudies } from './muzzle-studies.mjs';
 import { guideStudies } from './guide-studies.mjs';
 import { crossStudies } from './cross-studies.mjs';
 import { edgeStudies } from './edge-studies.mjs';
@@ -42,6 +47,11 @@ function tuft(x, y, dx, dy, bend, span, n) {
 }
 export const cases = catalog([
   ...scenes,
+  ...muzzleStudies,
+  ...projectionStudies,
+  ...backdropStudies,
+  ...scaleStudies,
+  ...mirrorStudies,
   ...portraits,
   ...heads,
   ...coats,
