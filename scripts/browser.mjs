@@ -1,3 +1,4 @@
+import { checkBalance } from './check-balance.mjs';
 import { checkCoast } from './check-coast.mjs';
 import { checkBackground } from './check-background.mjs';
 import { checkInspection } from './check-inspection.mjs';
@@ -251,6 +252,7 @@ try {
   assert.equal(await digest(), mixedPen, 'Recipe must restore the exact same pen influence');
   assert.ok(await page.isChecked('#surfaceLines'));
   assert.ok(await page.isChecked('#natural'));
+  await checkBalance(page, ready, digest, save);
   await checkInspection(page, ready, digest);
   if (process.env.MEDIA) {
     assert.equal((await save('gif')).subarray(0, 3).toString(), 'GIF');
@@ -271,6 +273,8 @@ try {
   await page.check('#expression');
   await ready();
   assert.match(await page.textContent('#penProtection'), /paused/);
+  assert.ok(await page.isDisabled('#ink-line'));
+  assert.match(await page.textContent('#balanceInfo'), /paused/);
   assert.equal(await digest(), final, 'A strong pen must not alter an uncertain protected face');
   await page.click('#reset');
   await ready();

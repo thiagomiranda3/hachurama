@@ -1,3 +1,4 @@
+import { classifyInk } from './balance.ts';
 import { seascape } from './coast.ts';
 import { fringe } from './fringe.ts';
 import { separate, quietStrokes, removeEmpty } from './background.ts';
@@ -88,6 +89,8 @@ export function draw(
       ? { ...opts, subject: 'universal' as const, profile: { ...opts.profile, glint: 1 } }
       : opts;
   const brush = pen(f, fields, pressureSettings, g);
+  let hatchEnd = 0,
+    deepEnd = 0;
   if (opts.style === 'fine hatching')
     return complete(hatch(f, fields, pressureSettings, brush, r, g, progress));
   const { pos, stroke, curve } = brush;
@@ -158,6 +161,7 @@ export function draw(
         isolated ? 0.094 + 0.15 * r() : 0.048 + 0.096 * r(),
       );
     }
+    if (!layer) hatchEnd = brush.size / 11;
   }
   layers.push({ name: 'Shadows', end: brush.size / 11 });
   // Use the local tangent of the isolation mask for loose perimeter strokes.
@@ -285,6 +289,7 @@ export function draw(
       0.072,
     );
   }
+  deepEnd = brush.size / 11;
   for (let j = 0; j < n / 21; j++) {
     const x = r() * w,
       y = r() * h,
@@ -443,6 +448,11 @@ export function draw(
       progress('Following the horizon');
       sketch.seascape = seascape(data, W, H, f, fields, sketch);
     }
+    sketch.toneMix = classifyInk(
+      sketch,
+      fields,
+      opts.style === 'fine hatching' ? undefined : { hatchEnd, deepEnd },
+    );
     if (opts.instrument === 'dry ballpoint') sketch = dryPen(sketch, opts.seed);
     else if (opts.natural && opts.style !== 'stipple') {
       sketch.nib = opts.instrument;

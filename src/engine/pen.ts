@@ -45,6 +45,7 @@ export function dryPen(sketch: Sketch, seed: number) {
   let result = new Float32Array(p.length + 1100),
     offset = 0,
     layerStart = 0;
+  const roles = sketch.toneMix && new Float32Array(2 * sketch.count);
   const layers = [];
   for (const layer of sketch.layers) {
     for (let j = layerStart; j < layer.end * 11; j += 11) {
@@ -55,6 +56,7 @@ export function dryPen(sketch: Sketch, seed: number) {
         larger.set(result);
         result = larger;
       }
+      if (roles && sketch.toneMix) roles[offset / 11] = sketch.toneMix[j / 11];
       if (p[j + 10] === 3) {
         result.set(p.subarray(j, j + 11), offset);
         offset += 11;
@@ -68,6 +70,7 @@ export function dryPen(sketch: Sketch, seed: number) {
         Math.sin((p[j] + dx * t) * 1.241 + seed) * Math.sin((p[j + 1] + dy * t) * 0.97);
       drift = drift * 0.84 + (random() - 0.5) * 0.42;
       const skip = length > 24 && random() < 0.046 * (1 - p[j + 9]);
+      if (skip && roles) roles[offset / 11 + 1] = roles[offset / 11];
       const cut = 0.25 + random() * 0.5,
         gap = (0.45 + 0.85 * random()) / length;
       for (let part = 0; part < (skip ? 2 : 1); part++) {
@@ -90,7 +93,14 @@ export function dryPen(sketch: Sketch, seed: number) {
     layerStart = layer.end * 11;
     layers.push({ ...layer, end: offset / 11 });
   }
-  return { ...sketch, points: result.slice(0, offset), layers, count: offset / 11, dry: true };
+  return {
+    ...sketch,
+    toneMix: roles?.slice(0, offset / 11),
+    points: result.slice(0, offset),
+    layers,
+    count: offset / 11,
+    dry: true,
+  };
 }
 
 // A single unbroken boustrophedon path changes amplitude and weight with apparent darkness.

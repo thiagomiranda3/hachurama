@@ -1,3 +1,4 @@
+import { lineBalance, validBalance } from '../src/engine/balance.ts';
 import { visibleLayers } from '../src/engine/edits.ts';
 import { fibers, exposure } from './fibers.ts';
 import { blur } from '../src/engine/focus.ts';
@@ -58,6 +59,7 @@ const manifest = {
   expression: process.env.EXPRESSION === '1',
   geometry: process.env.GEOMETRY === '1',
   quiet: Number(process.env.QUIET ?? 0) / 100,
+  balance: process.env.BALANCE ? JSON.parse(process.env.BALANCE) : undefined,
   coast: process.env.COAST === '1',
   fringe: process.env.FRINGE === '1',
   coat: process.env.COAT === '1',
@@ -65,6 +67,8 @@ const manifest = {
   adaptive: process.env.ADAPTIVE === '1' || process.env.MATERIALS === '1',
   studies: [],
 };
+if (manifest.balance !== undefined && !validBalance(manifest.balance))
+  throw Error('Invalid line balance');
 if (!styles.includes(manifest.style) || !Object.hasOwn(budgets, manifest.quality))
   throw Error('Unknown style or quality');
 function crop(source, [x, y, w, h], width = w, height = h) {
@@ -192,6 +196,7 @@ for (const study of cases) {
             subject: variant.toLowerCase(),
             quality: process.env.QUALITY || 'normal',
           });
+    if (variant === subject && manifest.balance) art = lineBalance(art, manifest.balance);
     let geometry;
     if (manifest.geometry && variant === subject) {
       const step = optimize(art, fields);
@@ -300,6 +305,7 @@ for (const study of cases) {
           'Universal',
           (manifest.style === 'realistic' ? subject : subject + ' · ' + manifest.style) +
             (manifest.coat ? ' · strands' : '') +
+            (manifest.balance ? ' · line balance' : '') +
             (manifest.coast ? ' · sea and sky' : '') +
             (manifest.fringe ? ' · fur edge' : '') +
             (manifest.surfaceLines ? ' · materials' : ''),

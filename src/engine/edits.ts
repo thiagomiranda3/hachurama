@@ -173,17 +173,25 @@ export const layerNames = [
 ];
 export function visibleLayers(base: Sketch, hidden: string[]) {
   if (!hidden.length) return base;
+  const toneMix = base.toneMix && new Float32Array(base.count);
   let start = 0,
     end = 0;
   const layers = [],
     points = new Float32Array(base.points.length);
   for (const layer of base.layers) {
     if (!hidden.includes(layer.name)) {
+      if (toneMix && base.toneMix) toneMix.set(base.toneMix.subarray(start, layer.end), end);
       points.set(base.points.subarray(start * 11, layer.end * 11), end * 11);
       end += layer.end - start;
       layers.push({ name: layer.name, end });
     }
     start = layer.end;
   }
-  return { ...base, points: points.subarray(0, end * 11), layers, count: end };
+  return {
+    ...base,
+    toneMix: toneMix?.subarray(0, end),
+    points: points.subarray(0, end * 11),
+    layers,
+    count: end,
+  };
 }

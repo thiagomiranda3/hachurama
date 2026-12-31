@@ -34,18 +34,19 @@ export function frameCache(limit = 36 * 1024 ** 2) {
 export function drawings(limit = 32 * 1024 ** 2) {
   const entries = new Map<string, Sketch>();
   const key = (settings: Options) => JSON.stringify(settings, Object.keys(settings).sort());
+  const size = (art: Sketch) => art.points.buffer.byteLength + (art.toneMix?.buffer.byteLength ?? 0);
   let bytes = 0;
   function take(k: string) {
     const prior = entries.get(k);
     if (prior) {
       entries.delete(k);
-      bytes -= prior.points.buffer.byteLength;
+      bytes -= size(prior);
     }
     return prior;
   }
   function add(k: string, art: Sketch) {
     entries.set(k, art);
-    bytes += art.points.buffer.byteLength;
+    bytes += size(art);
   }
   return {
     get(settings: Options) {
@@ -57,7 +58,7 @@ export function drawings(limit = 32 * 1024 ** 2) {
     set(settings: Options, art: Sketch) {
       const k = key(settings);
       take(k);
-      if (art.points.buffer.byteLength > limit) return;
+      if (size(art) > limit) return;
       add(k, art);
       while (bytes > limit || entries.size > 4) take(entries.keys().next().value!);
     },

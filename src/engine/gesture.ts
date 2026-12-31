@@ -130,7 +130,7 @@ export function measureStrength(
 }
 // Bound the whole cubic, including controls. A long stroke that reaches into a
 // protected feature must not grow thicker just because its midpoint lies outside.
-function penWeight(points: Float32Array, i: number, face: Face) {
+export function penWeight(points: Float32Array, i: number, face: Face) {
   const { left, right, mouth } = face;
   const d = right.x - left.x;
   let x0 = Infinity,

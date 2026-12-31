@@ -292,6 +292,7 @@ export function removeEmpty(sketch: Sketch) {
   for (const layer of sketch.layers) {
     for (; read < layer.end * 11; read += 11) {
       if (p[read + 9] <= 0) continue;
+      if (sketch.toneMix) sketch.toneMix[write / 11] = sketch.toneMix[read / 11];
       if (read !== write) p.copyWithin(write, read, read + 11);
       write += 11;
     }
@@ -299,5 +300,6 @@ export function removeEmpty(sketch: Sketch) {
   }
   sketch.points = p.slice(0, write);
   sketch.count = write / 11;
+  if (sketch.toneMix) sketch.toneMix = sketch.toneMix.slice(0, sketch.count);
   return sketch;
 }

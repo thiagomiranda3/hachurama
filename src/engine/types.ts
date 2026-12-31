@@ -42,6 +42,8 @@ export interface Sketch {
   subject: Subject;
   foreground?: number;
   paleEdges?: boolean;
+  // Signed fraction of each original stroke used to build tone.
+  toneMix?: Float32Array;
   seascape?: { level: number; bottom: number; air: number; waves: number };
   materialUse?: ResponseWeights;
   materialConfidence?: number;

@@ -539,3 +539,40 @@ COAST=1 npm run lab -- coast-proposal
 npm run coast -- reports/*-coast-base-* reports/*-coast-proposal-*
 unset CASES
 ```
+
+## Line balance · 2026-12-31
+
+Four directed CC0 studies in `lab/line-studies.mjs` cover different reasons to preserve a mark.
+
+- [Vera Kratochvil's pale cat](https://commons.wikimedia.org/wiki/File:Cat_with_green_eyes.jpg) has asymmetrical reflections bordering vertical pupils. Reserve the glints separately.
+- [Leroy Skalstad's lateral light portrait](https://commons.wikimedia.org/wiki/File:Black_bearded_man_smiling,_2442565.jpg) has a narrow smile beneath a moustache, bright beard curls and a hand against a cheek in deep shade. The initial hand almost disappeared. The revised study separates its shadow from the beard.
+- [William Stitt's concentrated gaze](https://commons.wikimedia.org/wiki/File:Face_portrait_(Unsplash).jpg) has dark, lowered brows and closed lips. The initial lower lip read as teeth. The directed drawing restores the faint internal tone. This remains difficult in the automatic treatment.
+- [Toa Heftiba's closed eyes](https://commons.wikimedia.org/wiki/File:Closed_Eyes_(Unsplash).jpg) call for two uninterrupted lids with no invented pupil. The latter two Unsplash photographs were published before June 2017.
+
+A layer alone is a poor predictor of function. In Realistic, the first shading pass follows local structure, later passes cross, and Finish contains both deep hatches and small accents. The initial layer switch left stray long lines and drained dark pupils. The correction records a continuous signed fraction per original stroke. Positive values indicate hatching, negative values indicate deep shading and the remainder contributes to line work. Compare local contrast with a wider neighborhood to retain compact dark accents and reclassify sweeping marks over flat areas. Keep all recovery marks unchanged. The mix follows a dry pen split, background exclusion and the layer mask. Apply it after the sampled pen and before manual edits. At 100/100/100 return the original object. The worker cache includes the additional buffer in its memory limit.
+
+The following trials held frame, quality, seed, subject and base geometry fixed. The image measures are paired means in each trial. The trials have different subjects and protection settings.
+
+| Setting | Studies | Directed MS-SSIM, Universal / subject / adjusted | Photo MS-SSIM, Universal / subject / adjusted |
+| --- | ---: | --- | --- |
+| Lighter shading, 124/56/62 with expression protection | 14 | .7243 / .7272 / .7336 | .6309 / .6331 / .6241 |
+| Lines only, 145/0/0 without protection | 10 | .7084 / .7108 / .6925 | .6019 / .6050 / .5675 |
+
+With protection, five uncertain portraits stayed byte-identical. Maximum movement of the squared ink centroid in the nine registered eye and lip windows on three active portraits was .005 pixel. Six drawings improved against the directed study, three lost similarity and five were unchanged. Reducing the tonal passes can actually darken a heavily textured surface when line pressure rises.
+
+In the second trial, mean ink at the two pale cat catchlights stayed below .053 and pupil windows retained over .81. The two dark centers in the concentrated gaze retained .824 and .779. The side-lit smile is still recognizable, but its unprotected mouth window shifted 6.91 pixels in ink centroid when broad shading was removed. Lines only improved similarity to four directed studies and erased useful values in other drawings. It is a deliberate stylistic extreme. Leave the mix neutral or enable Preserve expression for portraits.
+
+```sh
+npm run references
+export CASES=jade,sidelight,tension,exhale,gate,ribbon,beard,lapel,brim,jemison,fisher,chelsea,table,mustang
+PROOF=1 npm run lab -- balance-proof
+# Inspect before comparing automatic variants.
+EXPRESSION=1 npm run lab -- balance-base
+EXPRESSION=1 BALANCE='{"line":124,"hatch":56,"shade":62}' npm run lab -- balance-light
+npm run balance -- reports/*-balance-base-* reports/*-balance-light-*
+export CASES=jade,sidelight,tension,exhale,brim,jemison,gate,mustang,chelsea,table
+npm run lab -- tonal-base
+BALANCE='{"line":145,"hatch":0,"shade":0}' npm run lab -- tonal-lines
+npm run balance -- reports/*-tonal-base-* reports/*-tonal-lines-*
+unset CASES
+```

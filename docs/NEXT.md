@@ -37,7 +37,10 @@ This review covers published features. It is not a timed trial or a claim about 
 [Sea and sky tests](EXPERIMENTS.md#sea-and-sky--2026-12-31) cover P05.
 
 - [x] **P05 · Sea and sky.** In Landscape, test long low-contrast horizontal bands, cloud highlights and the scale of ripples. Reduce diagonal marks on open water without covering tiny figures, surf or distant land. Test a blue car and a non-coastal scene for false responses.
-- [ ] **P06 · Line hierarchy.** Vary structural strokes separately from hatch and shadow strength. Keep catchlights and the subject outline readable. Preserve base geometry, layer visibility, editing, playback and replay at neutral settings.
+
+[Line balance tests](EXPERIMENTS.md#line-balance--2026-12-31) cover P06.
+
+- [x] **P06 · Line hierarchy.** Vary structural strokes separately from hatch and shadow strength. Keep catchlights and the subject outline readable. Preserve base geometry, layer visibility, editing, playback and replay at neutral settings.
 
 ## Second priority · Refine the drawing
 
@@ -54,3 +57,9 @@ This review covers published features. It is not a timed trial or a claim about 
 - [ ] **P14 · Isolated ink.** Save a transparent drawing and independently usable layers. White recovery strokes must lift prior ink when the paper changes. Check isolated output on both a dark ground and a white one.
 - [ ] **P15 · Local series.** Process a bounded group of uploads sequentially with cancellation, progress and error isolation. Reproduce a single-image run, keep names out of settings and release each decoded image.
 - [ ] **P16 · Independent review.** Reserve unrelated public-domain photos across difficult subjects. Run the shipped methods without tuning on these controls. Publish a short assessment of where each option helps and where Universal remains preferable.
+
+
+## Follow-up observations
+
+- [ ] **P17 · Light midtones in portraits.** Test the lower lip in the concentrated front view and a second, independently sourced portrait. Recover the faint internal value of a closed lip while preserving bright teeth, moist highlights, skin texture and closed eyelids. Check compact reflections in a pale animal and glass as controls. Keep ambiguous expressions unchanged and never add mouth geometry.
+- [ ] **P18 · Broken water near shore.** Shorten oversized crossing strokes in the transition from open water to bright foam. Retain the actual direction of the breaker, the thin lip of a dark wave, shore texture and reflections. Check at least two new water surfaces plus a dry textured ground. Avoid flattening the existing surf study.

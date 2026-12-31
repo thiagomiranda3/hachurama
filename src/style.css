@@ -1372,3 +1372,34 @@ summary {
     font-size: 13px;
   }
 }
+
+.balanceHead {
+  margin: 14px 0 12px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#balance {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 8px 20px;
+}
+#balance input:disabled {
+  cursor: default;
+}
+#balance input {
+  margin-bottom: 0;
+}
+.balancePresets button {
+  font-size: 12px;
+  min-height: 34px;
+}
+#balanceInfo {
+  display: block;
+  margin: 8px 0 4px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--gray);
+}

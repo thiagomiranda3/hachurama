@@ -1,3 +1,5 @@
+import { balancePanel } from './balance.ts';
+import { lineBalance, validBalance } from './engine/balance.ts';
 import { focusDialog, validHints } from './focus-dialog.ts';
 import { inspection } from './inspection.ts';
 import { validAmount } from './engine/pen-file.ts';
@@ -312,6 +314,7 @@ function reset(newPhoto = false) {
   if (newPhoto) pens.newPhoto();
   else pens.set();
   setLayers([]);
+  balance.set();
   adjustments.set([]);
   settings = { ...defaults };
   color = 'blue';
@@ -334,6 +337,7 @@ $('recipe').onchange = async (e) => {
       version,
       settings: p,
       edits = [],
+      balance: mix,
       hidden = [],
       gesture,
       penAmount = 100,
@@ -341,6 +345,7 @@ $('recipe').onchange = async (e) => {
     const valid = (x: number, min: number, max: number) => Number.isFinite(x) && x >= min && x <= max;
     if (
       !validAmount(penAmount) ||
+      (mix !== undefined && !validBalance(mix)) ||
       (gesture !== undefined && !validGesture(gesture)) ||
       (p?.natural !== undefined && typeof p.natural !== 'boolean') ||
       (p?.expression !== undefined && typeof p.expression !== 'boolean') ||
@@ -402,6 +407,7 @@ $('recipe').onchange = async (e) => {
     }
     pens.set(gesture, penAmount);
     setLayers(hidden);
+    balance.set(mix);
     adjustments.set(edits);
     color = p.color;
     group('colors', 'color', color);
@@ -445,9 +451,15 @@ function setLayers(hidden: string[]) {
   hiddenLayers = hidden;
   for (const el of layerInputs) el.checked = !hidden.includes(el.value);
 }
+const balance = balancePanel(() => {
+  if (last && art) {
+    art = compose(last.art);
+    preview();
+  }
+});
 function compose(base: Sketch) {
   return visibleLayers(
-    edit(applyGesture(base, pens.value, pens.amount), adjustments.get()),
+    edit(lineBalance(applyGesture(base, pens.value, pens.amount), balance.get()), adjustments.get()),
     hiddenLayers,
   );
 }
@@ -468,6 +480,7 @@ function readRevision() {
       settings,
       color,
       hidden: hiddenLayers,
+      balance: balance.get(),
       edits: adjustments.get(),
       gesture: pens.value,
       penAmount: pens.amount,
@@ -487,6 +500,7 @@ const proofs = inspection(
       $(id + 'Value').textContent = $(id).value + '%';
     }
     setLayers(revision.hidden);
+    balance.set(revision.balance);
     adjustments.set(revision.edits);
     pens.set(revision.gesture, revision.penAmount, revision.keep);
     show('results', 'auto');
@@ -546,6 +560,7 @@ function preview(previous?: Sketch) {
   if (!previous || $('position').value !== '1000' || !patch($('picture'), previous, art, 1850, color))
     paint($('picture'), art, 1850, color);
   replay(art, color);
+  balance.update(art);
   $('penProtection').textContent =
     art.protectedFace === null
       ? 'Preserve expression paused this pen because the face is uncertain.'
@@ -792,6 +807,7 @@ async function save(ext: 'png' | 'svg' | 'json') {
     gesture = pens.value,
     penAmount = gesture ? pens.amount : undefined,
     hidden = hiddenLayers,
+    mix = balance.get(),
     edits = adjustments.get(),
     params = { ...settings, color },
     record = input;
@@ -817,6 +833,7 @@ async function save(ext: 'png' | 'svg' | 'json') {
         gesture,
         penAmount,
         hidden,
+        balance: mix,
         edits,
         original: [record.W, record.H],
         analysis: [record.w, record.h],
