@@ -240,11 +240,20 @@
             >
           </div>
           <div class="group" id="sliders"></div>
-          <div class="buttons">
+          <div class="buttons" id="artFiles">
             <button class="primary" id="png">
               <svg><use href="#down" /></svg>PNG</button
             ><button class="outline" id="svg">
               <svg><use href="#down" /></svg>SVG
+            </button>
+            <button
+              type="button"
+              class="outline"
+              id="pdf"
+              aria-haspopup="dialog"
+              title="Set up a printable vector PDF"
+            >
+              <svg><use href="#down" /></svg>PDF
             </button>
           </div>
           <label class="inline"><input type="checkbox" id="exact" /> Full precision SVG</label
@@ -548,6 +557,81 @@
         <button id="pageReset" class="text">Reset corners</button>
         <output role="status" id="pageStatus"></output>
         <button id="acceptSheet" class="primary" disabled>Use page</button>
+      </div>
+    </dialog>
+    <dialog id="printDialog" aria-labelledby="printHeading">
+      <div class="bar">
+        <h3 id="printHeading">Print layout</h3>
+        <button class="close" aria-label="Close print layout">×</button>
+      </div>
+      <div class="printBody">
+        <figure>
+          <div id="printBoard">
+            <canvas
+              id="pageCanvas"
+              role="img"
+              aria-label="Sheet with the visible drawing and print margins"
+            ></canvas>
+          </div>
+          <figcaption id="printMeasures"></figcaption>
+        </figure>
+        <div class="printSide">
+          <fieldset id="printOptions">
+            <label
+              >Sheet
+              <select id="printSize">
+                <option>A5</option>
+                <option selected>A4</option>
+                <option>A3</option>
+                <option>Letter</option>
+                <option>Legal</option>
+                <option value="Square">Square · 210 mm</option>
+              </select>
+            </label>
+            <label
+              >Orientation
+              <select id="printOrientation">
+                <option value="auto">Match drawing</option>
+                <option value="portrait">Portrait</option>
+                <option value="landscape">Landscape</option>
+              </select>
+            </label>
+            <label
+              >Margin (mm)
+              <input
+                id="printMargin"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                step="any"
+                required
+                value="10"
+              />
+            </label>
+            <label
+              >Placement
+              <select id="printFit">
+                <option value="contain">Fit drawing</option>
+                <option value="cover">Fill and crop</option>
+              </select>
+            </label>
+            <label id="trimControl" hidden>
+              <span class="bar"
+                ><span id="trimAxis">Position</span><output id="trimAmount"></output
+              ></span>
+              <input id="printPosition" type="range" min="0" max="100" value="50" />
+            </label>
+          </fieldset>
+          <small id="printHint"></small>
+          <small>Print at actual size (100%). Check your printer’s minimum margins.</small>
+          <div class="bar" id="printActions">
+            <button class="text" id="printCancel">Cancel</button>
+            <button class="primary" id="savePDF">
+              <svg><use href="#down" /></svg>Save PDF
+            </button>
+          </div>
+          <output id="printStatus" role="status"></output>
+        </div>
       </div>
     </dialog>
     <dialog id="lookDialog" aria-labelledby="lookHeading">

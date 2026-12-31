@@ -1,3 +1,4 @@
+import { checkPrint } from './check-print.mjs';
 import { checkContact } from './check-contact.mjs';
 import { checkColors } from './check-colors.mjs';
 import { recordLook, checkLooks } from './check-looks.mjs';
@@ -327,6 +328,7 @@ try {
   await checkLooks(page, ready, digest, save, storedLook);
   await checkColors(page, ready, digest, save);
   await checkContact(page, ready, digest, save);
+  await checkPrint(page, ready, digest, save);
   await page.click('#viewModes [data-show="both"]');
   for (const selector of ['#workPanel', '#example']) {
     await page.waitForSelector(selector);

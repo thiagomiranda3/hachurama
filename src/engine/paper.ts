@@ -2,7 +2,7 @@ import type { Nib } from './nib.ts';
 
 // Paper texture is described by two small vector patterns in hundredths of a
 // drawing unit. They have different periods so the same motif rarely repeats.
-const opacity: Record<Nib, number> = {
+export const opacity: Record<Nib, number> = {
   'india ink': 0.064,
   ballpoint: 0.114,
   fineliner: 0.076,
@@ -36,7 +36,7 @@ function tile(width: number, height: number, diameter: number, count: number): P
   return { width, height, diameter, fibers: Int16Array.from(lines) };
 }
 let patterns: Pattern[] | undefined;
-function texture() {
+export function texture() {
   return (patterns ??= [tile(1321, 1151, 8, 4770), tile(1867, 1789, 16, 1270)]);
 }
 

@@ -741,3 +741,24 @@ Run `npm run contact:proof`, inspect `reports/contact/assisted.png` and the unma
 Repeat the `penbase` and `safelids` experiments above and append `fountain` to each `node lab/transfer.mjs <directory>` command. Compare the assisted reference, Universal, 50% and 100% on the same crop, then check the portrait strips. Across 15 distinct photos at full influence, 1,201,232 of 3,292,604 marks changed. All 2,089,680 delicate marks (width ≤ 0.78, opacity ≤ 0.18, endpoint distance ≤ 2.5 in drawing units, or a recovery stroke) retained their original width and opacity. With expression protection, eight uncertain portraits stayed identical. In four accepted views the largest measured feature shift was under 0.002 px. At zero influence the original PNGs matched byte for byte.
 
 The dog kept the eye reflections. Ink increased from 0.155 to 0.157. On the car it increased from 0.322 to 0.326 and the wall grew more distracting. Error against the directed car study increased from 0.097 to 0.102. The pen is an optional change of style. Leave it off when matching the tonal balance of the assisted studies. The browser checks include two scan resolutions in one group, a corrected sheet, saved pen replay and an error that must leave the previous pen active.
+
+## Vector print · 2026-12-31
+
+P13 in 3.27. The browser exports one local PDF 1.7 page. Preview and export use one millimeter layout. Page dimensions, the visible artwork and the clip rectangle are independent of preview resolution. Cover mode clips the geometry, which remains recoverable in the PDF. Only visible layers enter the file. The photo, file name, recipe and playback position are omitted.
+
+A worker serializes batches of 1,024 paths with streaming Flate compression when available. Coordinates are rounded to 0.001 drawing units and opacity to 0.001. Quadratic caps are raised to cubic curves. Pencil gaps use even-odd fill. The natural-tip paper uses two vector patterns in an alpha mask. Painting patterns directly on a tinted sheet caused white flecks on Ghostscript's blank paper. The isolated alpha pass removed them. Below one dot at 300 dpi, taper the contrast of each fiber and return the missing average lift as a flat alpha. The coverage constants of 0.301 and 0.160 come from supersampling the two tiles, including overlap and wrapped edges.
+
+Run `npm run print` with Poppler and inspect `reports/print/*-compare.png`. For all three rasterizers install Ghostscript as well and use `PPM=12 PRINT_MORE=1 npm run print`. This rerenders the final files at 304.8 dpi and checks the MediaBox and ArtBox values to 0.005 mm, white margins, shifted crop and color coverage. The following values are integrated absolute RGB differences from the specified paper relative to the corresponding canvas preview at print scale. Values above 100% mean more ink. They do not measure whether two marks are in the same place.
+
+| Sheet and drawing | Cairo | Poppler Splash | Ghostscript |
+| --- | ---: | ---: | ---: |
+| Square, pale graphite test on slate | 99.9% | 99.1% | 97.1% |
+| A4, blue complete drawing | 98.9% | 105.0% | 107.9% |
+| A4, graphite on cream | 99.5% | 108.1% | 92.0% |
+| Letter portrait, pale dry ink on slate, off-center crop | 101.7% | 103.5% | 109.3% |
+| A3, sepia fountain with Shadows hidden | 99.3% | 102.6% | 98.1% |
+| A5 portrait, continuous black line | 99.8% | 100.4% | 110.5% |
+
+The eye reflections, paper edges and crop aligned in all six comparisons. Continuous curves had the largest relative pixel differences (17–20% of the integrated reference ink). Thin geometry still renders differently at low zoom. The public cat at Draft took about 3.6 MB for ordinary outlines and 32 MB for graphite. Higher budgets may take substantially more memory. Closing the dialog during generation stopped the worker and preserved the original drawing. Actual printer scaling and color profiles were not tested.
+
+`tests/page.test.mjs` checks all six sheet sizes, both crop axes, xref byte offsets, binary stream lengths, tip paths and opacity. `scripts/check-print.mjs` checks clipping controls, a disabled invalid margin, the selected layer count and a complete export from a paused frame.

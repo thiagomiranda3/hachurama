@@ -4,7 +4,7 @@ import { motion } from './pen.ts';
 import type { Sketch } from './types.ts';
 import { paletteFor, colors, type Color } from './colors.ts';
 export { palettes, type Color } from './colors.ts';
-function paths(
+export function paths(
   sketch: Sketch,
   palette: string[],
   visit: (color: string, alpha: number, ...xy: number[]) => void,

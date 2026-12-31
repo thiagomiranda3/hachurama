@@ -1,3 +1,4 @@
+import { printDialog } from './print.ts';
 import { colorPanel } from './colors.ts';
 import { labelFor } from './engine/colors.ts';
 import { crossingAngles } from './engine/crossing.ts';
@@ -43,7 +44,16 @@ type ElementFor<K extends string> = K extends
       : K extends 'picture'
         ? HTMLCanvasElement
         : K extends
-              'sequence' | 'play' | 'gif' | 'webm' | 'png' | 'svg' | 'parameters' | 'less' | 'more'
+              | 'sequence'
+              | 'play'
+              | 'gif'
+              | 'webm'
+              | 'png'
+              | 'svg'
+              | 'pdf'
+              | 'parameters'
+              | 'less'
+              | 'more'
           ? HTMLButtonElement
           : K extends `${string}Value`
             ? HTMLOutputElement
@@ -503,7 +513,7 @@ function exporting(on: boolean) {
   locked = on;
   proofs.ready(!on && !!art);
   looks.ready(!on && !!art);
-  for (const id of ['sequence', 'gif', 'webm', 'png', 'svg', 'parameters'] as const)
+  for (const id of ['sequence', 'gif', 'webm', 'png', 'svg', 'pdf', 'parameters'] as const)
     $(id).disabled = on || !art;
 }
 function preview(previous?: Sketch) {
@@ -838,6 +848,12 @@ async function save(ext: 'png' | 'svg' | 'json') {
 }
 $('png').onclick = () => save('png');
 $('svg').onclick = () => save('svg');
+$('pdf').onclick = () => {
+  if (!art || !input || locked) return;
+  const base = input.base;
+  const full = $('position').value === '1000' ? $('picture') : undefined;
+  printDialog(art, color, full, (pdf) => download(pdf, 'pdf', base));
+};
 $('parameters').onclick = () => save('json');
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.querySelector<HTMLButtonElement>('.close')!.onclick = () => dialog.close();
