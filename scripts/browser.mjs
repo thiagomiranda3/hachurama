@@ -1,3 +1,4 @@
+import { checkColors } from './check-colors.mjs';
 import { recordLook, checkLooks } from './check-looks.mjs';
 import { checkGuide } from './check-guide.mjs';
 import { checkEdges } from './check-edges.mjs';
@@ -323,6 +324,7 @@ try {
   await checkCoast(page, ready, digest, save);
   await checkGuide(page, ready, digest, save);
   await checkLooks(page, ready, digest, save, storedLook);
+  await checkColors(page, ready, digest, save);
   await page.click('#viewModes [data-show="both"]');
   for (const selector of ['#workPanel', '#example']) {
     await page.waitForSelector(selector);

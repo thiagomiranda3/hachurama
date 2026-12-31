@@ -1593,3 +1593,78 @@ summary {
     overscroll-behavior: contain;
   }
 }
+
+#colorPanel {
+  padding: 10px;
+  margin-top: 8px;
+}
+#colorPanel summary {
+  line-height: 24px;
+  font-size: 12px;
+}
+#paletteExample {
+  float: right;
+  width: 44px;
+  height: 24px;
+  text-align: center;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1px #16286226;
+}
+#paletteExample svg {
+  width: 36px;
+  height: 24px;
+}
+.paintFields,
+#paperChoices {
+  display: flex;
+  gap: 6px;
+  margin-top: 9px;
+}
+.paintFields > div {
+  min-width: 0;
+  flex: 1;
+}
+.paintFields input {
+  width: 100%;
+  margin-top: 3px;
+  display: block;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid #c2c9d8;
+  background: white;
+  font:
+    13px ui-monospace,
+    monospace;
+  text-align: center;
+}
+.paintFields input[type='color'] {
+  padding: 2px;
+  cursor: pointer;
+}
+.paintFields input[aria-invalid] {
+  border-color: #b83636;
+}
+#paperChoices button {
+  flex: 1;
+  padding: 0 3px;
+  font-size: 12px;
+  border-color: var(--line);
+  min-height: 34px;
+}
+#paperChoices [aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1px var(--ink);
+  border-color: var(--ink);
+}
+#paperChoices [data-stock='#fff1d4'] {
+  background-color: #fff1d4;
+}
+#paperChoices [data-stock='#d8dfdf'] {
+  background-color: #d8dfdf;
+}
+#swapInk {
+  width: 100%;
+}
+#paletteHint {
+  display: block;
+  font-size: 12px;
+}

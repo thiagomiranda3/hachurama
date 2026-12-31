@@ -2,12 +2,8 @@ import { canvasLike, paper, paperSVG } from './paper.ts';
 import { nibBuffer, nibPath, toothBuffer, tooth } from './nib.ts';
 import { motion } from './pen.ts';
 import type { Sketch } from './types.ts';
-export const palettes = {
-  blue: ['#121b64', '#1c338d', '#0a1047', '#ffffff'],
-  black: ['#202024', '#323238', '#09090b', '#ffffff'],
-  sepia: ['#532d22', '#804131', '#321a18', '#ffffff'],
-};
-export type Color = keyof typeof palettes;
+import { paletteFor, colors, type Color } from './colors.ts';
+export { palettes, type Color } from './colors.ts';
 function paths(
   sketch: Sketch,
   palette: string[],
@@ -56,6 +52,9 @@ function paths(
 }
 const recording = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
 
+// Older drawings can already own an opaque 2D context. A temporary surface
+// preserves ink coverage when switching to a tinted sheet on that same canvas.
+const temporary = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
 export function paint(
   canvas: HTMLCanvasElement,
   s: Sketch,
@@ -64,28 +63,61 @@ export function paint(
   start = 0,
   end = s.count,
 ) {
+  const background = colors(palette).paper;
+  if (!start) temporary.delete(canvas);
+  if (background === '#ffffff') return surface(canvas, s, side, palette, start, end, false);
+  const out = canvas.getContext('2d', { alpha: true, willReadFrequently: true })!;
+  const opaque = out.getContextAttributes?.().alpha === false;
+  const ink = opaque ? (temporary.get(canvas) ?? canvasLike(canvas, 1, 1)) : canvas;
+  if (opaque && end < s.count) temporary.set(canvas, ink);
+  surface(ink, s, side, palette, start, end, true);
+  if (opaque && !start) {
+    canvas.width = ink.width;
+    canvas.height = ink.height;
+  }
+  out.save();
+  out.resetTransform();
+  out.globalAlpha = 1;
+  out.globalCompositeOperation = opaque ? 'source-over' : 'destination-over';
+  out.fillStyle = background;
+  out.fillRect(0, 0, canvas.width, canvas.height);
+  if (opaque) out.drawImage(ink, 0, 0);
+  out.restore();
+  if (end === s.count) temporary.delete(canvas);
+}
+
+function surface(
+  canvas: HTMLCanvasElement,
+  s: Sketch,
+  side: number,
+  palette: Color,
+  start: number,
+  end: number,
+  lift: boolean,
+) {
   if (!start) recording.delete(canvas);
-  if (!s.nib) return marks(canvas, s, side, palette, start, end);
+  if (!s.nib && !lift) return marks(canvas, s, side, palette, start, end, false);
   const scale = side / Math.max(s.w, s.h);
   let base = recording.get(canvas);
   if (!base && end < s.count) {
     base = canvasLike(canvas, 1, 1);
     recording.set(canvas, base);
   }
-  marks(base ?? canvas, s, side, palette, start, end);
+  marks(base ?? canvas, s, side, palette, start, end, lift);
   if (base) {
     if (!start) {
       canvas.width = base.width;
       canvas.height = base.height;
     }
-    const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true })!;
+    const ctx = canvas.getContext('2d', { alpha: lift, willReadFrequently: true })!;
     ctx.save();
     ctx.resetTransform();
+    if (lift) ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(base, 0, 0);
     ctx.restore();
     if (end === s.count) recording.delete(canvas);
   }
-  paper(canvas, s.nib, scale);
+  if (s.nib) paper(canvas, s.nib, scale, lift);
 }
 function marks(
   canvas: HTMLCanvasElement,
@@ -94,25 +126,37 @@ function marks(
   palette: Color = 'blue',
   start = 0,
   end = s.count,
+  lift = false,
 ) {
   const scale = side / Math.max(s.w, s.h);
+  const tones = paletteFor(palette);
   if (start === 0) {
     canvas.width = Math.round(s.w * scale);
     canvas.height = Math.round(s.h * scale);
   }
-  const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
+  const ctx = canvas.getContext('2d', { alpha: lift, willReadFrequently: true });
   if (!ctx) throw Error('Canvas is unavailable');
   if (start === 0) {
-    ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    if (!lift) {
+      ctx.fillStyle = tones[3];
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
     ctx.scale(scale, scale);
     ctx.translate(s.margin, s.margin);
   }
+  let removing = false;
+  const coverage = (channel: number) => {
+    if (lift && removing !== (channel === 3)) {
+      removing = channel === 3;
+      ctx.globalCompositeOperation = removing ? 'destination-out' : 'source-over';
+    }
+  };
   if (s.continuous) {
     const p = s.points;
     ctx.lineCap = 'round';
     for (let j = start * 11; j < end * 11; j += 11) {
-      ctx.strokeStyle = palettes[palette][p[j + 10]];
+      coverage(p[j + 10]);
+      ctx.strokeStyle = tones[p[j + 10]];
       ctx.globalAlpha = p[j + 9];
       ctx.lineWidth = p[j + 8];
       ctx.beginPath();
@@ -120,6 +164,7 @@ function marks(
       ctx.bezierCurveTo(p[j + 2], p[j + 3], p[j + 4], p[j + 5], p[j + 6], p[j + 7]);
       ctx.stroke();
     }
+    coverage(0);
     ctx.globalAlpha = 1;
     return;
   }
@@ -128,8 +173,9 @@ function marks(
   let index = start * 11;
   paths(
     { ...s, points: s.points.subarray(start * 11, end * 11) },
-    palettes[palette],
+    tones,
     (color, alpha, x, y, a, b, c, d, u, v, e, f, g, h) => {
+      coverage(s.points[index + 10]);
       ctx.fillStyle = color;
       ctx.globalAlpha = alpha;
       ctx.beginPath();
@@ -169,12 +215,17 @@ function marks(
       else ctx.fill();
     },
   );
+  coverage(0);
   ctx.globalAlpha = 1;
 }
 export function svg(s: Sketch, palette: Color = 'blue', exact = false) {
+  const tones = paletteFor(palette);
+  const background = tones[3] === '#ffffff' ? 'white' : tones[3];
   const scale = exact ? 1 : 0.05;
+  const textureMask = !!s.nib && background !== 'white';
+  const open = textureMask ? '<g mask="url(#tooth)">' : '';
   let chunks = [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${s.w}" height="${s.h}" viewBox="0 0 ${s.w} ${s.h}"><title>Hachurama</title><rect width="100%" height="100%" fill="white"/><g transform="translate(${s.margin} ${s.margin}) scale(${scale})">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${s.w}" height="${s.h}" viewBox="0 0 ${s.w} ${s.h}"><title>Hachurama</title><rect width="100%" height="100%" fill="${background}"/>${open}<g transform="translate(${s.margin} ${s.margin}) scale(${scale})">`,
   ];
   const xy = (x: number, y: number) =>
     exact ? x + ' ' + y : Math.round(x * 20) + ' ' + Math.round(y * 20);
@@ -184,7 +235,7 @@ export function svg(s: Sketch, palette: Color = 'blue', exact = false) {
   const buffer = s.nib ? nibBuffer() : null;
   const flecks = s.nib === 'graphite' ? toothBuffer() : null;
   const layers = s.layers ?? [{ name: 'Drawing', end: s.count }];
-  paths(s, palettes[palette], (color, alpha, x, y, a, b, c, d, u, v, e, f, g, h) => {
+  paths(s, tones, (color, alpha, x, y, a, b, c, d, u, v, e, f, g, h) => {
     while (layers[group] && index === layers[group].end) group++;
     if (!index || index === layers[group - 1]?.end) chunk += '<g id="' + layers[group].name + '">';
     if (s.continuous) {
@@ -266,6 +317,12 @@ export function svg(s: Sketch, palette: Color = 'blue', exact = false) {
       chunk = '';
     }
   });
-  chunks.push(chunk + '</g>' + (s.nib ? paperSVG(s.nib) : '') + '</svg>');
+  chunks.push(
+    chunk +
+      '</g>' +
+      (textureMask ? '</g>' : '') +
+      (s.nib ? paperSVG(s.nib, textureMask) : '') +
+      '</svg>',
+  );
   return chunks.join('');
 }

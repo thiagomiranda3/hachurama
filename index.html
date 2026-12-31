@@ -135,6 +135,50 @@
                 <i style="background: #804131"></i>Sepia
               </button>
             </div>
+            <details id="colorPanel">
+              <summary>
+                <span id="paletteExample" aria-hidden="true">
+                  <svg viewBox="0 0 40 20">
+                    <path d="M4 14 12 4 9 16 17 4 14 16 23 4 19 16 28 4 25 16 33 6 31 14 37 9" />
+                  </svg> </span
+                >Custom ink and paper
+              </summary>
+              <div class="paintFields">
+                <div>
+                  <label for="customInk">Ink</label>
+                  <input type="color" value="#121b64" id="customInk" />
+                  <input
+                    type="text"
+                    value="#121b64"
+                    id="inkHex"
+                    maxlength="7"
+                    spellcheck="false"
+                    aria-label="Ink hex color"
+                    aria-describedby="paletteHint"
+                  />
+                </div>
+                <div>
+                  <label for="paperColor">Paper</label>
+                  <input type="color" value="#ffffff" id="paperColor" />
+                  <input
+                    type="text"
+                    value="#ffffff"
+                    id="paperHex"
+                    maxlength="7"
+                    spellcheck="false"
+                    aria-label="Paper hex color"
+                    aria-describedby="paletteHint"
+                  />
+                </div>
+              </div>
+              <div id="paperChoices" role="group" aria-label="Paper colors">
+                <button data-stock="#ffffff" aria-pressed="true">White</button>
+                <button data-stock="#fff1d4" aria-pressed="false">Cream</button>
+                <button data-stock="#d8dfdf" aria-pressed="false">Mist</button>
+              </div>
+              <button class="text" id="swapInk">Swap ink and paper</button>
+              <small id="paletteHint" role="status"></small>
+            </details>
           </div>
           <div id="profiles"></div>
           <div id="crossingPanel">

@@ -78,7 +78,7 @@ function renderTile(canvas: HTMLCanvasElement, pattern: Pattern, scale: number) 
 }
 
 // Composite the paper exactly once, even on a partially replayed or edited drawing.
-export function paper(canvas: HTMLCanvasElement, nib: Nib, scale: number) {
+export function paper(canvas: HTMLCanvasElement, nib: Nib, scale: number, lift = false) {
   const ctx = canvas.getContext('2d')!;
   if (cache?.scale !== scale)
     cache = { scale, tiles: texture().map((p) => renderTile(canvas, p, scale)) };
@@ -89,6 +89,7 @@ export function paper(canvas: HTMLCanvasElement, nib: Nib, scale: number) {
       sy = (p.height * scale) / (100 * tile.height);
     ctx.save();
     ctx.setTransform(sx, 0, 0, sy, 0, 0);
+    if (lift) ctx.globalCompositeOperation = 'destination-out';
     ctx.globalAlpha = opacity[nib];
     ctx.fillStyle = ctx.createPattern(tile, 'repeat')!;
     ctx.fillRect(0, 0, canvas.width / sx, canvas.height / sy);
@@ -96,15 +97,67 @@ export function paper(canvas: HTMLCanvasElement, nib: Nib, scale: number) {
   }
 }
 
-export function paperSVG(nib: Nib) {
-  return texture()
-    .map(({ width, height, diameter, fibers }, i) => {
+// Outlines avoid dropping subpixel strokes in a luminance mask. Each end
+// is a semicircle. Work in ten-thousandths of a unit for short relative
+// arc commands. SVG expands a slightly undersized radius to half the chord.
+function fiberOutlines({ fibers, diameter }: Pattern) {
+  const radius = diameter * 50;
+  const arc = 'a' + (radius - 1) + ' ' + (radius - 1) + ' 0 0 1 ';
+  let d = '';
+  for (let k = 0; k < fibers.length; k += 4) {
+    const x = 100 * fibers[k],
+      y = 100 * fibers[k + 1];
+    const dx = 100 * fibers[k + 2],
+      dy = 100 * fibers[k + 3];
+    const ratio = radius / Math.hypot(dx, dy);
+    const u = Math.round(dy * ratio),
+      v = Math.round(-dx * ratio);
+    d +=
+      'M' +
+      (x + u) +
+      ' ' +
+      (y + v) +
+      'l' +
+      dx +
+      ' ' +
+      dy +
+      arc +
+      -2 * u +
+      ' ' +
+      -2 * v +
+      'l' +
+      -dx +
+      ' ' +
+      -dy +
+      arc +
+      2 * u +
+      ' ' +
+      2 * v +
+      'Z';
+  }
+  return '<path transform="scale(0.0001)" d="' + d + '" fill="black"/>';
+}
+
+export function paperSVG(nib: Nib, mask = false) {
+  const svg = texture()
+    .map((pattern, i) => {
+      const { width, height, diameter, fibers } = pattern;
       let d = '';
-      for (let k = 0; k < fibers.length; k += 4) {
-        d += 'M' + fibers[k] + ' ' + fibers[k + 1] + 'l' + fibers[k + 2] + ' ' + fibers[k + 3];
-      }
+      if (!mask)
+        for (let k = 0; k < fibers.length; k += 4) {
+          d += 'M' + fibers[k] + ' ' + fibers[k + 1] + 'l' + fibers[k + 2] + ' ' + fibers[k + 3];
+        }
       const id = 'paper-' + i;
-      return `<defs><pattern id="${id}" width="${width / 100}" height="${height / 100}" patternUnits="userSpaceOnUse" patternContentUnits="userSpaceOnUse"><path transform="scale(0.01)" d="${d}" fill="none" stroke="white" stroke-width="${diameter}" stroke-linecap="round"/></pattern></defs><rect width="100%" height="100%" fill="url(#${id})" opacity="${opacity[nib]}"/>`;
+      const path = mask
+        ? fiberOutlines(pattern)
+        : `<path transform="scale(0.01)" d="${d}" fill="none" stroke="white" stroke-width="${diameter}" stroke-linecap="round"/>`;
+      return `<defs><pattern id="${id}" width="${width / 100}" height="${height / 100}" patternUnits="userSpaceOnUse" patternContentUnits="userSpaceOnUse">${path}</pattern></defs><rect width="100%" height="100%" fill="url(#${id})" opacity="${opacity[nib]}"/>`;
     })
     .join('');
+  if (!mask) return svg;
+  return (
+    '<defs><mask id="tooth" maskUnits="userSpaceOnUse" x="0" y="0" width="100%" height="100%"><rect width="100%" height="100%" fill="white"/>' +
+    svg +
+    '</mask></defs>'
+  );
 }

@@ -56,7 +56,10 @@ This review covers published features. It is not a timed trial or a claim about 
 [Portable look tests](EXPERIMENTS.md#portable-looks--2026-12-31) cover P10.
 
 - [x] **P10 · Reusable looks.** Use a small local settings file across other photos. Omit crop, focus coordinates, brush paths, dimensions, names and sampled pen by default. Compare multiple approaches on the same input before committing to a long pass.
-- [ ] **P11 · Ink and paper.** Allow independent ink and paper colors. Reproduce transparent gaps, highlight recovery and fine tips consistently in preview, PNG and SVG. Confirm geometry stays identical when only colors change.
+
+[Ink and paper checks](EXPERIMENTS.md#colored-paper--2026-12-31) cover P11.
+
+- [x] **P11 · Ink and paper.** Allow independent ink and paper colors. Reproduce transparent gaps, highlight recovery and fine tips consistently in preview, PNG and SVG. Confirm geometry stays identical when only colors change.
 - [ ] **P12 · Scale-aware pen.** Compare different scans of a calibrated physical mark. Separate stiffness of the apparent width response from deposit strength. Verify on other physical marks and reject changes that thicken fine details.
 
 ## Third priority · Finish a series

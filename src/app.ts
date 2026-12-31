@@ -1,3 +1,5 @@
+import { colorPanel } from './colors.ts';
+import { labelFor } from './engine/colors.ts';
 import { crossingAngles } from './engine/crossing.ts';
 import { balancePanel } from './balance.ts';
 import {
@@ -320,7 +322,7 @@ function reset(newPhoto = false) {
     $(id).value = '100';
     $(id + 'Value').textContent = '100%';
   }
-  group('colors', 'color', color);
+  inks.sync(color);
   render();
 }
 $('reset').onclick = () => reset();
@@ -344,12 +346,10 @@ for (const b of buttons('scenes'))
     settings.scene = b.dataset.scene === '1';
     render();
   };
-for (const b of buttons('colors'))
-  b.onclick = () => {
-    color = b.dataset.color as Color;
-    group('colors', 'color', color);
-    if (art) preview();
-  };
+const inks = colorPanel((next) => {
+  color = next;
+  if (art) preview();
+});
 const pens = penPanel(render, notice, (blob) => download(blob, 'json', 'Pen'));
 let hiddenLayers: string[] = [];
 const layerInputs = layerNames.map((name) => {
@@ -419,14 +419,14 @@ function readRevision() {
   return {
     sketch: art,
     color,
-    summary: [art.subject, settings.style, color].join(' · '),
+    summary: [art.subject, settings.style, labelFor(color)].join(' · '),
     state: currentState(),
   };
 }
 function applyStyle(revision: Recipe) {
   settings = revision.settings;
   color = revision.color;
-  group('colors', 'color', color);
+  inks.sync(color);
   for (const [id] of ranges) {
     $(id).value = String(Math.round(settings[id] * 100));
     $(id + 'Value').textContent = $(id).value + '%';

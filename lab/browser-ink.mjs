@@ -6,11 +6,17 @@ import { specimen } from './ink-proof.mjs';
 // The browser and the native SVG decoder have different pattern engines.
 // Check a small public test card, even when testing the published studio.
 export async function verifyInk(page) {
-  for (const nib of ['graphite', 'fountain']) {
+  for (const [nib, palette] of [
+    ['graphite', 'black'],
+    ['fountain', 'black'],
+    ['graphite', { ink: '#ffe7b2', paper: '#263247' }],
+    ['fountain', { ink: '#121b64', paper: '#fff1d4' }],
+    ['ballpoint', { ink: '#ffffff', paper: '#121b64' }],
+  ]) {
     const art = specimen(nib);
     const preview = createCanvas(1, 1);
-    paint(preview, art, 260, 'black');
-    const vector = svg(art, 'black', true).replace(
+    paint(preview, art, 260, palette);
+    const vector = svg(art, palette, true).replace(
       'width="26" height="26"',
       'width="260" height="260"',
     );
@@ -33,14 +39,15 @@ export async function verifyInk(page) {
           amount = 0;
         for (let i = 0; i < reference.length; i += 4) {
           error += Math.abs(reference[i] - sample[i]);
-          amount += 255 - sample[i];
-          total += 255 - reference[i];
+          amount += Math.abs(reference[0] - sample[i]);
+          total += Math.abs(reference[0] - reference[i]);
         }
+        if (reference[0] !== sample[0]) throw Error('Mismatch on blank paper.');
         return { error: error / total, mass: Math.abs(1 - amount / total) };
       },
       [preview.toDataURL('image/png'), vector],
     );
-    console.log(nib, 'browser SVG', score);
+    console.log(nib, palette, 'browser SVG', score);
     assert.ok(score.error < 0.06 && score.mass < 0.03, nib + ' paper pattern');
   }
 }

@@ -1,6 +1,6 @@
-import { type Recipe, type Style, validStyle, styleOf, validColor } from './settings.ts';
+import { type Recipe, type Style, validStyle, styleOf } from './settings.ts';
 import { type Balance, validBalance } from './balance.ts';
-import type { Color } from './render.ts';
+import { validColor, type Color } from './colors.ts';
 
 const format = 'hachurama-look';
 export const maxLookBytes = 4096;

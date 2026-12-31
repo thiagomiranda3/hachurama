@@ -1,5 +1,5 @@
 import type { Sketch } from './types.ts';
-import { palettes, type Color } from './render.ts';
+import { paletteFor, type Color } from './colors.ts';
 export function timeline(art: Sketch) {
   const p = art.points,
     time = new Float64Array(art.count + 1);
@@ -35,7 +35,7 @@ export function sequence(art: Sketch, color: Color) {
     width: art.w,
     height: art.h,
     margin: art.margin,
-    palette: palettes[color],
+    palette: paletteFor(color),
     layers: art.layers,
     columns: [
       'startSeconds',

@@ -4,7 +4,7 @@ import { edit, validMark, layerNames, visibleLayers, type Mark } from './edits.t
 import { validGesture, type Gesture, applyGesture } from './gesture.ts';
 import { validAmount } from './pen-file.ts';
 import { choices, initial, profileVersion } from './profiles.ts';
-import { palettes, type Color } from './render.ts';
+import { validColor, type Color } from './colors.ts';
 import type { BackgroundHint, Options, Request, Sketch } from './types.ts';
 
 export const defaults: Required<Options> = {
@@ -71,8 +71,6 @@ const styleKeys = [
 export type Style = Pick<typeof defaults, (typeof styleKeys)[number]>;
 
 const valid = (x: number, min: number, max: number) => Number.isFinite(x) && x >= min && x <= max;
-export const validColor = (x: unknown): x is Color =>
-  typeof x === 'string' && Object.hasOwn(palettes, x);
 const validHints = (hints: unknown): hints is BackgroundHint[] =>
   Array.isArray(hints) &&
   hints.length <= 24 &&
