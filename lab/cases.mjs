@@ -1,3 +1,4 @@
+import { pencilAnimals } from './fur-color.mjs';
 import { pencilRefs } from './pencil-refs.mjs';
 import { patternStudies } from './pattern-studies.mjs';
 import { roadStudies } from './road-studies.mjs';
@@ -70,6 +71,7 @@ export const cases = catalog([
   ...edgeStudies,
   ...patternStudies,
   ...pencilRefs,
+  ...pencilAnimals,
   ...guideStudies,
   ...crossStudies,
   ...lineStudies,

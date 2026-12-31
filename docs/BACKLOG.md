@@ -2,7 +2,7 @@
 
 The goal is to match the finish and expression of individually directed ink studies on unfamiliar photographs. A working prototype does not close a research question. A check marks an implemented item with evidence. See [experiments](EXPERIMENTS.md) for limitations and rejected trials.
 
-Continue with the [photo-to-drawing product review and follow-up backlog](NEXT.md). The [100 future drawing proposals](#future-drawing-research) follow TC-15.
+Continue with the [photo-to-drawing product review and follow-up backlog](NEXT.md). The [100 drawing proposals](#future-drawing-research) follow TC-15.
 
 ## TC-01 · Visual regression lab
 
@@ -121,7 +121,7 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 
 ## Future drawing research
 
-This is a future queue of 100 proposals. Continue the [current product backlog](NEXT.md) as planned. Start this queue when requested. R is the proposed priority and T is the original technique number. Keep both stable. The first twenty priorities were ranked individually. The remaining work follows the thematic roadmap, with related experiments grouped together. Test a prerequisite early if needed and keep the dependent item open until evaluated.
+This queue of 100 proposals is active alongside the [current product backlog](NEXT.md). Implement and compare established methods before combining them or proposing new variations. R is the proposed priority and T is the original technique number. Keep both stable. The first twenty priorities were ranked individually. The remaining work follows the thematic roadmap, with related experiments grouped together. Test a prerequisite early if needed and keep the dependent item open until evaluated.
 
 ### How to evaluate a proposal
 

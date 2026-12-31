@@ -1,3 +1,5 @@
+import { stencilCoat } from './fur-stencil.ts';
+import { planCoat, finishCoat } from './fur-finish.ts';
 import { coloredPencil } from './pencils.ts';
 import { subdue } from './pattern.ts';
 import { breakers } from './breakers.ts';
@@ -506,6 +508,11 @@ export function draw(
           layers: [...sketch.layers, { name: 'Midtones', end: count }],
         };
       }
+    }
+    if (f.stencil) stencilCoat(sketch, f, fields, pressureSettings);
+    else if (opts.instrument === 'ballpoint') {
+      const model = planCoat(f, fields, pressureSettings);
+      if (model) finishCoat(sketch, f, fields, pressureSettings, model);
     }
     if (opts.instrument === 'colored pencil') {
       progress('Layering colored pencils');

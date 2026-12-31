@@ -134,6 +134,10 @@ const review =
       ).reserve(cases, manifest, process.env.PROOF === '1', process.env.REVIEW_PROOF)
     : undefined;
 if (review && process.env.CASES) throw Error('A review must include the full set.');
+const compareFur =
+  process.env.FUR === '1'
+    ? await (await import('./fur-comparison.mjs')).compareFur(dir, manifest)
+    : null;
 for (const study of review?.entries ?? cases) {
   if (!review && study.split === 'blind' && process.env.BLIND !== '1') continue;
   if (process.env.CASES && !process.env.CASES.split(',').includes(study.id)) continue;
@@ -220,18 +224,22 @@ for (const study of review?.entries ?? cases) {
     ? pencilProof(study, base, directed, manifest.settings.seed)
     : assist(study, base);
   const paintReference = colored ? paint : paintOriginal;
-  if (process.env.PROOF === '1' || review || (colored && process.env.REVIEW_PROOF)) {
+  if (process.env.PROOF === '1' || review || ((colored || compareFur) && process.env.REVIEW_PROOF)) {
     const c = createCanvas(reference.w * 2, reference.h * 2);
     paintReference(c, reference, 2400);
     if (process.env.PROOF === '1') {
       await save(c, id + '-proof');
       continue;
     }
-    if (colored) {
+    if (colored || compareFur) {
       const proof = await readFile(process.env.REVIEW_PROOF + '/' + id + '-proof.png');
       if (!proof.equals(c.toBuffer('image/png')))
-        throw Error('Color proof changed for ' + id + '. Inspect it again.');
+        throw Error('Inspected proof changed for ' + id + '. Inspect it again.');
       row.proofDigest = createHash('sha256').update(proof).digest('hex');
+      if (compareFur) {
+        await compareFur(study, row, pixels(photo), c, reference);
+        continue;
+      }
     } else {
       await review.verify(study, c);
       row.methods = review.trials(subject);
@@ -422,6 +430,11 @@ for (const study of review?.entries ?? cases) {
   }
 }
 if (!manifest.studies.length) throw Error('No matching studies. Blind controls require BLIND=1.');
+if (compareFur) {
+  await writeFile(dir + '/comparison.json', JSON.stringify(manifest, null, 2));
+  console.log(dir);
+  process.exit(0);
+}
 if (process.env.PROOF === '1') {
   await writeFile(dir + '/proof.json', JSON.stringify(manifest, null, 2));
   console.log(dir);

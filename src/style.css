@@ -2173,8 +2173,25 @@ summary {
     -4px 1px #007c86,
     4px -1px #eeb338;
 }
+#petChoice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 2px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--ink);
+}
+#petChoice input {
+  margin: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--blue);
+}
 #welcomeMedium {
-  margin: 0 0 16px;
+  margin: 0 0 4px;
 }
 #welcomeMedium button {
   min-height: 36px;
@@ -2211,7 +2228,7 @@ summary {
   color: white;
 }
 @media (max-width: 820px) {
-  #welcomeMedium {
-    margin-bottom: 10px;
+  #petChoice {
+    margin-bottom: 6px;
   }
 }

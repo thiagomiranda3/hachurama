@@ -1,6 +1,7 @@
 // Local instructions for drawing the color references. Each row selects
 // the angle, pencil and number of translucent coats, then a darker pencil
 // and pressure for the pre-existing pen drawing. Units are study pixels.
+import { furPlates } from './fur-color.mjs';
 import { smooth } from '../src/engine/focus.ts';
 const { abs, sin, cos, hypot, atan2, exp, min, max, PI } = Math;
 const oval = (x, y, c, d, r, s) => hypot((x - c) / r, (y - d) / s) < 1;
@@ -17,6 +18,7 @@ function inside(x, y, xy) {
 }
 
 export const plates = {
+  ...furPlates,
   chelsea(x, y, r, g, b, d) {
     const left = x < 243,
       cx = left ? 171 : 318,

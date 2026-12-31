@@ -823,3 +823,27 @@ The browser test checks the displayed package version. The welcome screen was al
 ## Colored pencil · 2026-12-31
 
 The [color studies](PENCILS.md) describe the directed references, common palette, exact proof check and measurements on registered color details. Keep the ink baseline and its measurements separate.
+
+## Animal portraits · 2026-12-31
+
+P36 ships in 3.36.0. See the [study designs, sample and replay instructions](FUR.md). Each of 19 CC0 photos has an ink target and a colored pencil target. Read these as comparisons of complete profiles, including their framing decisions and mark budgets. A target shares part of its construction with the baseline. No statistic measures artistic quality directly.
+
+Mean absolute differences use darkness in [0, 1]. The whole photo region is reduced to 128 px on its longer side, each registered feature to 120 px. Average eyes, nose, tongue or toy windows per photo first. Displacement is the mean distance between darkness centers in analysis pixels, excluding missing centers. Auto in this table refers to framing. Universal and Animal are explicit subjects.
+
+| Instrument and frame | Subject | Isolated | Page | Features | Displacement | Missing | Mean marks |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Pencil, Auto | Universal, both | 1 | .26850 | .08806 | 1.31 | 0 | 429365 |
+| Pencil, Auto | Animal 3.35 | 1 | .26562 | .08807 | 1.32 | 0 | 429365 |
+| Pencil, Auto | Animal 3.36 | 8 | .18612 | .08165 | .93 | 0 | 400221 |
+| Ink, Auto | Universal, both | 1 | .16171 | .05250 | 1.20 | 0 | 216935 |
+| Ink, Auto | Animal 3.35 | 1 | .14938 | .05683 | 1.32 | 0 | 216935 |
+| Ink, Auto | Animal 3.36 | 8 | .10447 | .04891 | .72 | 0 | 184630 |
+| Pencil, Portrait | Animal 3.35 | 19 | .07811 | .16053 | 8.52 | 1 | 311844 |
+| Pencil, Portrait | Animal 3.36 | 19 | .07848 | .09183 | 1.48 | 0 | 367606 |
+| Ink, Portrait | Animal 3.35 | 19 | .06505 | .17878 | 9.70 | 1 | 154146 |
+| Ink, Portrait | Animal 3.36 | 19 | .05749 | .07167 | 1.16 | 0 | 181638 |
+
+- All 38 Auto Universal controls reproduced their old PNGs. Seven full-scene pencil Animal comparisons were unchanged. With optional strands, seven Auto pencil feature differences averaged .09556 before and .08223 after. Another 33 controls on 11 unrelated photos reproduced the 3.35.0 drawings.
+- An early ink crop recalculated exposure within the selected shape. On 14 photos its mean local error grew from .05045 to .08669. Keeping the full-frame stroke plan and applying a matte reduced it to .04643 in that pilot. The shared silhouette preserves the eye in `alpine` and much more of the nose in `topaz`. At full size, small changes in coat direction and short bright strokes inside dark folds matter. At page scale, a missing eye or a heavy cast dominates the entire effect.
+- Sixteen photos informed iteration. The three final unseen scenes (`chalk`, `harlequin`, `braid`) all stayed wide in Auto. They show conservative fallback, with no evidence of a better automatic crop there. A forced portrait recovered a lost muzzle in `chalk`, though the tip still fades. The broader mask includes more scenery on the spaniels. Local pencil error in `harlequin` grew from .05733 to .06157. Forced pencil portraits were also slightly worse on the page overall. Preserve **Full photo** and focus adjustment. The largest local Auto errors are `padded` in pencil and `lamp` in ink.
+- Mean Auto Animal draw and paint times in concurrent Node runs were 4.02 and 3.22 s in pencil, 4.22 and .99 s in ink. Drawing alone took roughly 3 s before this change. Peak process RSS reached about 1.8 GiB with comparisons and exports in memory. Three development cases with SVG measurement averaged 89.6 MB in pencil and 19.4 MB in ink. These figures describe the lab process, with multiple renderers and canvases. Measure browser memory separately before raising export limits.

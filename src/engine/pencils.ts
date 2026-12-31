@@ -1,3 +1,5 @@
+import { planCoat, finishCoat } from './fur-finish.ts';
+import { type CoatFlow } from './fur-direction.ts';
 import { accents } from './pencil-accents.ts';
 import { tensor, type frameData, type analyze } from './analysis.ts';
 import type { resolve } from './profiles.ts';
@@ -126,7 +128,13 @@ const passes = [
   ['Color', 4.35, 55, 1.76, 0, 0.39, 0.37],
   ['Glaze', 4.5, 41, 1.32, -0.36, 0.76, 0.24],
 ] as const;
-function layers(f: Frame, fields: Fields, opts: Settings, colors: ReturnType<typeof swatches>) {
+function layers(
+  f: Frame,
+  fields: Fields,
+  opts: Settings,
+  colors: ReturnType<typeof swatches>,
+  flowMap?: CoatFlow,
+) {
   const { w, h, mask } = f,
     { edge, flow } = fields;
   const { at, change, pigment } = colors;
@@ -160,13 +168,27 @@ function layers(f: Frame, fields: Fields, opts: Settings, colors: ReturnType<typ
         if (amount < 0.029) continue;
         const border =
           f.isolated || f.bust ? 1 : 0.03 + 0.97 * smooth(min(x, w - x, y, h - y) / (0.07 * min(w, h)));
-        const coverage = amount * share * pressure * border * mask[i] * 1.035;
+        const key = flowMap?.index(x, y) ?? 0;
+        const rim = flowMap
+          ? Math.max(flowMap.finish(x, y, fields.fade[i]), flowMap.crest[key] * 0.75)
+          : 1;
+        const major = flowMap ? smooth((flowMap.radius[key] - 0.15) / 0.37) : 0;
+        const factor = flowMap
+          ? rim * (1.01 - 0.159 * major - 0.15 * smooth((fields.mid[i] - 0.56) / 0.32))
+          : 1;
+        const aimTone = flowMap?.groups?.guide(fields.low[i], fields.mid[i]) ?? fields.mid[i];
+        const group = 1 + 1.3 * (aimTone - fields.mid[i]);
+        const coverage = amount * share * pressure * border * mask[i] * 1.035 * factor * group;
         const pencil = amount * (start + share * random()) < blend.base ? blend.first : blend.second;
         const turn =
           tilt *
           (1 - 0.81 * smooth(edge[i] * 5)) *
           (1 + 0.32 * sin(0.018 * x + 0.01 * y) + 0.12 * cos(0.009 * x - 0.018 * y));
-        const a = gesture(x, y, i, result.length) + turn + 0.16 * (random() + random() - 1);
+        const aim =
+          flowMap && fields.mid[i] < 0.7 && edge[i] < 0.117
+            ? flowMap.at(x, y)
+            : gesture(x, y, i, result.length);
+        const a = aim + turn + 0.16 * (random() + random() - 1);
         const u = cos(a),
           v = sin(a);
         const length = nominal * (0.48 + 1.02 * random());
@@ -222,6 +244,13 @@ function layers(f: Frame, fields: Fields, opts: Settings, colors: ReturnType<typ
       pitch,
       random,
     );
+    if (flowMap)
+      for (let j = 0; j < folds.length; j += 11) {
+        const x = folds[j],
+          y = folds[j + 1];
+        const i = max(0, min(w - 1, round(x))) + w * max(0, min(h - 1, round(y)));
+        folds[j + 9] *= flowMap.finish(x, y, fields.fade[i]);
+      }
     if (folds.length) {
       const all = new Float32Array(pos + folds.length);
       all.set(points.subarray(0, pos));
@@ -243,6 +272,23 @@ export function coloredPencil(
   opts: Settings,
 ) {
   const colors = swatches(data, W, H, f);
+  const model = planCoat(f, fields, opts);
+  if (model) {
+    const native = colors.pigment,
+      mix = pencilMixer(),
+      v = colors.samples;
+    colors.pigment = (k: number) => {
+      const base = colors.light(k) * 255;
+      const c = max(v[k], v[k + 1], v[k + 2]) - min(v[k], v[k + 1], v[k + 2]);
+      const strength = 0.275 * smooth((base - 67) / 63) * (1 - smooth((c - 48) / 70));
+      if (strength < 0.04) return native(k);
+      return mix(
+        base * strength + v[k] * (1 - strength),
+        base * strength + v[k + 1] * (1 - strength),
+        base * strength + v[k + 2] * (1 - strength),
+      );
+    };
+  }
   const detail = art.points;
   const lines =
     art.continuous ||
@@ -257,7 +303,9 @@ export function coloredPencil(
     if (detail[i + 10] === 3) {
       const brightness = colors.light(colors.at(x, y));
       const glint = smooth((brightness - 0.703) * 4.1);
-      detail[i + 9] *= 0.044 + 0.094 * (1 - fields.fine[j]) + 0.31 * glint;
+      detail[i + 9] *= model
+        ? 0.22 + 0.29 * glint
+        : 0.044 + 0.094 * (1 - fields.fine[j]) + 0.31 * glint;
       continue;
     }
     const color = colors.pigment(colors.at(x, y));
@@ -274,9 +322,15 @@ export function coloredPencil(
         : color.line;
     detail[i + 8] *= lines ? 1 : 0.95;
     if (!lines) detail[i + 9] = clamp(detail[i + 9] * (0.34 + 0.33 * ridge + 0.245 * dark));
+    if (model) {
+      const rim = model.finish(x, y, fields.fade[j]);
+      const value = fields.mid[j];
+      const focus = smooth((value - 0.43) / 0.34);
+      detail[i + 9] *= (0.026 + 0.974 * rim) * (0.61 + 0.32 * ridge + 0.056 * focus);
+    }
   }
   if (lines) return;
-  const ground = layers(f, fields, opts, colors);
+  const ground = layers(f, fields, opts, colors, model);
   const points = new Float32Array(ground.points.length + detail.length);
   points.set(ground.points);
   points.set(detail, ground.points.length);
@@ -292,4 +346,5 @@ export function coloredPencil(
     ...ground.layers,
     ...art.layers.map(({ name, end }) => ({ name, end: end + ground.count })),
   ];
+  if (model) finishCoat(art, f, fields, opts, model, colors);
 }

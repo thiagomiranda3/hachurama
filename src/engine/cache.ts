@@ -1,3 +1,4 @@
+import { animalPortrait } from './fur-frame.ts';
 import { frameData } from './analysis.ts';
 import type { Options, Sketch } from './types.ts';
 
@@ -13,6 +14,8 @@ export function frameCache(limit = 36 * 1024 ** 2) {
       opts.side,
       opts.scene,
       opts.autoFrame,
+      animalPortrait(opts),
+      animalPortrait(opts) && opts.instrument === 'ballpoint',
       opts.cx,
       opts.cy,
       opts.reach,
@@ -25,7 +28,14 @@ export function frameCache(limit = 36 * 1024 ** 2) {
     }
     cached = undefined;
     const frame = frameData(data, w, h, opts);
-    if (data.byteLength + frame.n * 12 <= limit) cached = { key, pixels: data.slice(), frame };
+    if (
+      data.byteLength +
+        frame.n * 12 +
+        (frame.shadow?.byteLength ?? 0) +
+        (frame.stencil?.mask.byteLength ?? 0) <=
+      limit
+    )
+      cached = { key, pixels: data.slice(), frame };
     return frame;
   };
 }

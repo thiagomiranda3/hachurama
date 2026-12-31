@@ -8,8 +8,10 @@ export function mediumPanel(change: (item: Options['instrument']) => void) {
   const welcome = $('welcomeMedium').querySelectorAll('button');
   const tools = $('studioMedium').querySelectorAll('button');
   const image = $('exampleAuto') as HTMLImageElement;
-  const inkSource = image.src,
-    note = $('mediumNote').textContent;
+  const photo = $('examplePhoto') as HTMLImageElement;
+  const pet = $('petPortrait') as HTMLInputElement;
+  pet.checked = new URL(location.href).searchParams.get('subject') === 'animal';
+  const note = $('mediumNote').textContent;
   let selected = new URL(location.href).searchParams.get('medium') === 'pencil';
   let previous: Options['instrument'] = 'ballpoint';
   const active = (b: HTMLButtonElement, on: boolean) =>
@@ -17,15 +19,32 @@ export function mediumPanel(change: (item: Options['instrument']) => void) {
 
   function example() {
     for (const button of welcome) active(button, selected);
-    image.src = selected ? import.meta.env.BASE_URL + 'pencil.webp' : inkSource;
-    image.alt = selected ? 'Chelsea drawn with colored pencils' : 'Chelsea drawn in blue ink';
+    const base = import.meta.env.BASE_URL;
+    const name = pet.checked ? 'White spitz' : 'Chelsea';
+    const author = pet.checked ? 'Joselodos' : 'Stefan van der Walt';
+    const description = selected ? 'colored pencils' : 'blue ink';
+    image.src = base + (pet.checked ? 'spitz-' : '') + (selected ? 'pencil' : 'ink') + '.webp';
+    photo.src = base + (pet.checked ? 'spitz' : 'chelsea') + '.png';
+    image.alt = name + ' drawn in ' + description;
+    photo.alt = 'Original photo of ' + name;
+    $('sampleName').textContent = name;
+    $('sampleCredit').textContent = 'Photo by ' + author + ' · CC0';
     $('exampleCaption').textContent = selected ? 'Colored pencil drawing' : 'Pen drawing';
     $('mediumTitle').textContent = selected ? 'Photo to pencil' : 'Photo to ink';
-    $('mediumNote').textContent = selected
-      ? 'Build up color with 24 pencils, from a light first pass to the finest details.'
-      : note;
+    $('mediumNote').textContent = pet.checked
+      ? 'Start with one pet near the center. Fine strokes follow the fur and bring out the eyes.'
+      : selected
+        ? 'Build up color with 24 pencils, from a light first pass to the finest details.'
+        : note;
   }
   example();
+  pet.onchange = () => {
+    example();
+    const url = new URL(location.href);
+    if (pet.checked) url.searchParams.set('subject', 'animal');
+    else url.searchParams.delete('subject');
+    history.replaceState(history.state, '', url);
+  };
   for (const button of welcome)
     button.onclick = () => {
       selected = button.dataset.medium === 'pencil';
@@ -45,6 +64,9 @@ export function mediumPanel(change: (item: Options['instrument']) => void) {
     return bar;
   });
   return {
+    get subject(): Options['subject'] {
+      return pet.checked ? 'animal' : 'universal';
+    },
     get start(): Options['instrument'] {
       return selected ? pencil : 'ballpoint';
     },

@@ -1,3 +1,4 @@
+import { animalPortrait, furFrame } from './fur-frame.ts';
 import type { resolve } from './profiles.ts';
 import type { Region, Options } from './types.ts';
 import { blur, clamp, smooth, isolate, sample } from './focus.ts';
@@ -17,14 +18,21 @@ export function frameData(
   H: number,
   opts: ReturnType<typeof resolve>,
 ) {
-  let focus: Region | null = opts.scene ? null : isolate(data, W, H, opts);
-  if (opts.autoFrame && !opts.scene) focus = choose(data, W, H, focus);
+  const initial: Region | null = opts.scene ? null : isolate(data, W, H, opts);
+  let focus: Region | null = opts.autoFrame && !opts.scene ? choose(data, W, H, initial) : initial;
+  const prior = focus;
+  if (animalPortrait(opts)) focus = furFrame(data, W, H, opts, focus, initial);
+  // A newly accepted cut in ink uses the full scene for exposure and
+  // drawing. Apply the stencil once, at the end, in the same coordinates.
+  const stencil =
+    focus && focus !== prior && opts.instrument === 'ballpoint' && animalPortrait(opts) ? focus : null;
+  if (stencil) focus = null;
   let [x0, y0, x1, y1] = focus?.box ?? [0, 0, 1, 1];
   if (x1 <= x0 || y1 <= y0 || (x1 - x0) * (y1 - y0) < 0.025) {
     focus = null;
     [x0, y0, x1, y1] = [0, 0, 1, 1];
   }
-  if (!focus && opts.autoFrame && !opts.scene) y0 = topStrip(data, W, H);
+  if (!focus && !stencil && opts.autoFrame && !opts.scene) y0 = topStrip(data, W, H);
   const width = W * (x1 - x0),
     height = H * (y1 - y0);
   const z = opts.side / max(width, height);
@@ -47,7 +55,7 @@ export function frameData(
         mask[i] *=
           (1 - smooth((y / h - 0.73) / 0.25 + ((x / w - 0.5) * 2) ** 2 * 0.77)) *
           smooth(Math.min(x, w - 1 - x) / (0.07 * w));
-      } else if (focus) {
+      } else if (focus && !focus.shaped) {
         const tail = smooth((y / h - 0.52) / 0.43);
         const dx = (x / w - 0.5) * 2;
         mask[i] *= 1 - tail * smooth((abs(dx) - 0.33) / 0.5);
@@ -63,6 +71,7 @@ export function frameData(
       if (!focus || focus.bust) raw[i] -= warm[i] * clamp((rg - 1.73 * gb - 8) / 32) * 13;
       if (mask[i] > 0.5) hist[round(raw[i])]++;
     }
+  const shadow = (focus || stencil) && animalPortrait(opts) ? Uint8ClampedArray.from(raw) : undefined;
   const paper = percentile(hist, 0.982),
     black = percentile(hist, 0.012);
   const range = max(90, paper - black);
@@ -73,6 +82,9 @@ export function frameData(
     n,
     mask,
     raw,
+    shadow,
+    stencil,
+    broad: !!(focus?.broad || stencil?.broad),
     warm: blur(warm, w, h, 7),
     bust: !!focus?.bust,
     isolated: !!focus && !focus.bust,

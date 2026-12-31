@@ -221,7 +221,7 @@ function startSeries(files: File[] = []) {
   if (locked || document.querySelector('dialog[open]')) return;
   const studio = working();
   const state = studio ? currentState() : studioStart();
-  if (!studio) state.settings.instrument = media.start;
+  if (!studio) Object.assign(state.settings, { instrument: media.start, subject: media.subject });
   seriesDialog(state, studio, files, download);
 }
 $('startSeries').onclick = $('studioSeries').onclick = () => startSeries();
@@ -358,7 +358,12 @@ function reset(newPhoto = false, workingBeforeOpen = false) {
   balance.set();
   adjustments.set([]);
   const medium = !newPhoto || workingBeforeOpen ? settings.instrument : media.start;
-  settings = { ...defaults, instrument: medium === 'colored pencil' ? medium : defaults.instrument };
+  const subject = newPhoto && !workingBeforeOpen ? media.subject : defaults.subject;
+  settings = {
+    ...defaults,
+    subject,
+    instrument: medium === 'colored pencil' ? medium : defaults.instrument,
+  };
   color = 'blue';
   for (const [id] of ranges) {
     $(id).value = '100';
@@ -611,9 +616,18 @@ function preview(previous?: Sketch) {
   }
   for (const el of layerInputs)
     if (
-      ['Base', 'Color', 'Glaze', 'Edges', 'Strands', 'Flyaways', 'Midtones', 'Spokes'].includes(
-        el.value,
-      )
+      [
+        'Base',
+        'Color',
+        'Glaze',
+        'Edges',
+        'Strands',
+        'Flyaways',
+        'Midtones',
+        'Coat',
+        'Accents',
+        'Spokes',
+      ].includes(el.value)
     )
       el.parentElement!.hidden = !passes.some((layer) => layer.name === el.value);
   $('inspectEdges').hidden = !edgeCount || hiddenLayers.includes('Edges');
@@ -678,8 +692,14 @@ function preview(previous?: Sketch) {
       : 'Horizon near ' +
         Math.round(art.seascape.level * 100) +
         '% of the photo height. Check distant details.';
+  const portraitPass = passes.some((layer) => layer.name === 'Coat');
+  const strandTip = portraitPass
+    ? 'Coat and Accents are in Drawing layers. Check the ears, nose and eyes before saving.'
+    : settings.subject === 'animal' && settings.autoFrame && !art.isolated
+      ? 'Kept the full photo. Try Portrait and adjust focus if needed.'
+      : 'Follow the direction of the fur or hair.';
   $('coatInfo').textContent = !settings.coat
-    ? 'Follow the direction of the fur or hair.'
+    ? strandTip
     : fibers
       ? fibers.toLocaleString('en') + ' added strokes. Adjust them in Drawing layers.'
       : 'No reliable strands found. Kept the original lines.';
@@ -1046,10 +1066,19 @@ window.addEventListener('resize', () => {
 
 $('try').onclick = async () => {
   const img = $('examplePhoto');
-  await img.decode();
+  const source = img.src;
+  try {
+    await img.decode();
+  } catch {
+    if (img.src === source) notice('Could not open that sample. Try choosing a photo.');
+    return;
+  }
+  if (source !== img.src || working()) return;
+  const file = media.subject === 'animal' ? 'Spitz.png' : 'Chelsea.png';
   const c = document.createElement('canvas');
   c.width = img.naturalWidth;
   c.height = img.naturalHeight;
   c.getContext('2d')!.drawImage(img, 0, 0);
-  await openFile(new File([await raster(c)], 'Chelsea.png', { type: 'image/png' }));
+  const png = await raster(c);
+  if (source === img.src && !working()) await openFile(new File([png], file, { type: 'image/png' }));
 };

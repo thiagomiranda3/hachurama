@@ -34,6 +34,8 @@ export interface Region {
   mask: Float32Array;
   box: number[];
   bust?: boolean;
+  shaped?: boolean;
+  broad?: boolean;
 }
 export interface Sketch {
   nib?: Nib;

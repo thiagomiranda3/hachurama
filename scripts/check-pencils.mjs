@@ -25,22 +25,24 @@ export async function checkPencils(page, site, ready, digest, save) {
   assert.ok(await page.isHidden('#colors'));
   assert.ok(await page.isHidden('#natural'));
   // Compare coarse cells to allow for browser rasterization and lossy WebP.
-  const delta = await page.evaluate(async () => {
-    const sample = document.querySelector('#exampleAuto');
-    await sample.decode();
-    const c = document.createElement('canvas');
-    c.width = 48;
-    c.height = 32;
-    const ctx = c.getContext('2d');
-    ctx.imageSmoothingQuality = 'high';
-    const grid = (el) => {
-      ctx.drawImage(el, 0, 0, 48, 32);
-      return ctx.getImageData(0, 0, 48, 32).data;
-    };
-    const a = grid(sample),
-      b = grid(document.querySelector('#picture'));
-    return a.reduce((n, v, i) => n + Math.abs(v - b[i]), 0) / (48 * 32 * 3);
-  });
+  const previewError = () =>
+    page.evaluate(async () => {
+      const sample = document.querySelector('#exampleAuto');
+      await sample.decode();
+      const c = document.createElement('canvas');
+      c.width = 48;
+      c.height = 32;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingQuality = 'high';
+      const grid = (el) => {
+        ctx.drawImage(el, 0, 0, 48, 32);
+        return ctx.getImageData(0, 0, 48, 32).data;
+      };
+      const a = grid(sample),
+        b = grid(document.querySelector('#picture'));
+      return a.reduce((n, v, i) => n + Math.abs(v - b[i]), 0) / (48 * 32 * 3);
+    });
+  const delta = await previewError();
   assert.ok(delta < 7, 'The preview should show the automatic result. Error ' + delta);
   await page.setViewportSize({ width: 1350, height: 840 });
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -96,6 +98,51 @@ export async function checkPencils(page, site, ready, digest, save) {
   await ready();
   assert.ok(await page.isHidden('#pencilBox'));
   await page.setViewportSize({ width: 375, height: 812 });
+  url.searchParams.set('subject', 'animal');
+  await page.goto(url.href);
+  assert.ok(await page.isChecked('#petPortrait'));
+  await page.uncheck('#petPortrait');
+  assert.ok(!new URL(page.url()).searchParams.has('subject'));
+  await page.check('#petPortrait');
+  await page.locator('#exampleAuto').evaluate((el) => el.decode());
+  assert.match(await page.getAttribute('#examplePhoto', 'src'), /spitz\.png$/);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  if (process.env.SHOT)
+    await page.screenshot({ path: process.env.SHOT + '.pet-mobile.png', fullPage: true });
+  await page.click('#startSeries');
+  assert.equal(await page.inputValue('#seriesSubject'), 'animal');
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1350, height: 840 });
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '.pet.png' });
+  await page.click('#try');
+  await ready();
+  assert.equal(await page.inputValue('#subject'), 'animal');
+  const difference = await previewError();
+  assert.ok(difference < 7, 'Pet preview differs by ' + difference);
+  assert.match(await page.textContent('#coatInfo'), /Coat and Accents/);
+  await page.locator('#layerPanel').evaluate((el) => (el.open = true));
+  const fur = page.locator('#layerList input[value="Coat"]');
+  const full = await digest();
+  await fur.uncheck();
+  assert.notEqual(await digest(), full);
+  assert.deepEqual(JSON.parse(await save('parameters')).hidden, ['Coat']);
+  await fur.check();
+  assert.equal(await digest(), full);
+  await page.selectOption('#quality', 'draft');
+  await ready();
+  const dog = String(await save('svg'));
+  assert.ok(dog.includes('<g id="Coat">') && dog.includes('<g id="Accents">'));
+  await page.click(choice('studio', 'ink'));
+  await ready();
+  assert.ok(await fur.isVisible());
+  await page.click('#scenes [data-scene="1"]');
+  await ready();
+  assert.ok(await fur.isHidden());
+  await page.setViewportSize({ width: 375, height: 812 });
+  console.log(
+    'Animal sample, series, optional layers, SVG and full photo passed. Preview error',
+    difference.toFixed(2),
+  );
   console.log(
     'Colored pencil preview, tools, layers, SVG, settings and replay passed. Preview error',
     delta.toFixed(2),

@@ -1,6 +1,6 @@
 {
   "name": "hachurama",
-  "version": "3.35.0",
+  "version": "3.36.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -24,6 +24,7 @@
     "scans": "node lab/fetch.mjs --scans && node lab/scan-study.mjs",
     "ink": "node lab/fetch.mjs --marks && node lab/measure-ink.mjs",
     "pencils": "node lab/check-pencils.mjs",
+    "fur:sample": "node lab/fur-sample.mjs",
     "pencil:sample": "node lab/pencil-sample.mjs",
     "swatches": "node lab/swatches.mjs",
     "filters": "node lab/filters.mjs",

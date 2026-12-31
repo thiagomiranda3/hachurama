@@ -8,7 +8,7 @@ const suggestions: Record<Subject, string> = {
   person:
     'For one front-facing face, try Preserve expression. If a closed lip looks white, try Light color shading separately. Check the eyelids, catchlights and lips in Compare details.',
   animal:
-    'Try Fur and hair detail for a coat. Raise Quiet background slowly in Full photo. Check the ears, muzzle and eyes before saving.',
+    'Try a centered portrait in Ballpoint or Colored pencil. Check the muzzle, ears and eyes. Use Full photo for a whole animal, a group or a wider scene.',
   landscape:
     'Use Full photo to try Breaking waves near foam. With a level horizon, try Sea and sky for the open water.',
   vehicle:
