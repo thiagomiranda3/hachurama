@@ -408,6 +408,7 @@ export function draw(
       : [];
     if (face && original) preserve(result, original, face, w, h, edge, fine, mid);
     const sketch: Sketch = {
+      protectedFace: protect ? face : undefined,
       expressionConfidence: face?.confidence,
       subject: opts.subject,
       iterations,

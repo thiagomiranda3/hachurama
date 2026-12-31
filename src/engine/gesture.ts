@@ -1,5 +1,6 @@
 import { features, traceStats, type Statistics, type Quantiles } from './traces.ts';
-import { blur, clamp } from './focus.ts';
+import type { Face } from './expression.ts';
+import { blur, clamp, smooth } from './focus.ts';
 import type { Sketch } from './types.ts';
 
 export type Gesture = {
@@ -127,8 +128,36 @@ export function measureStrength(
     ...(detailed ? { stats: traceStats(strength, w, h, widths, samples), samples: 1 } : {}),
   };
 }
-export function applyGesture(base: Sketch, gesture?: Gesture) {
-  if (!gesture) return base;
+// Bound the whole cubic, including controls. A long stroke that reaches into a
+// protected feature must not grow thicker just because its midpoint lies outside.
+function penWeight(points: Float32Array, i: number, face: Face) {
+  const { left, right, mouth } = face;
+  const d = right.x - left.x;
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity;
+  for (let j = i; j < i + 8; j += 2) {
+    x0 = Math.min(x0, points[j]);
+    x1 = Math.max(x1, points[j]);
+    y0 = Math.min(y0, points[j + 1]);
+    y1 = Math.max(y1, points[j + 1]);
+  }
+  // Measure the gap to a band across eyes, brows and lips. Ease the profile
+  // back in over half an eye separation at the hair and jaw.
+  const across = Math.max(
+    left.x - x1,
+    x0 - right.x,
+    Math.abs(mouth.x - (x0 + x1) * 0.5) - (x1 - x0) * 0.5 - 0.4 * d,
+    0,
+  );
+  const down = Math.max(Math.min(left.y, right.y) - y1, y0 - mouth.y, 0);
+  return smooth((Math.hypot(across, down) / d - 0.46) / 0.54);
+}
+
+export function applyGesture(base: Sketch, gesture?: Gesture, amount = 100) {
+  if (!gesture || amount <= 0 || base.protectedFace === null) return base;
+  const mix = clamp(amount / 100);
   const points = base.points.slice();
   const stats = gesture.stats;
   const frequency = stats ? 0.6 + clamp(stats.length[1] / 48) : 1;
@@ -149,6 +178,11 @@ export function applyGesture(base: Sketch, gesture?: Gesture) {
     }
     points[i + 8] *= gesture.width * (1 + alignment * 0.18 * gesture.slant);
     points[i + 9] = clamp(points[i + 9] * gesture.pressure * (1 + shift * 0.26 * gesture.variation));
+    const weight = base.protectedFace ? mix * penWeight(points, i, base.protectedFace) : mix;
+    if (weight < 1) {
+      for (const k of [i + 8, i + 9])
+        points[k] = base.points[k] + weight * (points[k] - base.points[k]);
+    }
   }
   return { ...base, points };
 }

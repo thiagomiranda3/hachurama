@@ -220,7 +220,7 @@
         <details id="samplePen">
           <summary>Sample a pen</summary>
           <p>
-            Choose up to 12 drawings made with the same pen. Recipes include measurements only. Your
+            Choose up to 12 drawings made with the same pen. Only measurements describe the pen. Your
             scans stay on this device.
           </p>
           <label class="inline"
@@ -235,8 +235,23 @@
               hidden
               accept="image/png,image/jpeg,image/webp"
             /><button class="outline" id="chooseScan">Choose drawings</button
-            ><button id="removeScan" class="outline" disabled>Remove</button
-            ><output id="penInfo"></output>
+            ><input type="file" hidden id="penFile" accept="application/json,.json" />
+            <button id="loadPen" class="outline">Load pen</button>
+            <button id="savePen" class="outline" disabled>Save pen</button>
+            <button id="removeScan" class="text" disabled>Remove</button>
+          </div>
+          <div id="penTools" hidden>
+            <output id="penInfo"></output>
+            <label class="row" for="penAmount"
+              >Pen influence <output id="amountValue">100%</output></label
+            >
+            <input type="range" min="0" max="100" value="100" step="1" id="penAmount" />
+            <small>Set to 0% to see the original strokes.</small>
+            <small id="penProtection" role="status"></small>
+            <label class="inline"
+              ><input id="keepPen" type="checkbox" /> Keep this pen for new photos in this tab</label
+            >
+            <small>Save pen writes only measurements and influence to a local JSON file.</small>
           </div>
           <details id="measurements" hidden>
             <summary>Line measurements</summary>

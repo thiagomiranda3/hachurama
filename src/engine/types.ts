@@ -1,3 +1,4 @@
+import type { Face } from './expression.ts';
 import type { Nib } from './nib.ts';
 import type { ResponseWeights } from './surface-field.ts';
 import type { Controls, Subject } from './profiles.ts';
@@ -36,6 +37,9 @@ export interface Sketch {
   subject: Subject;
   materialUse?: ResponseWeights;
   materialConfidence?: number;
+  // Internal drawing-space geometry for selective pen application. A null
+  // result means the requested protection could not be established.
+  protectedFace?: Face | null;
   expressionConfidence?: number;
   iterations: number[];
   layers: { name: string; end: number }[];

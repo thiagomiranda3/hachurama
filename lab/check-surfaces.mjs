@@ -1,4 +1,4 @@
-import { anchor, darkness, portraitWindows } from './anchors.mjs';
+import { anchor, darkness, portraitWindows, smileWindows } from './anchors.mjs';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -105,11 +105,7 @@ const features = {
     [255, 261, 100, 61],
     [146, 369, 181, 85],
   ],
-  brim: [
-    [151, 203, 68, 48],
-    [245, 201, 66, 50],
-    [170, 282, 120, 60],
-  ],
+  brim: smileWindows,
   lapel: [
     [187, 114, 65, 70],
     [263, 116, 56, 69],

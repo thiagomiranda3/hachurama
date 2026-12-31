@@ -1,3 +1,4 @@
+import { validAmount } from './engine/pen-file.ts';
 import { nibDescriptions } from './engine/nib.ts';
 import { penPanel } from './pens.ts';
 import { patch } from './engine/patch.ts';
@@ -185,7 +186,7 @@ async function openFile(file: File | undefined, asReference = false) {
     $('name').title = file.name;
     screen(true);
     show('results', 'auto');
-    reset();
+    reset(true);
   } catch (err) {
     URL.revokeObjectURL(url);
     notice(
@@ -290,8 +291,9 @@ for (const key of controls) {
   label.append(select);
   $('profiles').append(label);
 }
-function reset() {
-  pens.set();
+function reset(newPhoto = false) {
+  if (newPhoto) pens.newPhoto();
+  else pens.set();
   setLayers([]);
   adjustments.set([]);
   settings = { ...defaults };
@@ -303,7 +305,7 @@ function reset() {
   group('colors', 'color', color);
   render();
 }
-$('reset').onclick = reset;
+$('reset').onclick = () => reset();
 $('loadParams').onclick = () => $('recipe').click();
 $('recipe').onchange = async (e) => {
   const file = (e.currentTarget as HTMLInputElement).files?.[0];
@@ -311,9 +313,17 @@ $('recipe').onchange = async (e) => {
   if (!file) return;
   try {
     if (file.size > 65536) throw Error();
-    const { version, settings: p, edits = [], hidden = [], gesture } = JSON.parse(await file.text());
+    const {
+      version,
+      settings: p,
+      edits = [],
+      hidden = [],
+      gesture,
+      penAmount = 100,
+    } = JSON.parse(await file.text());
     const valid = (x: number, min: number, max: number) => Number.isFinite(x) && x >= min && x <= max;
     if (
+      !validAmount(penAmount) ||
       (gesture !== undefined && !validGesture(gesture)) ||
       (p?.natural !== undefined && typeof p.natural !== 'boolean') ||
       (p?.expression !== undefined && typeof p.expression !== 'boolean') ||
@@ -365,7 +375,7 @@ $('recipe').onchange = async (e) => {
       $(id).value = String(Math.round(settings[id] * 100));
       $(id + 'Value').textContent = $(id).value + '%';
     }
-    pens.set(gesture);
+    pens.set(gesture, penAmount);
     setLayers(hidden);
     adjustments.set(edits);
     color = p.color;
@@ -387,7 +397,7 @@ for (const b of buttons('colors'))
     group('colors', 'color', color);
     if (art) preview();
   };
-const pens = penPanel(render, notice);
+const pens = penPanel(render, notice, (blob) => download(blob, 'json', 'Pen'));
 let hiddenLayers: string[] = [];
 const layerInputs = layerNames.map((name) => {
   const label = document.createElement('label'),
@@ -411,7 +421,10 @@ function setLayers(hidden: string[]) {
   for (const el of layerInputs) el.checked = !hidden.includes(el.value);
 }
 function compose(base: Sketch) {
-  return visibleLayers(edit(applyGesture(base, pens.value), adjustments.get()), hiddenLayers);
+  return visibleLayers(
+    edit(applyGesture(base, pens.value, pens.amount), adjustments.get()),
+    hiddenLayers,
+  );
 }
 const adjustments = editor($('picture'), () => {
   if (last && art) {
@@ -471,6 +484,12 @@ function preview(previous?: Sketch) {
   if (!previous || $('position').value !== '1000' || !patch($('picture'), previous, art, 1850, color))
     paint($('picture'), art, 1850, color);
   replay(art, color);
+  $('penProtection').textContent =
+    art.protectedFace === null
+      ? 'Preserve expression paused this pen because the face is uncertain.'
+      : art.protectedFace
+        ? 'Preserve expression keeps this pen away from the eyes and mouth.'
+        : '';
   $('expressionInfo').textContent = !settings.expression
     ? 'For a single, front-facing portrait.'
     : art.expressionConfidence === undefined
@@ -704,6 +723,7 @@ async function save(ext: 'png' | 'svg' | 'json') {
   if (!art || locked || !input) return;
   const snapshot = art,
     gesture = pens.value,
+    penAmount = gesture ? pens.amount : undefined,
     hidden = hiddenLayers,
     edits = adjustments.get(),
     params = { ...settings, color },
@@ -728,6 +748,7 @@ async function save(ext: 'png' | 'svg' | 'json') {
       const meta = {
         version: 3,
         gesture,
+        penAmount,
         hidden,
         edits,
         original: [record.W, record.H],

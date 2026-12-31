@@ -392,3 +392,29 @@ Run `npm run scans` to reproduce the development study on [Couple](https://commo
 | Indian woman in wait | 0.928 | 0.920 | 0.917 | 0.993 |
 
 Threshold the registered clean and recovered ink at 0.12. The six captures averaged 0.9246 F1 and 0.9861 recall. Mean background darkness outside the original marks was 0.0025 over the full image. Absolute error summed over the page and divided by original ink mass was 0.1925. Inspect fine hatching on the jacket and the line below the chin. Repeated resampling spreads some lines. In both folded walking studies the width multiplier changed from 1.1375 to 1.3125. The proof is useful for comparison, but a straight-on scan at a consistent physical scale is preferable when available. A separate drawing and the artist's assessment are required for a claim about a personal style.
+
+## Reusable pen measurements · 2026-12-31
+
+Use the [three drawings above](#photographed-sheets--2026-12-31). Lock a profile on *Couple* before comparing any work to *Walking man* or *Indian woman in wait*. The holdouts are by the same artist as the first sheet. No coordinates, file names, image samples or drawing settings enter the pen file. The profile modifies stroke width and opacity. It leaves geometry, drawing order, layer and white recovery marks unchanged. The range interpolates from each unmodified mark to its fully adjusted value.
+
+```sh
+npm run references
+CASES=car,surf,stage,brim,spitz PROOF=1 npm run lab -- penproof
+# Inspect the proofs and their registered details before continuing.
+CASES=car,surf,stage,brim,spitz npm run lab -- penbase
+npm run transfer -- reports/*-penbase-*
+```
+
+Use a single output directory as the argument. Inspect the new `profile-*/` panels and `transfer.json` inside the comparison. All five unmodified PNGs must reproduce the Universal control byte for byte. The checker compares the control points of every cubic at all three settings. On the rendered drawings, rescale to a maximum side of 1,400 pixels and measure the apparent line statistics again. For each feature average absolute differences at the 10th, 50th and 90th percentiles over both reserved sheets, giving each photo equal weight. Also measure ink errors against the registered assisted drawings, which use a different pen.
+
+| Influence | Width error (px) | Darkness error | Mean ink | Assisted MAE |
+| ---: | ---: | ---: | ---: | ---: |
+| 0% | 0.333 | 0.4363 | 0.3163 | 0.0817 |
+| 50% | 0.533 | 0.4176 | 0.3692 | 0.1323 |
+| 100% | 0.533 | 0.4047 | 0.4142 | 0.1768 |
+
+All five moved closer in darkness at full influence. Width error increased on three. Median measured width was six pixels in the input and two in both reserved sheets. Different physical scales, repeated hatching and differences between the artist's drawings matter. On the car the building becomes obtrusive. The dog retains catchlights but needs better separation from the background. The sampled instrument remains optional. A preferred finish is useful evidence for choosing a pen. Claiming a match to an artist requires independent work by that artist and their assessment.
+
+The full-strength pen moved the center of ink in the smiling portrait's mouth by 1.110 registered pixels. The unprotected setting changed mass by more than 30% in all three windows. With **Person** and **Preserve expression**, bound all four control points of each curve and ease in the effect outside a band across the face. A failed location pauses the sampled pen. The guarded panels show the protected Person control, unrestricted Universal with the pen, and protected Person with the pen. Compare the first and third for the effect of the pen alone. The criterion remains under 0.5 pixel and 5% mass change per eye and mouth. The largest shift on the smile was 0.040 pixel with 0.122% mass change.
+
+Repeat `npm run transfer -- reports/*-safelids-*` on the portrait comparison above. The other three front views moved by at most 0.0028 pixel, with changes in mass below 0.018%. The eight ambiguous photos retained their entire Universal PNG. On an older recipe that combines a sampled pen with Preserve expression, the new guard also applies on replay. Uncheck Preserve expression to let the pen cover the whole image.

@@ -39,3 +39,9 @@ export const portraitWindows = {
     [49, 122, 58, 28],
   ],
 };
+
+export const smileWindows = [
+  [151, 203, 68, 48],
+  [245, 201, 66, 50],
+  [170, 282, 120, 60],
+];

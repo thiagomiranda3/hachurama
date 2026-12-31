@@ -1082,3 +1082,27 @@ summary {
   box-shadow: 0 2px 14px #0b124840;
   pointer-events: none;
 }
+
+#penTools {
+  margin-top: 14px;
+  padding: 13px 15px;
+  border-radius: 10px;
+  background: #f5f7fc;
+}
+#penInfo {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 11px;
+  color: var(--blue);
+}
+#penTools .inline {
+  margin-top: 12px;
+}
+#penTools small {
+  display: block;
+  margin-top: 3px;
+}
+#penTools input[type='range'] {
+  display: block;
+  margin: 4px 0;
+}

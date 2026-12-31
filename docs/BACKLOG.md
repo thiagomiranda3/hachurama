@@ -115,4 +115,4 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 
 - [x] Collect opt-in local scans and remove lighting, paper and camera effects. [Tested with two independent drawings under six simulated camera conditions](EXPERIMENTS.md#photographed-sheets--2026-12-31). Residual blur and paper grain can still change width estimates.
 - [x] Measure length, curvature, thickness, pressure, orientation, crossings, hatch regularity and tremor distributions.
-- [ ] Apply optional instrument and gesture statistics without transferring subject geometry. Require held-out comparisons and artist approval before claiming a match.
+- [x] Apply optional instrument and gesture statistics without transferring subject geometry. [Checked against two reserved drawings and five unrelated photos](EXPERIMENTS.md#reusable-pen-measurements--2026-12-31). A chosen pen is a preference. Require separate work and artist approval before claiming a match.

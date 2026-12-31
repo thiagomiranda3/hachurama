@@ -191,7 +191,33 @@ try {
   await page.waitForSelector('#removeScan:enabled');
   await page.click('#measurements summary');
   assert.equal(await page.locator('#penTable tbody tr').count(), 8);
+  const fullPen = await digest();
+  assert.notEqual(fullPen, pencil);
+  await page.fill('#penAmount', '0');
+  assert.equal(await digest(), pencil, 'Zero influence restores the previous drawing');
+  await page.fill('#penAmount', '65');
+  const mixedPen = await digest();
+  assert.notEqual(mixedPen, fullPen);
+  assert.notEqual(mixedPen, pencil);
+  const penFile = await save('savePen');
+  assert.deepEqual(Object.keys(JSON.parse(penFile)).sort(), ['amount', 'format', 'gesture', 'version']);
+  assert.equal(JSON.parse(penFile).amount, 65);
+  assert.doesNotMatch(penFile.toString(), /ink.webp|corners|crease|data:image|photo|edits|points/);
+  await page.click('#removeScan');
+  assert.equal(await digest(), pencil);
+  await page.setInputFiles('#penFile', {
+    name: 'test.json',
+    mimeType: 'application/json',
+    buffer: penFile,
+  });
+  await page.waitForSelector('#removeScan:enabled');
+  assert.equal(await digest(), mixedPen);
+  assert.equal(await page.inputValue('#penAmount'), '65');
+  await page.fill('#penAmount', '100');
+  assert.equal(await digest(), fullPen);
+  await page.fill('#penAmount', '65');
   const custom = await save('parameters');
+  assert.equal(JSON.parse(custom).penAmount, 65);
   assert.equal(JSON.parse(custom).gesture.samples, 2);
   assert.equal(JSON.parse(custom).gesture.stats.width.length, 3);
   assert.ok(!custom.includes('ink.webp'));
@@ -218,6 +244,8 @@ try {
   });
   await page.waitForSelector('#removeScan:enabled');
   await ready();
+  assert.equal(await page.inputValue('#penAmount'), '65');
+  assert.equal(await digest(), mixedPen, 'Recipe must restore the exact same pen influence');
   assert.ok(await page.isChecked('#surfaceLines'));
   assert.ok(await page.isChecked('#natural'));
   if (process.env.MEDIA) {
@@ -226,6 +254,23 @@ try {
   }
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '.work.png', fullPage: true });
   await page.setViewportSize({ width: 375, height: 812 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.check('#keepPen');
+  await page.setInputFiles('#photo', 'public/chelsea.png');
+  await page.waitForFunction(() => document.querySelector('#quality').value === 'normal');
+  await ready();
+  assert.equal(await page.inputValue('#penAmount'), '65');
+  assert.ok(await page.isChecked('#keepPen'));
+  assert.deepEqual(JSON.parse(await save('parameters')).gesture, JSON.parse(penFile).gesture);
+  await page.selectOption('#subject', 'person');
+  await page.check('#expression');
+  await ready();
+  assert.match(await page.textContent('#penProtection'), /paused/);
+  assert.equal(await digest(), final, 'A strong pen must not alter an uncertain protected face');
+  await page.click('#reset');
+  await ready();
+  assert.ok(await page.isHidden('#penTools'));
+  assert.ok(!(await page.isChecked('#keepPen')));
   await page.click('#viewModes [data-show="both"]');
   for (const selector of ['#workPanel', '#example']) {
     await page.waitForSelector(selector);
