@@ -1,0 +1,521 @@
+import { paint, svg, type Color } from './engine/render.ts';
+import type { Options, Sketch, Request, Response } from './engine/types.ts';
+import DrawingWorker from './engine/worker.ts?worker&inline';
+type Photo = Pick<Request, 'pixels' | 'w' | 'h'> & {
+  url: string;
+  W: number;
+  H: number;
+  name: string;
+  base: string;
+};
+type ElementFor<K extends string> = K extends
+  'photo' | 'reference' | 'recipe' | 'reach' | 'ink' | 'detail' | 'length'
+  ? HTMLInputElement
+  : K extends 'thumb' | 'original' | 'focusImg' | 'large' | 'examplePhoto' | 'exampleAuto'
+    ? HTMLImageElement
+    : K extends 'focusDialog' | 'zoom'
+      ? HTMLDialogElement
+      : K extends 'picture'
+        ? HTMLCanvasElement
+        : K extends 'png' | 'svg' | 'parameters' | 'less' | 'more'
+          ? HTMLButtonElement
+          : K extends `${string}Value`
+            ? HTMLOutputElement
+            : HTMLElement;
+function $<K extends string>(id: K): ElementFor<K> {
+  const el = document.getElementById(id);
+  if (!el) throw Error('Missing element ' + id);
+  return el as ElementFor<K>;
+}
+const buttons = (id: string) => $(id).querySelectorAll('button');
+const defaults: Options = {
+  cx: 0.5,
+  cy: 0.5,
+  reach: 1,
+  ink: 1,
+  length: 1,
+  detail: 1,
+  scene: false,
+  autoFrame: true,
+  seed: 928371,
+};
+let settings = { ...defaults },
+  color: Color = 'blue',
+  art: Sketch | null = null,
+  input: Photo | null = null,
+  attached: { url: string } | null = null;
+let worker: Worker | undefined,
+  timer: number,
+  noticeTimer: number,
+  readId = 0,
+  attachmentId = 0,
+  locked = false;
+const working = () => !$('tools').hidden;
+const group = (id: string, key: string, value: string | number) =>
+  $(id)
+    .querySelectorAll('button')
+    .forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[key] === String(value))));
+function notice(message: string) {
+  clearTimeout(noticeTimer);
+  $('alert').textContent = message;
+  $('alert').hidden = false;
+  noticeTimer = setTimeout(() => ($('alert').hidden = true), 5000);
+}
+function screen(active: boolean) {
+  $('welcome').hidden = $('example').hidden = active;
+  $('tools').hidden = $('workPanel').hidden = !active;
+  $('home').hidden = !input;
+  $('home').textContent = active ? 'View example' : 'Back to drawing';
+}
+function show(id: string, mode: string) {
+  const work = id === 'results';
+  const container = $(id);
+  group(work ? 'viewModes' : 'exampleModes', 'show', mode);
+  container.classList.toggle('single', mode !== 'both');
+  (container.children[0] as HTMLElement).hidden = mode === 'ref';
+  (container.children[1] as HTMLElement).hidden = mode === 'auto';
+}
+for (const [id, target] of [
+  ['exampleModes', 'demo'],
+  ['viewModes', 'results'],
+]) {
+  for (const button of buttons(id)) button.onclick = () => show(target, button.dataset.show!);
+}
+$('home').onclick = () => screen(!working());
+$('choose').onclick = $('replace').onclick = () => $('photo').click();
+$('attach').onclick = () => $('reference').click();
+function syncRef() {
+  if (!input) return;
+  $('original').src = (attached || input).url;
+  $('original').alt = $('refLabel').textContent = attached ? 'Reference drawing' : 'Original photo';
+  $('viewModes').children[1].textContent = attached ? 'Reference' : 'Original';
+  $('restorePhoto').hidden = !attached;
+  $('attach').textContent = attached ? 'Change reference' : '+ Compare with a reference drawing';
+}
+function forget() {
+  attachmentId++;
+  if (attached) URL.revokeObjectURL(attached.url);
+  attached = null;
+}
+$('restorePhoto').onclick = () => {
+  forget();
+  syncRef();
+  show('results', 'both');
+};
+async function openFile(file: File | undefined, asReference = false) {
+  if (!file) return;
+  if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+    notice('Choose a JPG, PNG or WebP photo.');
+    return;
+  }
+  const url = URL.createObjectURL(file);
+  const id = asReference ? ++attachmentId : ++readId;
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    if (id !== (asReference ? attachmentId : readId)) {
+      URL.revokeObjectURL(url);
+      return;
+    }
+    const W = img.naturalWidth,
+      H = img.naturalHeight;
+    if (Math.min(W, H) < 12) throw Error('Choose a larger photo.');
+    if (asReference) {
+      forget();
+      attached = { url };
+      syncRef();
+      show('results', 'both');
+      return;
+    }
+    const c = document.createElement('canvas');
+    const scale = Math.min(1, 2048 / Math.max(W, H));
+    c.width = Math.round(W * scale);
+    c.height = Math.round(H * scale);
+    if (Math.min(c.width, c.height) < 12)
+      throw Error('Please crop this very narrow image before importing it.');
+    const ctx = c.getContext('2d', { alpha: false, willReadFrequently: true });
+    if (!ctx) throw Error('Canvas unavailable');
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    const pixels = ctx.getImageData(0, 0, c.width, c.height).data;
+    if (input) URL.revokeObjectURL(input.url);
+    input = {
+      pixels,
+      w: c.width,
+      h: c.height,
+      url,
+      W,
+      H,
+      name: file.name,
+      base: file.name.replace(/\.[^.]+$/, '') || 'photo',
+    };
+    forget();
+    syncRef();
+    $('thumb').src = $('focusImg').src = url;
+    $('name').textContent = file.name;
+    $('name').title = file.name;
+    screen(true);
+    show('results', 'auto');
+    reset();
+  } catch (err) {
+    URL.revokeObjectURL(url);
+    notice(
+      err instanceof Error && err.name === 'Error'
+        ? err.message
+        : 'Could not decode that image. Try another JPG, PNG or WebP.',
+    );
+  }
+}
+for (const id of ['photo', 'reference'] as const)
+  $(id).onchange = (e) => {
+    const file = (e.currentTarget as HTMLInputElement).files?.[0];
+    (e.currentTarget as HTMLInputElement).value = '';
+    openFile(file, id === 'reference');
+  };
+window.addEventListener('paste', (e) => {
+  if (document.querySelector('dialog[open]')) return;
+  const file = e.clipboardData?.files[0];
+  if (file) {
+    e.preventDefault();
+    openFile(file);
+  }
+});
+for (const event of ['dragenter', 'dragover'])
+  window.addEventListener(event, (e) => {
+    e.preventDefault();
+    if (!document.querySelector('dialog[open]')) $('drag').hidden = false;
+  });
+window.addEventListener('dragleave', (e) => {
+  if (!e.relatedTarget) $('drag').hidden = true;
+});
+window.addEventListener('drop', (e) => {
+  e.preventDefault();
+  $('drag').hidden = true;
+  if (!document.querySelector('dialog[open]')) openFile(e.dataTransfer?.files[0]);
+});
+const ranges: ReadonlyArray<['ink' | 'detail' | 'length', string, number, number]> = [
+  ['ink', 'Ink density', 45, 150],
+  ['detail', 'Detail', 35, 185],
+  ['length', 'Stroke length', 45, 165],
+];
+for (const [id, label, lo, hi] of ranges) {
+  const group = document.createElement('div');
+  group.innerHTML =
+    '<label class="row" for="' +
+    id +
+    '">' +
+    label +
+    '<output id="' +
+    id +
+    'Value"></output></label><input id="' +
+    id +
+    '" type="range" min="' +
+    lo +
+    '" max="' +
+    hi +
+    '" value="100">';
+  $('sliders').append(group);
+  $(id).oninput = () => {
+    settings[id] = Number($(id).value) / 100;
+    $(id + 'Value').textContent = $(id).value + '%';
+    render(360);
+  };
+}
+function reset() {
+  settings = { ...defaults };
+  color = 'blue';
+  for (const [id] of ranges) {
+    $(id).value = '100';
+    $(id + 'Value').textContent = '100%';
+  }
+  group('colors', 'color', color);
+  render();
+}
+$('reset').onclick = reset;
+$('loadParams').onclick = () => $('recipe').click();
+$('recipe').onchange = async (e) => {
+  const file = (e.currentTarget as HTMLInputElement).files?.[0];
+  (e.currentTarget as HTMLInputElement).value = '';
+  if (!file) return;
+  try {
+    if (file.size > 32768) throw Error();
+    const { version, settings: p } = JSON.parse(await file.text());
+    const valid = (x: number, min: number, max: number) => Number.isFinite(x) && x >= min && x <= max;
+    if (
+      ![1, 2].includes(version) ||
+      (version === 2 && typeof p?.autoFrame !== 'boolean') ||
+      !p ||
+      !valid(p.cx, 0.02, 0.98) ||
+      !valid(p.cy, 0.02, 0.98) ||
+      !valid(p.reach, 0.55, 1.5) ||
+      !['blue', 'black', 'sepia'].includes(p.color) ||
+      typeof p.scene !== 'boolean' ||
+      p.seed !== defaults.seed ||
+      !ranges.every(([id, , lo, hi]) => valid(p[id], lo / 100, hi / 100))
+    )
+      throw Error();
+    settings = {
+      ...defaults,
+      cx: p.cx,
+      cy: p.cy,
+      reach: p.reach,
+      ink: p.ink,
+      length: p.length,
+      detail: p.detail,
+      scene: p.scene,
+      autoFrame: p.autoFrame,
+      seed: p.seed,
+    };
+    if (version === 1) settings.autoFrame = false;
+    for (const [id] of ranges) {
+      $(id).value = String(Math.round(settings[id] * 100));
+      $(id + 'Value').textContent = $(id).value + '%';
+    }
+    color = p.color;
+    group('colors', 'color', color);
+    render();
+  } catch {
+    notice('Choose a Hachurama settings JSON file.');
+  }
+};
+for (const b of buttons('scenes'))
+  b.onclick = () => {
+    settings.autoFrame = b.dataset.scene === '2';
+    settings.scene = b.dataset.scene === '1';
+    render();
+  };
+for (const b of buttons('colors'))
+  b.onclick = () => {
+    color = b.dataset.color as Color;
+    group('colors', 'color', color);
+    if (art) preview();
+  };
+function exporting(on: boolean) {
+  locked = on;
+  for (const id of ['png', 'svg', 'parameters'] as const) $(id).disabled = on || !art;
+}
+function preview() {
+  if (!art) return;
+  paint($('picture'), art, 1850, color);
+  $('stats').textContent =
+    art.count.toLocaleString('en') + ' strokes · ' + (art.isolated ? 'Portrait' : 'Full photo');
+  const ratio = 4800 / Math.max(art.w, art.h);
+  $('metadata').textContent =
+    'PNG ' + Math.round(art.w * ratio) + ' × ' + Math.round(art.h * ratio) + ' px · vector SVG';
+}
+function render(delay = 0) {
+  clearTimeout(timer);
+  worker?.terminate();
+  group('scenes', 'scene', settings.autoFrame ? 2 : settings.scene ? 1 : 0);
+  $('focus').hidden = settings.scene;
+  $('stats').textContent = 'Drawing…';
+  $('stage').textContent = 'Preparing photo';
+  $('busy').hidden = false;
+  $('metadata').textContent = '';
+  art = null;
+  exporting(false);
+  const fail = (message: string) => {
+    $('busy').hidden = true;
+    $('stats').textContent = 'Try a different photo or framing.';
+    $('picture').width = 1;
+    notice(message);
+    worker?.terminate();
+  };
+  timer = setTimeout(() => {
+    try {
+      worker = new DrawingWorker();
+      worker.onmessage = ({ data }: MessageEvent<Response>) => {
+        if ('stage' in data) {
+          $('stage').textContent = data.stage;
+          return;
+        }
+        if ('error' in data) {
+          fail(data.error);
+          return;
+        }
+        art = data.art;
+        worker?.terminate();
+        try {
+          preview();
+        } catch {
+          fail('Could not display the drawing.');
+          return;
+        }
+        $('busy').hidden = true;
+        exporting(false);
+        if (!settings.autoFrame && !settings.scene && !art.isolated)
+          notice('Showing the full photo. Try a different focus point.');
+      };
+      worker.onerror = () => fail('Could not draw this image. Try a smaller photo.');
+      if (!input) return;
+      const { pixels, w, h } = input;
+      worker.postMessage({ pixels, w, h, options: settings });
+    } catch {
+      fail('Could not start the drawing worker. Try a different browser.');
+    }
+  }, delay);
+}
+let center = { cx: 0.5, cy: 0.5 };
+function pin() {
+  $('pin').style.left = center.cx * 100 + '%';
+  $('pin').style.top = center.cy * 100 + '%';
+  $('reachValue').value = $('reach').value + '%';
+}
+$('focus').onclick = () => {
+  center = { cx: settings.cx, cy: settings.cy };
+  $('reach').value = String(Math.round(settings.reach * 100));
+  pin();
+  $('focusDialog').showModal();
+};
+$('reach').oninput = pin;
+const coord = (x: number) => Math.max(0.02, Math.min(0.98, x));
+function pick(e: PointerEvent) {
+  const box = $('focusImg').getBoundingClientRect();
+  center = {
+    cx: coord((e.clientX - box.left) / box.width),
+    cy: coord((e.clientY - box.top) / box.height),
+  };
+  pin();
+}
+$('focusArea').onpointerdown = (e) => {
+  $('focusArea').setPointerCapture(e.pointerId);
+  pick(e);
+};
+$('focusArea').onpointermove = (e) => {
+  if ($('focusArea').hasPointerCapture(e.pointerId)) pick(e);
+};
+$('focusArea').onkeydown = (e) => {
+  if (!e.key.startsWith('Arrow')) return;
+  e.preventDefault();
+  center.cx = coord(
+    center.cx + 0.015 * (Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft')),
+  );
+  center.cy = coord(center.cy + 0.015 * (Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp')));
+  pin();
+};
+$('center').onclick = () => {
+  center = { cx: 0.5, cy: 0.5 };
+  $('reach').value = '100';
+  pin();
+};
+$('apply').onclick = () => {
+  Object.assign(settings, center, { autoFrame: false, reach: Number($('reach').value) / 100 });
+  $('focusDialog').close();
+  show('results', 'auto');
+  render();
+};
+function download(blob: Blob, ext: string, base: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = base + ' - Hachurama.' + ext;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+function raster(canvas: HTMLCanvasElement) {
+  return new Promise<Blob>((resolve, reject) =>
+    canvas.toBlob((b) => (b ? resolve(b) : reject(Error('PNG'))), 'image/png'),
+  );
+}
+async function save(ext: 'png' | 'svg' | 'json') {
+  if (!art || locked || !input) return;
+  const snapshot = art,
+    params = { ...settings, color },
+    record = input;
+  exporting(true);
+  const b = $(ext === 'json' ? 'parameters' : ext),
+    label = b.innerHTML;
+  b.textContent = 'Saving…';
+  try {
+    await new Promise((resolve) => setTimeout(resolve, 35));
+    let blob;
+    if (ext === 'png') {
+      const c = document.createElement('canvas');
+      paint(c, snapshot, 4800, params.color);
+      blob = await raster(c);
+      c.width = c.height = 1;
+    } else if (ext === 'svg') blob = new Blob([svg(snapshot, params.color)], { type: 'image/svg+xml' });
+    else {
+      const meta = {
+        version: 2,
+        photo: record.name,
+        original: [record.W, record.H],
+        analysis: [record.w, record.h],
+        settings: params,
+        isolated: snapshot.isolated,
+        box: snapshot.box,
+        strokes: snapshot.count,
+      };
+      blob = new Blob([JSON.stringify(meta, null, 2)], { type: 'application/json' });
+    }
+    download(blob, ext, record.base);
+  } catch {
+    notice('Export failed. Try another format.');
+  } finally {
+    b.innerHTML = label;
+    exporting(false);
+  }
+}
+$('png').onclick = () => save('png');
+$('svg').onclick = () => save('svg');
+$('parameters').onclick = () => save('json');
+for (const dialog of document.querySelectorAll('dialog')) {
+  dialog.querySelector<HTMLButtonElement>('.close')!.onclick = () => dialog.close();
+  dialog.addEventListener('click', (e) => {
+    const rect = dialog.getBoundingClientRect();
+    if (
+      e.target === dialog &&
+      (e.clientX < rect.left ||
+        e.clientX > rect.right ||
+        e.clientY < rect.top ||
+        e.clientY > rect.bottom)
+    )
+      dialog.close();
+  });
+}
+let zoom = 1;
+function resizeZoom(value: number) {
+  const c = $('zoomBody'),
+    img = $('large');
+  const rx = (c.scrollLeft + c.clientWidth / 2) / Math.max(c.scrollWidth, 1),
+    ry = (c.scrollTop + c.clientHeight / 2) / Math.max(c.scrollHeight, 1);
+  zoom = Math.max(1, Math.min(6, value));
+  const scale = zoom * Math.min(c.clientWidth / img.naturalWidth, c.clientHeight / img.naturalHeight);
+  img.style.width = img.naturalWidth * scale + 'px';
+  img.style.height = img.naturalHeight * scale + 'px';
+  c.scrollLeft = c.scrollWidth * rx - c.clientWidth / 2;
+  c.scrollTop = c.scrollHeight * ry - c.clientHeight / 2;
+  $('less').disabled = zoom <= 1;
+  $('more').disabled = zoom >= 6;
+}
+for (const b of document.querySelectorAll<HTMLButtonElement>('[data-zoom]'))
+  b.onclick = async () => {
+    const src = $(b.dataset.zoom!) as HTMLCanvasElement | HTMLImageElement;
+    if (src === $('picture') && !art) return;
+    const large = $('large');
+    large.src = src instanceof HTMLCanvasElement ? src.toDataURL() : src.src;
+    await large.decode();
+    $('zoom').showModal();
+    resizeZoom(1);
+  };
+$('more').onclick = () => resizeZoom(zoom * 1.5);
+$('less').onclick = () => resizeZoom(zoom / 1.5);
+$('large').onclick = () => resizeZoom(zoom === 1 ? 2 : 1);
+window.addEventListener('resize', () => {
+  if ($('zoom').open) resizeZoom(zoom);
+});
+
+$('try').onclick = async () => {
+  const img = $('examplePhoto');
+  await img.decode();
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  c.getContext('2d')!.drawImage(img, 0, 0);
+  await openFile(new File([await raster(c)], 'Chelsea.png', { type: 'image/png' }));
+};

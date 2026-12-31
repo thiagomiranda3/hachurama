@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'self' 'unsafe-inline'; script-src 'self' blob:; img-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Hachurama · Pen & ink studio</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <link rel="icon" href="/icon.svg" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="display: none" aria-hidden="true">
+      <defs>
+        <symbol id="up" viewBox="0 0 24 24">
+          <path d="M12 16V4m-5 5 5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4" />
+        </symbol>
+        <symbol id="down" viewBox="0 0 24 24">
+          <path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3" />
+        </symbol>
+        <symbol id="open" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5" /></symbol>
+      </defs>
+    </svg>
+    <header>
+      <div class="brand">
+        <svg viewBox="0 0 36 40" aria-hidden="true">
+          <path
+            d="m5 31 2-16 14-9 10 10-9 14-16 2zM5 32l10-10m6-16 4-4 10 10-4 4M3 36q11-4 17 0t13-1"
+          />
+          <circle cx="16.8" cy="20.2" r="2.4" fill="currentColor" /></svg
+        >Hachurama
+      </div>
+      <div class="row">
+        <button id="home" class="text" hidden>View example</button>
+        <div class="hint" title="Local processing">
+          <svg viewBox="0 0 24 24">
+            <rect x="5" y="10" width="14" height="11" rx="2" />
+            <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" /></svg
+          ><span>Photos stay on this device</span>
+        </div>
+      </div>
+    </header>
+    <main>
+      <aside id="welcome">
+        <div class="intro">
+          <div class="kicker">Pen & ink studio</div>
+          <h1>Photo to ink</h1>
+          <p>Turn a photo into a pen drawing with tapered strokes and layered crosshatching.</p>
+        </div>
+        <div class="drop">
+          <svg viewBox="0 0 48 48" class="big">
+            <rect x="5" y="9" width="36" height="31" rx="4" />
+            <circle cx="30" cy="18" r="4" />
+            <path d="m6 34 10-11 14 15m-4-5 6-6 9 9M10 5h28" /></svg
+          ><strong>Drop a photo here</strong>
+          <p>or paste with Ctrl V or ⌘ V</p>
+          <button class="primary" id="choose">
+            <svg><use href="#up" /></svg>Choose photo</button
+          ><small>JPG, PNG or WebP</small>
+        </div>
+        <div class="note">
+          <button id="try" class="outline">Try the sample →</button>
+          <p>Draw in your browser and save a high-resolution PNG or editable SVG.</p>
+          <a href="https://github.com/thiagomiranda3/hachurama" target="_blank" rel="noopener"
+            >Source on GitHub ↗</a
+          >
+        </div>
+      </aside>
+      <section id="example">
+        <div class="panelhead">
+          <div>
+            <h2>Chelsea</h2>
+            <p>Photo by Stefan van der Walt · CC0</p>
+          </div>
+          <div class="modes" id="exampleModes">
+            <button data-show="both" aria-pressed="false">Side by side</button
+            ><button data-show="auto" aria-pressed="true">Drawing</button
+            ><button data-show="ref" aria-pressed="false">Photo</button>
+          </div>
+        </div>
+        <div id="demo" class="gallery single">
+          <figure>
+            <div class="sheet">
+              <img id="exampleAuto" src="/ink.webp" alt="Chelsea drawn in blue ink" /><button
+                data-zoom="exampleAuto"
+                aria-label="Enlarge drawing"
+              >
+                <svg><use href="#open" /></svg>
+              </button>
+            </div>
+            <figcaption>Pen drawing</figcaption>
+          </figure>
+          <figure hidden>
+            <div class="sheet">
+              <img id="examplePhoto" src="/chelsea.png" alt="Original photo of Chelsea" /><button
+                data-zoom="examplePhoto"
+                aria-label="Enlarge photo"
+              >
+                <svg><use href="#open" /></svg>
+              </button>
+            </div>
+            <figcaption>Original photo</figcaption>
+          </figure>
+        </div>
+      </section>
+      <aside id="tools" hidden>
+        <div class="box">
+          <div class="file">
+            <img id="thumb" alt="" />
+            <div>
+              <strong id="name"></strong><button class="text" id="replace">Change photo</button>
+            </div>
+          </div>
+        </div>
+        <div class="box" id="settings">
+          <div class="row">
+            <h3>Settings</h3>
+            <button id="reset" class="text">Reset</button>
+          </div>
+          <div class="modes" id="scenes">
+            <button data-scene="2" aria-pressed="true">Auto</button
+            ><button data-scene="0" aria-pressed="false">Portrait</button
+            ><button data-scene="1" aria-pressed="false">Full photo</button>
+          </div>
+          <button id="focus" class="text">Adjust focus and reach</button>
+          <div class="group">
+            <span class="label">Ink color</span>
+            <div class="colors" id="colors">
+              <button data-color="blue" aria-pressed="true"><i></i>Blue</button
+              ><button data-color="black" aria-pressed="false">
+                <i style="background: #202024"></i>Black</button
+              ><button data-color="sepia" aria-pressed="false">
+                <i style="background: #804131"></i>Sepia
+              </button>
+            </div>
+          </div>
+          <div class="group" id="sliders"></div>
+          <div class="buttons">
+            <button class="primary" id="png">
+              <svg><use href="#down" /></svg>PNG</button
+            ><button class="outline" id="svg">
+              <svg><use href="#down" /></svg>SVG
+            </button>
+          </div>
+          <small id="metadata"></small>
+          <div class="paramRow">
+            <button class="text" id="parameters">Save settings</button
+            ><button class="text" id="loadParams">Load settings</button>
+          </div>
+          <input type="file" id="recipe" hidden accept="application/json,.json" />
+        </div>
+      </aside>
+      <section id="workPanel" hidden>
+        <div class="panelhead">
+          <div id="workTitle">
+            <h2>Your drawing</h2>
+            <p id="stats"></p>
+          </div>
+          <div class="modes" id="viewModes">
+            <button data-show="auto" aria-pressed="true">Drawing</button
+            ><button data-show="ref" aria-pressed="false">Original</button
+            ><button data-show="both" aria-pressed="false">Side by side</button>
+          </div>
+        </div>
+        <div id="results" class="gallery single">
+          <figure>
+            <div class="sheet">
+              <canvas id="picture" width="1" height="1" aria-label="Automatic drawing"></canvas
+              ><button data-zoom="picture" aria-label="Enlarge drawing">
+                <svg><use href="#open" /></svg>
+              </button>
+            </div>
+            <figcaption>Pen drawing</figcaption>
+          </figure>
+          <figure hidden>
+            <div class="sheet">
+              <img id="original" alt="Original photo" /><button
+                data-zoom="original"
+                aria-label="Enlarge reference"
+              >
+                <svg><use href="#open" /></svg>
+              </button>
+            </div>
+            <figcaption id="refLabel">Original photo</figcaption>
+          </figure>
+          <div hidden class="busy" id="busy">
+            <div class="loader"></div>
+            <span id="stage" role="status"></span>
+          </div>
+        </div>
+        <div id="compareLine">
+          <button id="attach" class="text">+ Compare with a reference drawing</button
+          ><button id="restorePhoto" hidden class="text">Back to original photo</button>
+        </div>
+      </section>
+    </main>
+    <input type="file" id="photo" accept="image/jpeg,image/png,image/webp" hidden />
+    <input type="file" id="reference" accept="image/jpeg,image/png,image/webp" hidden />
+    <dialog id="focusDialog">
+      <div class="bar">
+        <h3>Portrait focus</h3>
+        <button class="close" aria-label="Close">×</button>
+      </div>
+      <p>Click on your subject. Adjust the reach to include more or less of the surrounding area.</p>
+      <div id="focusArea" tabindex="0" aria-label="Focus point. Move with the arrow keys.">
+        <img id="focusImg" alt="Photo to crop" draggable="false" />
+        <div id="pin"></div>
+      </div>
+      <label for="reach" class="row">Reach <output id="reachValue">100%</output></label
+      ><input id="reach" type="range" min="55" max="150" value="100" />
+      <div class="bar">
+        <button id="center" class="text">Center</button
+        ><button id="apply" class="primary">Apply focus</button>
+      </div>
+    </dialog>
+    <dialog id="zoom">
+      <div class="bar">
+        <strong>Detail</strong>
+        <div class="buttons">
+          <button id="less" aria-label="Zoom out">−</button
+          ><button id="more" aria-label="Zoom in">+</button
+          ><button class="close" aria-label="Close">×</button>
+        </div>
+      </div>
+      <div id="zoomBody"><img id="large" alt="Enlarged preview" /></div>
+    </dialog>
+    <div id="alert" role="status" hidden></div>
+    <div id="drag" hidden>Drop the photo here</div>
+    <script type="module" src="/src/app.ts"></script>
+  </body>
+</html>
