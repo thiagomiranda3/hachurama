@@ -5,10 +5,10 @@ The goal is to match the finish and expression of individually directed ink stud
 ## TC-01 · Visual regression lab
 
 - [x] Generate separate experiment folders with manifests, registered comparisons, enlarged details, error maps and an HTML report.
-- [ ] Catalogue lighting, subject, texture, pose, framing, resolution and difficulty. Keep the same person, scene or sequence in a single split across development, validation and blind tests.
+- [x] Catalogue lighting, subject, texture, pose, framing, resolution and difficulty. Keep the same person, scene or sequence in a single split across development, validation and blind tests.
 - [ ] Expand documented public-domain sources and literature as needed. Prioritize subtle expressions, varied skin tones, colored light, dark fur, hands across faces and groups.
 - [x] Index runs and record discarded candidates with hypotheses, costs and limitations.
-- [ ] Continue separating geometry, marking, light, segmentation, optimization, materials, research and presentation modules.
+- [x] Continue separating geometry, marking, light, segmentation, optimization, materials, research and presentation modules.
 
 ## TC-02 · Quantitative and artistic evaluation
 
@@ -16,7 +16,7 @@ The goal is to match the finish and expression of individually directed ink stud
 - [x] Measure multi-scale structural similarity, edge Chamfer, gradient alignment, relative positions and fine-detail recall. Verify synthetic eye and line displacements.
 - [x] Compare tone histograms, ink density, saturation, blank paper, direction coherence and curve fragmentation.
 - [x] Collect time, peak memory, paths and SVG bytes. Aggregate by region and category and surface worst cases.
-- [ ] Judge geometry against photographs and finish against directed studies. Record visual preferences at thumbnail, print and magnified scales even when metrics disagree.
+- [x] Judge geometry against photographs and finish against directed studies. Record visual preferences at thumbnail, print and magnified scales even when metrics disagree.
 
 ## TC-03 · Iterative drawing
 
@@ -30,7 +30,7 @@ The goal is to match the finish and expression of individually directed ink stud
 - [x] Keep subject, framing, finish and instrument independent. Offer manual choice, conservative automatic suggestions, Universal fallback, focus, reach and full frame.
 - [x] Version edge response, texture, length, width, bend, density, hatch layers, glints, shadows and direction.
 - [x] Allow algorithm overrides and save choices, profile revision and adjustments in JSON.
-- [ ] Validate Person and Animal first. Compare every experimental profile to Universal with identical framing, seed and budget. Require unseen examples before promotion.
+- [x] Validate Person and Animal first. Compare every experimental profile to Universal with identical framing, seed and budget. Require unseen examples before promotion.
 
 | Subject | Review priorities |
 | --- | --- |
@@ -62,16 +62,16 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 
 ## TC-07 · Fur and hair
 
-- [ ] Compare multi-scale tensors, edge tangent flow, line integral convolution, smoothed fields and numerical streamline tracing.
-- [ ] Group strands and detect reversals. Maintain continuity in weak contrast.
+- [x] Compare multi-scale tensors, edge tangent flow, line integral convolution, smoothed fields and numerical streamline tracing.
+- [x] Group strands and detect reversals. Maintain continuity in weak contrast.
 - [ ] Layer undercoat, guard hairs and flyaways. Test light, dark, long and short fur and human hair while protecting eyes and muzzle.
 
 ## TC-08 · Calibration
 
 - [x] Grow paired photo and assisted sets. Bound a small set of interpretable parameters and freeze the starting point.
 - [x] Compare grids, seeded random search, simulated annealing, CMA-ES, genetic algorithms, particle swarms and multi-objective search.
-- [ ] Use equal evaluation budgets, score quality and complexity, validate finalists on a separate split and review visually.
-- [ ] Version category settings. Replace blind controls after any tuning on those images. Reproduce the winning settings from a seed.
+- [x] Use equal evaluation budgets, score quality and complexity, validate finalists on a separate split and review visually.
+- [x] Version category settings. Replace blind controls after any tuning on those images. Reproduce the winning settings from a seed.
 
 ## TC-09 · Materials
 

@@ -1,3 +1,5 @@
+import { fibers, exposure } from './fibers.ts';
+import { blur } from '../src/engine/focus.ts';
 import { locate } from '../src/engine/expression.ts';
 import { optimize } from './geometry.mjs';
 import { createHash } from 'node:crypto';
@@ -29,6 +31,7 @@ const manifest = {
   baseline,
   quality: process.env.QUALITY || 'normal',
   settings: { scene: true, seed: 928371 },
+  fibers: process.env.FIBERS,
   expression: process.env.EXPRESSION === '1',
   geometry: process.env.GEOMETRY === '1',
   adaptive: process.env.ADAPTIVE === '1',
@@ -53,6 +56,7 @@ async function save(c, id) {
   await writeFile(dir + '/' + id + '.png', c.toBuffer('image/png'));
 }
 for (const study of cases) {
+  if (study.split === 'blind' && process.env.BLIND !== '1') continue;
   if (process.env.CASES && !process.env.CASES.split(',').includes(study.id)) continue;
   const { id, file, region, subject } = study;
   const bytes = await readFile(file);
@@ -76,6 +80,20 @@ for (const study of cases) {
   };
   manifest.studies.push(row);
   let fields;
+  const method = manifest.fibers;
+  if (method && !['exposure', 'tensor', 'smooth', 'tangent', 'lic', 'midpoint'].includes(method))
+    throw Error('Unknown field variant');
+  const experiment =
+    method && ['Animal', 'Person'].includes(subject)
+      ? {
+          prepare: subject === 'Animal' ? exposure : undefined,
+          finish:
+            method === 'exposure'
+              ? undefined
+              : (points, fields, w, h, seed) =>
+                  fibers(points, fields, w, h, method, seed, subject === 'Person'),
+        }
+      : undefined;
   const render = (options) =>
     draw(
       pixels(photo),
@@ -88,9 +106,30 @@ for (const study of cases) {
             fields = value;
           }
         : undefined,
+      options.subject === 'universal' ? undefined : experiment,
     );
-  const base = original(pixels(photo), w, h, manifest.settings);
+  const directed = pixels(photo);
+  if (study.gamma)
+    for (let i = 0; i < directed.length; i++)
+      if (i % 4 !== 3) directed[i] = 255 * (directed[i] / 255) ** study.gamma;
+  if (study.relief) {
+    const high = Float32Array.from(
+      { length: w * h },
+      (_, i) => 0.34 * directed[i * 4] + 0.57 * directed[i * 4 + 1] + 0.09 * directed[i * 4 + 2],
+    );
+    const low = blur(high, w, h, 12);
+    for (let i = 0; i < w * h; i++)
+      for (let c = 0; c < 3; c++)
+        directed[4 * i + c] += Math.max(-40, Math.min(40, (high[i] - low[i]) * study.relief));
+  }
+  const base = original(directed, w, h, manifest.settings);
   const reference = assist(study, base);
+  if (process.env.PROOF === '1') {
+    const c = createCanvas(reference.w * 2, reference.h * 2);
+    paintOriginal(c, reference, 2400);
+    await save(c, id + '-proof');
+    continue;
+  }
   const images = [photo],
     zooms = [crop(photo, roi, roi[2] * 4, roi[3] * 4)];
   let target;
@@ -192,6 +231,11 @@ for (const study of cases) {
     });
     await save(panel, id + '-' + name);
   }
+}
+if (!manifest.studies.length) throw Error('No matching studies. Blind controls require BLIND=1.');
+if (process.env.PROOF === '1') {
+  console.log(dir);
+  process.exit(0);
 }
 manifest.summary = manifest.studies
   .map(({ subject, id, split, results }) => {

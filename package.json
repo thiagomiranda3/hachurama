@@ -22,7 +22,9 @@
     "bench": "node lab/bench.mjs",
     "swatches": "node lab/swatches.mjs",
     "filters": "node lab/filters.mjs",
-    "locate": "node lab/locate.mjs"
+    "locate": "node lab/locate.mjs",
+    "references": "node lab/fetch.mjs",
+    "proof": "node lab/proof.mjs"
   },
   "devDependencies": {
     "@napi-rs/canvas": "1.2.1",

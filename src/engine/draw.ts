@@ -1,187 +1,13 @@
+import { frameData, analyze } from './analysis.ts';
+import { pen } from './strokes.ts';
 import { estimate, preserve } from './expression.ts';
 import { dryPen, continuous } from './pen.ts';
 import { resolve, finishStrokes } from './profiles.ts';
 import { refine } from './refine.ts';
-import type { Region, Options, Sketch } from './types.ts';
-import { blur, clamp, smooth, isolate, sample } from './focus.ts';
-import { choose, topStrip } from './framing.ts';
-const { atan2, sin, cos, hypot, abs, min, max, sqrt, round, PI } = Math;
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+import type { Options, Sketch } from './types.ts';
+import { blur, clamp, smooth } from './focus.ts';
+const { atan2, sin, cos, hypot, abs, min, max, round, PI } = Math;
 const arr = (n: number) => new Float32Array(n);
-function percentile(hist: Uint32Array, q: number) {
-  let sum = hist.reduce((a, b) => a + b, 0) * q;
-  for (let i = 0; i < 255; i++) if ((sum -= hist[i]) <= 0) return i;
-  return 255;
-}
-// Frame the silhouette and estimate the brightness of paper and saturated ink.
-function frameData(data: Uint8ClampedArray, W: number, H: number, opts: ReturnType<typeof resolve>) {
-  let focus: Region | null = opts.scene ? null : isolate(data, W, H, opts);
-  if (opts.autoFrame && !opts.scene) focus = choose(data, W, H, focus);
-  let [x0, y0, x1, y1] = focus?.box ?? [0, 0, 1, 1];
-  if (x1 <= x0 || y1 <= y0 || (x1 - x0) * (y1 - y0) < 0.025) {
-    focus = null;
-    [x0, y0, x1, y1] = [0, 0, 1, 1];
-  }
-  if (!focus && opts.autoFrame && !opts.scene) y0 = topStrip(data, W, H);
-  const width = W * (x1 - x0),
-    height = H * (y1 - y0);
-  const z = opts.side / max(width, height);
-  const w = max(8, round(z * width)),
-    h = max(8, round(z * height)),
-    n = w * h;
-  const warm = arr(n),
-    raw = arr(n),
-    mask = arr(n),
-    hist = new Uint32Array(256),
-    gray = arr(W * H);
-  for (let i = 0; i < W * H; i++)
-    gray[i] = 0.34 * data[i * 4] + 0.57 * data[i * 4 + 1] + 0.09 * data[i * 4 + 2];
-  for (let y = 0, i = 0; y < h; y++)
-    for (let x = 0; x < w; x++, i++) {
-      const a = x0 + ((x + 0.5) / w) * (x1 - x0),
-        b = y0 + ((y + 0.5) / h) * (y1 - y0);
-      mask[i] = focus ? sample(focus.mask, focus.w, focus.h, a * focus.w - 0.5, b * focus.h - 0.5) : 1;
-      if (focus?.bust) {
-        mask[i] *=
-          (1 - smooth((y / h - 0.73) / 0.25 + ((x / w - 0.5) * 2) ** 2 * 0.77)) *
-          smooth(Math.min(x, w - 1 - x) / (0.07 * w));
-      } else if (focus) {
-        const tail = smooth((y / h - 0.52) / 0.43);
-        const dx = (x / w - 0.5) * 2;
-        mask[i] *= 1 - tail * smooth((abs(dx) - 0.33) / 0.5);
-        mask[i] *= 1 - smooth((y / h - 0.54) / 0.21) * smooth((abs(dx) - 0.43) / 0.32);
-      }
-      const q = 4 * (Math.floor(a * W) + Math.floor(b * H) * W);
-      const rg = data[q] - data[q + 1],
-        gb = data[q + 1] - data[q + 2];
-      // Estimate the warmth of smooth surfaces without identifying subjects.
-      warm[i] = smooth((rg - 3) / 28) * smooth((gb + 10) / 20) * smooth((data[q + 1] - 15) / 42);
-      raw[i] = sample(gray, W, H, W * a - 0.5, H * b - 0.5);
-      // Separate reds from ochres of similar luminance.
-      if (!focus || focus.bust) raw[i] -= warm[i] * clamp((rg - 1.73 * gb - 8) / 32) * 13;
-      if (mask[i] > 0.5) hist[round(raw[i])]++;
-    }
-  const paper = percentile(hist, 0.982),
-    black = percentile(hist, 0.012);
-  const range = max(90, paper - black);
-  for (let i = 0; i < n; i++) raw[i] = clamp((paper - raw[i]) / range);
-  return {
-    w,
-    h,
-    n,
-    mask,
-    raw,
-    warm: blur(warm, w, h, 7),
-    bust: !!focus?.bust,
-    isolated: !!focus && !focus.bust,
-    box: [x0, y0, x1, y1],
-  };
-}
-// Double-angle structure tensor. Parallel and antiparallel directions agree.
-function tensor(a: Float32Array, w: number, h: number, step: number, radius: number) {
-  const n = w * h,
-    xx = arr(n),
-    xy = arr(n),
-    amp = arr(n);
-  for (let y = step; y < h - step; y++)
-    for (let x = step; x < w - step; x++) {
-      const i = y * w + x,
-        gx = a[i + step] - a[i - step],
-        gy = a[i + w * step] - a[i - w * step];
-      xx[i] = gy * gy - gx * gx;
-      xy[i] = -2 * gx * gy;
-      amp[i] = gx * gx + gy * gy;
-    }
-  const soft = (s: Float32Array) => blur(blur(s, w, h, radius), w, h, radius * 0.69);
-  const X = soft(xx),
-    Y = soft(xy),
-    A = soft(amp);
-  for (let i = 0; i < n; i++) {
-    const k = 1 / (A[i] + 0.00018);
-    X[i] *= k;
-    Y[i] *= k;
-    amp[i] = sqrt(amp[i]);
-  }
-  return { X, Y, amp };
-}
-function analyze(frame: ReturnType<typeof frameData>, opts: Partial<Options>) {
-  const { raw, w, h, n, mask, isolated } = frame;
-  const fine = blur(raw, w, h, 1),
-    mid = blur(fine, w, h, 4),
-    low = blur(blur(mid, w, h, 19), w, h, 16);
-  const small = tensor(fine, w, h, 2, 4),
-    big = tensor(fine, w, h, 3, 16);
-  const edge = small.amp,
-    flow = arr(n),
-    angle = arr(n),
-    tone = arr(n),
-    fade = isolated ? blur(mask, w, h, 62) : mask;
-  const detail = opts.detail ?? 1,
-    ink = opts.ink ?? 1;
-  const activity = isolated ? null : blur(blur(small.amp, w, h, 16), w, h, 12);
-  for (let y = 0, i = 0; y < h; y++)
-    for (let x = 0; x < w; x++, i++) {
-      const weight = clamp(0.075 + edge[i] * 2.8);
-      let dx = lerp(big.X[i], small.X[i], weight),
-        dy = lerp(big.Y[i], small.Y[i], weight);
-      const hatch = -1.08 + 0.17 * sin(x * 0.008 + y * 0.005) + 0.12 * cos(y * 0.016);
-      const trust = hypot(dx, dy);
-      const rest = max(0.03, 0.185 - trust * 0.48);
-      flow[i] = 0.5 * atan2(dy + sin(2 * hatch) * rest, dx + cos(2 * hatch) * rest);
-      angle[i] = 0.5 * atan2(small.Y[i], small.X[i]);
-      const v = fine[i],
-        contrast = (v - low[i]) * 0.89 + (v - mid[i]) * 1.22;
-      const local = clamp(v + contrast * detail);
-      const shape = clamp((v - 0.025) * 1.025);
-      let density =
-        0.012 + 0.63 * shape ** 1.38 + 0.19 * local ** 1.36 + 0.3 * clamp(3 * (v - mid[i])) * detail;
-      if (v > 0.63) density += 0.132 * smooth((local - 0.68) * 3);
-      density *= 1 - 0.136 * smooth((low[i] - 0.53) / 0.3) * smooth((1 - v) / 0.21);
-      if (activity) {
-        const weightWarm = frame.warm[i] * (1 - smooth(activity[i] * 13));
-        const strength = clamp(2.3 * edge[i] + 0.35 * trust * smooth(activity[i] * 19));
-        const baseAngle =
-          -0.97 +
-          0.16 * sin(x * 0.006 + y * 0.008) +
-          0.11 * cos(x * 0.01) +
-          weightWarm * 0.21 * sin(y * 0.019 + x * 0.012);
-        // Only follow reliable local edges.
-        const keep = clamp(0.08 + strength * 1.31 + weightWarm * 0.28 * trust);
-        const phi = 2 * flow[i];
-        flow[i] =
-          0.5 *
-          atan2(
-            keep * sin(phi) + (1 - keep) * sin(2 * baseAngle),
-            keep * cos(phi) + (1 - keep) * cos(2 * baseAngle),
-          );
-        density =
-          0.49 * shape ** 1.8 +
-          0.25 * local ** 1.84 +
-          0.19 * clamp((v - mid[i]) * 3) * detail +
-          0.11 * smooth((v - 0.72) / 0.28);
-        edge[i] = clamp(edge[i] + 0.3 * clamp(contrast * 3) * smooth(edge[i] * 20));
-        density *= 1 - 0.18 * weightWarm;
-        if (frame.bust) density *= 1.04;
-        else {
-          const border = smooth(min(x, w - 1 - x, y, h - 1 - y) / (min(w, h) * 0.108));
-          const quiet = 1 - smooth((activity[i] + abs(v - low[i]) * 0.22) * 21);
-          density *= (0.12 + 0.88 * border) * (1 - 0.46 * quiet);
-          edge[i] *= 0.51 + border * 0.49;
-        }
-      }
-      if (isolated) {
-        const margin = smooth((fade[i] - 0.49) / 0.47);
-        density *= 0.09 + 0.91 * margin;
-        density += (0.113 + clamp(contrast * 3.8) * 0.235) * (1 - margin);
-        const tail = smooth((y / h - 0.65) / 0.36);
-        density *= 1 - 0.85 * tail;
-        edge[i] *= (0.49 + 0.51 * margin) * (1 - 0.92 * tail);
-      }
-      edge[i] = clamp(edge[i] * detail);
-      tone[i] = clamp(density * ink) * mask[i] * (isolated ? 1 : smooth((v + edge[i]) / 0.063));
-    }
-  return { tone, flow, angle, edge, fine, mid, low, fade };
-}
 // Packed list of cubic brush strokes. Canvas and SVG read the exact same records.
 export function draw(
   data: Uint8ClampedArray,
@@ -197,6 +23,16 @@ export function draw(
     flow: Float32Array;
     mask: Float32Array;
   }) => void,
+  experiment?: {
+    prepare?: (raw: Float32Array) => void;
+    finish?: (
+      p: Float32Array,
+      fields: ReturnType<typeof analyze>,
+      w: number,
+      h: number,
+      seed: number,
+    ) => Float32Array;
+  },
 ): Sketch {
   if (W < 12 || H < 12 || data.length !== W * H * 4) throw Error('Invalid image size or pixel count.');
   const opts = { seed: 928371, ...resolve(data, W, H, options) };
@@ -208,6 +44,7 @@ export function draw(
   const f = frameData(data, W, H, opts);
   const { w, h, n, mask, isolated } = f;
   progress('Measuring light and stroke direction');
+  experiment?.prepare?.(f.raw);
   const fields = analyze(f, opts);
   const { tone, flow, angle, edge, fine, mid, low, fade } = fields;
   for (let i = 0; i < n; i++) {
@@ -235,105 +72,8 @@ export function draw(
       layers: [{ name: 'Structure', end: points.length / 11 }],
     };
   }
-  const pos = (x: number, y: number) => max(0, min(h - 1, round(y))) * w + max(0, min(w - 1, round(x)));
-  let points = new Float32Array(11 * 96000),
-    size = 0;
-  function stroke(
-    x: number,
-    y: number,
-    a: number,
-    l: number,
-    width: number,
-    opacity: number,
-    color: number,
-    bend: number,
-    twist: number,
-  ) {
-    if (l < 1.4 || opacity < 0.02 || width < 0.12) return;
-    if (!isolated) {
-      const roomX = min(x, w - x) / max(0.0001, abs(cos(a))),
-        roomY = min(y, h - y) / max(0.0001, abs(sin(a)));
-      const shorten = clamp((2 * min(roomX, roomY)) / l);
-      l *= shorten;
-      bend *= shorten;
-      twist *= shorten;
-      if (l < 1.4) return;
-    }
-    bend *= opts.profile.curve;
-    twist *= opts.profile.curve;
-    const u = cos(a),
-      v = sin(a),
-      dx = u * l,
-      dy = v * l;
-    if (size + 11 > points.length) {
-      const next = new Float32Array(points.length * 2);
-      next.set(points);
-      points = next;
-    }
-    points[size++] = x - dx * 0.5;
-    points[size++] = y - dy * 0.5;
-    points[size++] = x - dx * 0.16 - v * (bend + twist);
-    points[size++] = y - dy * 0.16 + u * (bend + twist);
-    points[size++] = x + dx * 0.16 - v * (bend - twist);
-    points[size++] = y + dy * 0.16 + u * (bend - twist);
-    points[size++] = x + dx * 0.5;
-    points[size++] = y + dy * 0.5;
-    points[size++] = width;
-    points[size++] = clamp(opacity);
-    points[size++] = color;
-  }
-  function curve(
-    x: number,
-    y: number,
-    i: number,
-    a: number,
-    len: number,
-    width: number,
-    opacity: number,
-    color: number,
-    flex: number,
-    limit: number,
-  ) {
-    const u = cos(a),
-      v = sin(a);
-    const first = flow[pos(x - u * len * 0.36, y - v * len * 0.36)],
-      last = flow[pos(x + u * len * 0.36, y + v * len * 0.36)];
-    let bend = (isolated ? 0.061 : 0.017) * sin(2 * (first - last)) + g() * flex;
-    let left = 0.5,
-      right = 0.5;
-    if (limit) {
-      for (const sign of [-1, 1]) {
-        const samples = isolated ? 4 : 8;
-        for (let j = 1; j <= samples; j++) {
-          const d = sign * len * j * (0.5 / samples);
-          const xx = x + u * d,
-            yy = y + v * d,
-            idx = pos(xx, yy);
-          if (
-            (!isolated && (mask[idx] < 0.1 || xx < 0 || yy < 0 || xx >= w || yy >= h)) ||
-            abs(fine[idx] - fine[i]) > limit
-          ) {
-            if (sign === 1) right = (j - 0.5) * (0.5 / samples);
-            else left = (j - 0.5) * (0.5 / samples);
-            break;
-          }
-        }
-      }
-    }
-    const shift = (right - left) * len * 0.5;
-    len *= left + right;
-    stroke(
-      x + shift * u,
-      y + shift * v,
-      a,
-      len,
-      width,
-      opacity,
-      color,
-      bend * len,
-      g() * flex * len * 0.54,
-    );
-  }
+  const brush = pen(f, fields, opts, g);
+  const { pos, stroke, curve } = brush;
   progress('Layering lines and hatching');
   // Long low-pressure bundles give the light areas a flowing structure.
   for (let j = 0; j < n / (isolated ? 208 : 3500); j++) {
@@ -367,7 +107,7 @@ export function draw(
       );
     }
   }
-  const layers = [{ name: 'Texture', end: size / 11 }];
+  const layers = [{ name: 'Texture', end: brush.size / 11 }];
   // In dark regions, repeated passes rotate to build up real crossings.
   for (let layer = 0; layer < opts.profile.layers; layer++) {
     for (let j = 0; j < n / (isolated ? (layer ? 17 : 13) : layer ? 15 : 9); j++) {
@@ -402,7 +142,7 @@ export function draw(
       );
     }
   }
-  layers.push({ name: 'Shadows', end: size / 11 });
+  layers.push({ name: 'Shadows', end: brush.size / 11 });
   // Use the local tangent of the isolation mask for loose perimeter strokes.
   if (isolated) {
     const sm = blur(blur(mask, w, h, 14), w, h, 11);
@@ -452,7 +192,7 @@ export function draw(
   // exponentially. Regulate excess passes without making the pressure uniform.
   const load = arr(n);
   function along(j: number, plot: boolean) {
-    const p = points;
+    const p = brush.points;
     const count = max(2, Math.ceil(hypot(p[j + 6] - p[j], p[j + 7] - p[j + 1]) / 2));
     let sum = 0,
       weight = 0;
@@ -477,7 +217,7 @@ export function draw(
     return sum / (weight || 1);
   }
   const gain = arr(n);
-  for (let j = 0; j < size; j += 11) along(j, true);
+  for (let j = 0; j < brush.size; j += 11) along(j, true);
   const used = blur(blur(load, w, h, 2), w, h, 1);
   for (let i = 0; i < n; i++) {
     let v = fine[i],
@@ -500,10 +240,10 @@ export function draw(
     const target = -Math.log(max(0.022, 1 - desired));
     gain[i] = min(1.53, max(0.028, target / (0.073 + used[i])));
   }
-  for (let j = 0; j < size; j += 11) {
-    points[j + 9] = min(0.97, points[j + 9] * along(j, false) ** 0.85);
+  for (let j = 0; j < brush.size; j += 11) {
+    brush.points[j + 9] = min(0.97, brush.points[j + 9] * along(j, false) ** 0.85);
   }
-  layers.push({ name: 'Structure', end: size / 11 });
+  layers.push({ name: 'Structure', end: brush.size / 11 });
   // Finer crosshatching reinforces deep values and coherent edges.
   for (let j = 0; j < n * 0.29; j++) {
     const x = r() * w,
@@ -605,8 +345,14 @@ export function draw(
       }
   inspect?.({ w, h, tone, edge, flow, mask });
   const margin = round(((isolated ? 106 : f.bust ? 72 : 52) * opts.side) / 1376);
-  layers.push({ name: 'Finish', end: size / 11 });
-  const result = points.slice(0, size);
+  layers.push({ name: 'Finish', end: brush.size / 11 });
+  let result: Float32Array = brush.points.slice(0, brush.size);
+  let size = result.length;
+  if (experiment?.finish) {
+    result = experiment.finish(result, fields, w, h, opts.seed);
+    size = result.length;
+    layers[layers.length - 1].end = size / 11;
+  }
   const face =
     opts.expression && options.subject === 'person' ? estimate(data, W, H, f.box, w, h) : null;
   const original = face

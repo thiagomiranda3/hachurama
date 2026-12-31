@@ -2,18 +2,12 @@
 
 ## Reproduce the comparisons
 
-Use a full clone with the first public commit available. The lab checks the digest of each source. It uses the [public-domain NASA astronaut portrait](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut) for the smile study and [Chelsea by Stefan van der Walt](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea) for fur. Use [Camera by Lav Varshney](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.camera) and [Coffee by Rachel Michetti](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee) as CC0 validation photos. Two more public domain NASA portraits show [Mae Jemison](https://commons.wikimedia.org/wiki/File:Mae_Carol_Jemison.jpg) and [Anna Fisher](https://commons.wikimedia.org/wiki/File:Anna_L._Fisher_Portrait.jpg). Fetch the six additional inputs once on the developer machine. No research files are requested by the studio.
+Use a full clone with the first public commit available. The lab checks the digest of each source. It uses the [public-domain NASA astronaut portrait](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut) for the smile study and [Chelsea by Stefan van der Walt](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea) for fur. Use [Camera by Lav Varshney](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.camera) and [Coffee by Rachel Michetti](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee) as CC0 validation photos. Two more public domain NASA portraits show [Mae Jemison](https://commons.wikimedia.org/wiki/File:Mae_Carol_Jemison.jpg) and [Anna Fisher](https://commons.wikimedia.org/wiki/File:Anna_L._Fisher_Portrait.jpg). Fetch the additional inputs once on the developer machine. No research files are requested by the studio.
 
 ```sh
 npm ci
-mkdir -p .local
-for name in astronaut camera coffee
-do
-  curl -fsSL "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/$name.png" -o ".local/$name.png"
-done
-curl -fsSL https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/rocket.jpg -o .local/rocket.jpg
-curl -fsSL https://upload.wikimedia.org/wikipedia/commons/5/55/Mae_Carol_Jemison.jpg -o .local/Mae_Carol_Jemison.jpg
-curl -fsSL https://upload.wikimedia.org/wikipedia/commons/d/d8/Anna_L._Fisher_Portrait.jpg -o .local/Anna_L._Fisher_Portrait.jpg
+npm run references
+PROOF=1 CASES=spitz,curls npm run lab -- proof
 npm run lab -- normal
 QUALITY=high npm run lab -- high
 ```
@@ -141,3 +135,58 @@ Two horizontal dark bands and a mouth-sized contrast patch are weak evidence. Th
 | Camera | 0.00538 | 0.00538 | 0.00538 | 0.99235 |
 
 The narrow version retains the original pressure in the central face and slightly lightens smooth shadows below each eye. A close review shows preserved pupil highlights, tilted lips and smiling folds. Differences at thumbnail size are subtle. The assisted smile on the low-resolution astronaut retains clearer tooth boundaries. Universal still wins on whole-image ink error. Keep this behind an explicit Person checkbox. Test glasses, occlusion, profile views and closed eyes separately before considering broader use.
+
+## Reference catalogue and controls · 2026-12-30
+
+Use `npm run references` to fetch missing research inputs into the ignored directory and verify every digest. The command checks existing files first and never overwrites them. Only the bundled Chelsea sample is part of the site. Every group is exclusive to one split. An explicit `BLIND=1 CASES=watch npm run lab -- holdout` includes the watch, which was reserved before any automatic comparison. Keep it out of calibration and tuning. A blind split refers to the rendering algorithm. The artist has to see the photograph to make the assisted study.
+
+The additional CC0 sources are [a Pomeranian by X posid](https://commons.wikimedia.org/wiki/File:1Cute-doggy.jpg), [a curly dog by JasonAstros123](https://commons.wikimedia.org/wiki/File:Dog_IMG_1057.jpg), [a kitten by mar2194](https://commons.wikimedia.org/wiki/File:Black_Cat_Nala.jpg), [a watch by Simon Speed](https://commons.wikimedia.org/wiki/File:PocketWatchAndRing.JPG), [a vintage car by Veera.sj](https://commons.wikimedia.org/wiki/File:Vintage_Car_at_Indiranagar_in_Bengaluru.JPG), [a lighthouse by Cmarsch](https://commons.wikimedia.org/wiki/File:Fond_Du_Lac_Lighthouse.jpg), [waves by Aleks Dahlberg](https://commons.wikimedia.org/wiki/File:Ocean_waves_on_overcast_day_%28Unsplash%29.jpg), [a sunflower by Don McCulley](https://commons.wikimedia.org/wiki/File:Sunflower_Public_Domain.jpg) and [strawberries by Nutrition, Food Safety & Health](https://commons.wikimedia.org/wiki/File:Fresh_strawberries.jpg). The wave photograph predates the Unsplash license change. See the source record for its CC0 release.
+
+Use `PROOF=1` for an assisted-only pass. Inspect at small scale and zoom before running the automatic methods. For the light dog, decrease pressure outside the head and break uniform fans into overlapping groups with varied roots and tips. For the dark dog, lift the shadows and trace observed locks without drawing the hidden eyes. On the kitten retain the unequal lid openings. Reject the stronger local contrast setting of 1.3 because the face breaks into dark patches. Use 0.55 in the study. None of these masks, guide paths or values is available to automatic profiles.
+
+| Study | Whole ink error, Universal / specialist | Detail MS-SSIM, Universal / specialist | Visual review |
+| --- | --- | --- | --- |
+| Watch | .0241 / .0271 | .919 / .886 | The hands stay readable. The ring and crown fade. |
+| Car | .0974 / .1182 | .981 / .837 | The whitewalls stay round. The façade competes with the roof. |
+| Beacon | .1045 / .1090 | .845 / .646 | Prefer the quiet sky of the assisted study. Keep tower edges thin. |
+| Surf | .0255 / .0491 | .951 / .754 | The specialist lightens the foam but simplifies small waves. |
+| Flower | .0819 / .0720 | .955 / .846 | The silhouette reads well at thumbnail size. Prefer Universal for seed texture. |
+| Berries | .0371 / .0561 | .986 / .811 | Seed highlights turn heavy at the edges in Food. |
+
+The surf edge distance to the photograph improved from 2.61 to 2.04 pixels even as the directed-detail score fell. For the watch the same measure changed from 7.22 to 6.96. The supervised studies share baseline geometry. Avoid selecting a profile from raster similarity alone. All eight specialists have registered comparisons. No specialist replaces Universal.
+
+## Direction and fur · 2026-12-30
+
+Compare the multiscale tensor with double-angle smoothing, an edge-weighted tangent field inspired by [Kang, Lee and Chui](https://cg.postech.ac.kr/papers/kang_npar07_hi.pdf), a short luminance convolution along the field inspired by [Cabral and Leedom](https://cgl.ethz.ch/teaching/scivis_common/Literature/CabralLeedom93.pdf) and midpoint integration. The last two variants orient each step consistently across the angle wrap and stop at sharp bends or changes of value. The original hatching provides an undercoat. Add sparse groups of two to four fine marks, occasional loose tips and light strokes on brighter ridges. A test covers a weak patch, a reversal and a hard boundary.
+
+```sh
+for method in exposure tensor smooth tangent lic midpoint
+do
+  FIBERS=$method CASES=curls,chelsea,fisher npm run lab -- "$method"
+done
+FIBERS=lic CASES=kitten,spitz npm run lab -- checkfur
+```
+
+| Method | Dark curls | Striped fur | Wavy human hair study |
+| --- | ---: | ---: | ---: |
+| Specialist | .09091 | .00812 | .00268 |
+| Shadow lift only | .04502 | .00812 | .00268 |
+| Tensor | .04571 | .00992 | .00334 |
+| Smooth | .04540 | .00952 | .00320 |
+| Tangent | .04557 | .00962 | .00324 |
+| Convolution | .04540 | .00952 | .00324 |
+| Midpoint | .04554 | .00956 | .00327 |
+
+These are full-frame ink errors. Animal trials include the shadow lift. The human trial never adjusts exposure. On the validation kitten the convolution improved local similarity from .397 to .446 but increased absolute detail error from .141 to .157. The muzzle became too pale. On the light dog ink error rose from .07191 to .07258. Keep both adjustments in the lab. A future candidate should preserve local shadow contrast near dark noses and suppress irrelevant background edges.
+
+### Print review
+
+Run `npm run proof -- reports/<folder> flower car jemison` after a Normal run. The upper row is a 144-pixel thumbnail. The lower row is a native pixel crop of a 2,100-pixel drawing, equivalent to a seven-inch image at 300 ppi. This is a digital print proof. Check the overview and enlarged detail panels as well.
+
+At small size the flower reads best against the lighter assisted background. At print resolution the short bright seed arcs break up a heavy patch of ink. The portrait preserves the smile at thumbnail size, but the lower eyelids and skin around the nose look cleaner in the assisted target. The first assisted car proof revealed an excessively uniform fender curve. Reduce its weight from 0.83 to 0.27 and narrow the adjacent reflection before reusing that target.
+
+### Calibration replay with 16 studies
+
+Version 2 stores category settings, seed, split groups, all 65 evaluations per method and a digest of the search traces. The validation cost adds 0.0001 for each nonzero parameter. Geometry and stroke count stay constant for this raster proxy. Eight development cases feed the search. Seven validation cases score finalists. The watch stays outside both. If any blind result informs tuning, move its entire group to development and register a fresh unseen control before the next evaluation.
+
+All seven methods retained [0, 0] with validation tone error 0.076917 and detail error 0.062307 after the fender revision. Rerunning produced byte-identical calibration JSON on the same machine. The search trace digest was `e7cce33b0300c2f08dd2f2d7b2e778b4800c4fe10192f8e3a9a9bcddb92cd620`. Visually inspecting the seven `-finalist.png` panels confirmed the identical two right columns. Uniform pressure correction leaves the background problem in the spitz, the car and the beacon unsolved. The left column shows each assisted study.

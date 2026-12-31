@@ -1,5 +1,169 @@
+import { catalog } from './catalog.mjs';
+import { scenes } from './scenes.mjs';
 // Guides belong to the reference study only. Coordinates are in source pixels.
-export const cases = [
+// Fan out the ends of a lock while keeping a common root.
+function tuft(x, y, dx, dy, bend, span, n) {
+  return Array.from({ length: n }, (_, i) => {
+    const s = ((i + 0.5) / n - 0.5) * span * 1.64,
+      k = 0.39 + 0.64 * Math.sin(i * 13.67 + x) ** 2;
+    const offset = 0.12 * Math.sin(i * 1.72 + x) - 0.13;
+    const q = 1 / Math.hypot(dx, dy),
+      u = -dy * q,
+      v = dx * q;
+    const at = (u0) => {
+      const t = u0 + offset;
+      return [
+        x + t * dx * k + u * (s * (0.66 + 0.55 * t) + (bend + 13 * Math.sin(i + y)) * t * (1 - t)),
+        y + t * dy * k + v * (s * (0.66 + 0.55 * t) + (bend + 13 * Math.sin(i + y)) * t * (1 - t)),
+      ];
+    };
+    return [
+      ...at(0),
+      ...at(0.33),
+      ...at(0.67),
+      ...at(1),
+      0.2 + 0.19 * k,
+      0.045 + 0.115 * Math.sin(i * 3.4) ** 2,
+    ];
+  });
+}
+export const cases = catalog([
+  ...scenes,
+  {
+    id: 'kitten',
+    subject: 'Animal',
+    file: '.local/Black_Cat_Nala.jpg',
+    digest: '708f84b09516a8573a9bf52f7d4c80a570510efbdca59a0ef538aaf604f2a000',
+    source: 'https://commons.wikimedia.org/wiki/File:Black_Cat_Nala.jpg',
+    license: 'CC0, mar2194',
+    date: '2026-12-30',
+    group: 'cat-02',
+    split: 'validation',
+    properties: ['flash', 'short black fur', 'tilted head', 'head study', 'partly closed eyes'],
+    sourceCrop: [72, 8, 340, 340],
+    crop: [0, 0, 340, 340],
+    region: [104, 138, 172, 121],
+    gamma: 0.65,
+    relief: 0.55,
+    guides: [
+      [73, 135, 68, 114, 75, 43, 84, 23, 0.79, 0.78],
+      [87, 17, 109, 11, 126, 48, 151, 94, 0.97, 0.65],
+      [242, 118, 264, 108, 311, 60, 321, 77, 1.2, 0.79],
+      [321, 77, 325, 91, 306, 132, 303, 150, 0.88, 0.69],
+      [93, 120, 81, 99, 80, 64, 87, 47, 0.86, 0.42, 3],
+      [269, 134, 279, 115, 298, 118, 307, 97, 1.04, 0.63, 3],
+      [131, 161, 140, 159, 151, 165, 155, 175, 0.84, 0.81],
+      [141, 166, 144, 166, 144, 169, 149, 172, 1.33, 0.92, 3],
+      [216, 192, 226, 186, 235, 186, 245, 183, 0.66, 0.86],
+      [222, 190, 226, 188, 232, 189, 234, 188, 0.78, 0.78, 3],
+      [175, 216, 181, 220, 191, 222, 194, 219, 1.05, 0.63, 3],
+      [174, 230, 175, 236, 177, 240, 175, 242, 0.64, 0.72],
+      [164, 242, 170, 240, 177, 240, 182, 245, 0.78, 0.72, 3],
+      [145, 211, 111, 198, 62, 211, 27, 237, 0.53, 0.48, 3],
+      [149, 220, 122, 212, 77, 225, 51, 247, 0.46, 0.41, 3],
+      [219, 226, 248, 239, 282, 262, 318, 280, 0.42, 0.71, 3],
+      [216, 237, 235, 248, 265, 279, 278, 299, 0.53, 0.48, 3],
+    ],
+    pressure: (x, y) => 0.48 + 0.49 / (1 + (((x - 192) / 133) ** 2 + ((y - 178) / 127) ** 2) ** 6),
+  },
+  {
+    id: 'spitz',
+    subject: 'Animal',
+    file: '.local/1Cute-doggy.jpg',
+    digest: '1b629bc7e138166073121ce9ef89f4a2b294b07a0793f084ba114b3f82730bf1',
+    source: 'https://commons.wikimedia.org/wiki/File:1Cute-doggy.jpg',
+    license: 'CC0, X posid',
+    date: '2026-12-30',
+    group: 'dog-01',
+    split: 'validation',
+    properties: ['soft daylight', 'long fine fur', 'tilted head', 'head study', 'busy background'],
+    crop: [71, 14, 322, 268],
+    region: [146, 102, 160, 116],
+    guides: [
+      [178, 144, 182, 132, 192, 130, 199, 142, 1.04, 0.83],
+      [180, 149, 184, 157, 191, 155, 196, 149, 0.64, 0.61],
+      [248, 149, 253, 138, 270, 145, 275, 158, 0.95, 0.81],
+      [252, 157, 258, 162, 265, 170, 273, 159, 0.5, 0.69],
+      [184, 141, 186, 140, 187, 139, 189, 140, 1.2, 0.97, 3],
+      [258, 151, 259, 150, 261, 151, 262, 152, 1.13, 0.98, 3],
+      [201, 162, 208, 152, 223, 154, 228, 164, 0.75, 0.81],
+      [203, 168, 208, 181, 221, 183, 227, 169, 0.74, 0.95],
+      [208, 159, 211, 157, 215, 158, 218, 158, 0.65, 0.7, 3],
+      [213, 178, 212, 183, 214, 187, 211, 191, 0.62, 0.82],
+      [211, 190, 207, 193, 199, 193, 193, 194, 0.67, 0.76],
+      [211, 190, 218, 196, 223, 203, 238, 206, 0.83, 0.77],
+      [158, 129, 167, 126, 179, 127, 185, 130, 0.56, 0.41],
+      [263, 139, 279, 138, 285, 147, 292, 149, 0.43, 0.36],
+      [192, 171, 181, 169, 157, 181, 144, 192, 0.36, 0.62],
+      [191, 177, 178, 177, 153, 194, 150, 199, 0.41, 0.46],
+      [237, 185, 257, 182, 272, 194, 287, 200, 0.38, 0.61],
+      [238, 190, 250, 188, 276, 202, 286, 208, 0.33, 0.56],
+      ...tuft(155, 109, -28, -19, 14, 24, 12),
+      ...tuft(165, 98, -14, -30, -12, 25, 14),
+      ...tuft(180, 90, 13, -33, 10, 29, 17),
+      ...tuft(205, 82, 22, -32, -13, 26, 13),
+      ...tuft(225, 85, 21, -32, -13, 23, 12),
+      ...tuft(273, 101, 31, -13, -9, 19, 13),
+      ...tuft(308, 108, 57, 10, 14, 24, 18),
+      ...tuft(309, 144, 44, 5, 7, 24, 14),
+      ...tuft(313, 170, 46, 17, -9, 21, 15),
+      ...tuft(129, 175, -36, 41, -29, 24, 12),
+      ...tuft(143, 208, -26, 47, 17, 22, 16),
+      ...tuft(298, 211, 28, 31, 6, 23, 14),
+    ],
+    pressure: (x, y) =>
+      Math.min(
+        1.2,
+        0.008 +
+          0.992 / (1 + (((x - 230) / 117) ** 2 + ((y - 175) / 111) ** 2) ** 12) +
+          0.45 * Math.exp(-(((x - 215) / 13) ** 2 + ((y - 169) / 12) ** 2)),
+      ),
+  },
+  {
+    id: 'curls',
+    subject: 'Animal',
+    file: '.local/Dog_IMG_1057.jpg',
+    digest: 'a9eb5123c6af19ed7dfb86408f1684982a83414751beb320b80f0ec901b7a00a',
+    source: 'https://commons.wikimedia.org/wiki/File:Dog_IMG_1057.jpg',
+    license: 'CC0, JasonAstros123',
+    date: '2026-12-30',
+    group: 'dog-02',
+    split: 'development',
+    properties: ['side light', 'dark curls', 'frontal', 'head study', 'occluded eyes'],
+    sourceCrop: [840, 240, 1920, 1920],
+    crop: [0, 0, 480, 480],
+    region: [136, 220, 199, 192],
+    gamma: 0.58,
+    guides: [
+      [184, 353, 192, 328, 247, 326, 257, 355, 0.89, 0.66],
+      [189, 358, 198, 346, 215, 350, 206, 370, 1.4, 0.88],
+      [228, 364, 229, 351, 245, 349, 250, 362, 1.21, 0.87],
+      [194, 375, 202, 387, 235, 397, 249, 371, 1.6, 0.77],
+      [213, 345, 218, 343, 222, 347, 226, 347, 1.14, 0.59, 3],
+      [240, 347, 243, 346, 246, 352, 248, 352, 1.39, 0.83, 3],
+      [195, 367, 196, 371, 197, 371, 199, 372, 1.18, 0.83, 3],
+      [230, 372, 233, 375, 237, 373, 240, 373, 1.31, 0.66, 3],
+      [168, 320, 143, 328, 127, 390, 155, 421, 0.89, 0.67, 3],
+      [147, 353, 136, 368, 149, 408, 132, 435, 0.74, 0.6, 3],
+      [257, 287, 277, 278, 338, 315, 325, 349, 0.86, 0.6, 3],
+      [298, 332, 319, 349, 319, 388, 296, 422, 1.18, 0.76, 3],
+      [311, 237, 313, 254, 324, 266, 316, 297, 1.37, 0.77, 3],
+      [213, 216, 188, 238, 201, 239, 187, 253, 1.17, 0.61, 3],
+      [141, 282, 143, 261, 183, 247, 193, 255, 0.92, 0.58, 3],
+      [173, 187, 205, 181, 209, 157, 218, 161, 0.83, 0.63, 3],
+      [261, 215, 284, 199, 297, 232, 297, 236, 1.01, 0.77, 3],
+      [273, 162, 298, 154, 318, 177, 329, 198, 0.79, 0.66, 3],
+      [223, 135, 241, 124, 229, 114, 226, 105, 0.8, 0.67],
+      [286, 129, 274, 104, 303, 93, 291, 68, 0.74, 0.86],
+      [127, 179, 109, 196, 109, 203, 103, 218, 0.83, 0.75],
+      [389, 206, 401, 220, 421, 219, 417, 245, 0.74, 0.71],
+      [428, 313, 462, 329, 405, 351, 442, 362, 0.82, 0.56],
+    ],
+    pressure: (x, y) =>
+      0.42 +
+      0.56 / (1 + (((x - 239) / 186) ** 2 + ((y - 323) / 199) ** 2) ** 6) +
+      0.7 * Math.exp(-(((x - 217) / 39) ** 2 + ((y - 360) / 24) ** 2)),
+  },
   {
     id: 'jemison',
     subject: 'Person',
@@ -10,7 +174,7 @@ export const cases = [
     date: '2026-12-30',
     group: 'portrait-03',
     split: 'development',
-    properties: ['front light', 'short dark hair', 'smile', 'tooth highlights', 'cheek reflections'],
+    properties: ['front light', 'short dark hair', 'frontal smile', 'head study', 'cheek reflections'],
     sourceCrop: [2660, 398, 1920, 2400],
     crop: [0, 0, 480, 600],
     region: [119, 277, 240, 235],
@@ -45,8 +209,8 @@ export const cases = [
     license: 'Public domain, NASA',
     date: '2026-12-30',
     group: 'portrait-04',
-    split: 'validation',
-    properties: ['tilted smile', 'catchlights', 'wavy hair', 'cheek folds', 'soft light'],
+    split: 'development',
+    properties: ['soft light', 'wavy hair', 'tilted smile', 'head study', 'cheek folds'],
     sourceCrop: [520, 164, 928, 1160],
     crop: [0, 0, 480, 600],
     region: [133, 235, 222, 185],
@@ -79,12 +243,12 @@ export const cases = [
     subject: 'Vehicle',
     file: '.local/rocket.jpg',
     group: 'launch-01',
-    split: 'validation',
+    split: 'development',
     digest: 'c2dd0de7c538df8d111e479619b129464d0269d0ae5fd18ca91d33a7fdfea95c',
     source: 'https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.rocket',
     license: 'Public domain, SpaceX',
     date: '2026-12-30',
-    properties: ['night', 'backlighting', 'metal', 'truss', 'light haze'],
+    properties: ['night backlighting', 'metal', 'vertical', 'launch pad', 'truss and haze'],
     crop: [0, 0, 640, 427],
     region: [261, 108, 130, 314],
     guides: [
@@ -143,11 +307,11 @@ export const cases = [
     digest: 'b0793d2adda0fa6ae899c03989482bff9a42d3d5690fc7e3648f2795d730c23a',
     file: '.local/camera.png',
     group: 'portrait-02',
-    split: 'validation',
+    split: 'development',
     source: 'https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.camera',
     license: 'CC0, Lav Varshney',
     date: '2026-12-30',
-    properties: ['daylight', 'profile', 'camera occlusion', 'dark hair', 'monochrome'],
+    properties: ['daylight', 'dark hair', 'profile', 'waist up', 'camera occlusion'],
     crop: [111, 48, 239, 213],
     region: [173, 123, 96, 80],
     guides: [
@@ -177,7 +341,13 @@ export const cases = [
     source: 'https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee',
     license: 'CC0, Rachel Michetti',
     date: '2026-12-30',
-    properties: ['overhead', 'reflections', 'glazed ceramic', 'metal', 'wood grain'],
+    properties: [
+      'indirect light',
+      'glazed ceramic',
+      'overhead',
+      'cup and saucer',
+      'reflections and wood grain',
+    ],
     crop: [0, 0, 600, 400],
     region: [170, 14, 255, 202],
     guides: [
@@ -204,7 +374,7 @@ export const cases = [
     source: 'https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea',
     license: 'CC0, Stefan van der Walt',
     date: '2026-12-30',
-    properties: ['warm side light', 'three-quarter turn', 'tight crop', 'striped fur', 'shallow focus'],
+    properties: ['warm side light', 'striped fur', 'three-quarter turn', 'tight crop', 'shallow focus'],
     region: [119, 72, 237, 114],
     crop: [0, 0, 451, 300],
     guides: [
@@ -258,7 +428,7 @@ export const cases = [
     source: 'https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut',
     license: 'Public domain, NASA',
     date: '2026-12-30',
-    properties: ['frontal light', 'frontal smile', 'head study', 'skin and hair', 'small eyes'],
+    properties: ['frontal light', 'skin and hair', 'frontal smile', 'head study', 'small eyes'],
     crop: [145, 6, 164, 191],
     region: [181, 84, 84, 75],
     guides: [
@@ -285,7 +455,7 @@ export const cases = [
       );
     },
   },
-];
+]);
 export function assist(study, base) {
   const points = new Float32Array(base.points.length + 11 * study.guides.length);
   points.set(base.points);
@@ -294,7 +464,7 @@ export function assist(study, base) {
   for (let i = 0; i < base.points.length; i += 11) {
     const x = left + (points[i] + points[i + 6]) / (2 * k),
       y = top + (points[i + 1] + points[i + 7]) / (2 * k);
-    if (points[i + 10] !== 3) points[i + 9] *= study.pressure(x, y);
+    if (points[i + 10] !== 3) points[i + 9] = Math.min(1, points[i + 9] * study.pressure(x, y));
   }
   let i = base.points.length;
   for (const guide of study.guides) {

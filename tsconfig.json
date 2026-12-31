@@ -11,5 +11,5 @@
     "lib": ["DOM", "DOM.Iterable", "ES2022"],
     "types": ["vite/client"]
   },
-  "include": ["src"]
+  "include": ["src", "lab/*.ts"]
 }
