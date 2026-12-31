@@ -10,6 +10,7 @@ export async function matchFolders(dirs, changed = []) {
   );
   for (const key of [
     'settings',
+    'compareAs',
     'baseline',
     'quality',
     'expression',
@@ -23,6 +24,7 @@ export async function matchFolders(dirs, changed = []) {
     'quiet',
     'fringe',
     'coast',
+    'breakers',
     'contours',
     'crossing',
     'guidance',
@@ -37,7 +39,16 @@ export async function matchFolders(dirs, changed = []) {
   );
   for (const [index, b] of proposal.studies.entries()) {
     const a = before[index];
-    for (const key of ['digest', 'crop', 'sourceCrop', 'region', 'split', 'group'])
+    for (const key of [
+      'digest',
+      'crop',
+      'sourceCrop',
+      'region',
+      'split',
+      'group',
+      'subject',
+      'registeredSubject',
+    ])
       assert.deepEqual(b[key], a[key], key);
     assert.deepEqual(a.results[2].frame, b.results[2].frame);
     assert.equal(a.results[2].variant, b.results[2].variant);

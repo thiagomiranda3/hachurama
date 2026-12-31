@@ -14,7 +14,8 @@ test('every specialist has a registered study with provenance and a usable detai
     const [x, y, w, h] = study.crop;
     assert.ok(Number.isFinite(study.pressure(x + w / 2, y + h / 2)), study.id);
     assert.ok(study.guides.length > 0);
-    for (const guide of study.guides) assert.ok(guide.every(Number.isFinite));
+    for (const guide of study.guides)
+      assert.ok(guide.every(Number.isFinite), study.id + ' has a non-finite guide');
   }
 });
 test('crops from one source or scene must not cross splits', () => {

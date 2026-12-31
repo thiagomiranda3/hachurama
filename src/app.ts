@@ -299,6 +299,11 @@ contours.onchange = () => {
   settings.contours = contours.checked;
   render();
 };
+const breakers = $('breakers') as HTMLInputElement;
+breakers.onchange = () => {
+  settings.breakers = breakers.checked;
+  render();
+};
 const coast = $('coast') as HTMLInputElement;
 coast.onchange = () => {
   settings.coast = coast.checked;
@@ -624,6 +629,13 @@ function preview(previous?: Sketch) {
     : !art.paleEdges
       ? 'No reliable light edge. Kept the original lines.'
       : 'Adjust the new tips in Flyaways.';
+  $('breakersInfo').textContent = !settings.breakers
+    ? 'Shorten long strokes across foam, even without a horizon.'
+    : !art.breakers
+      ? 'No clear breaking wave. Kept the existing strokes.'
+      : art.breakers.toLocaleString('en') +
+        (art.breakers === 1 ? ' stroke shortened' : ' strokes shortened') +
+        ' near the surf. Check the foam and reflections.';
   $('coastInfo').textContent = !settings.coast
     ? 'Let the sky breathe and follow the ripples on open water.'
     : !art.seascape
@@ -716,6 +728,7 @@ function render(delay = 0) {
   $('contourPanel').hidden = !['realistic', 'fine hatching'].includes(settings.style);
   crossing.value = String(settings.crossing ?? 0);
   $('crossingPanel').hidden = $('contourPanel').hidden;
+  breakers.checked = !!settings.breakers;
   coast.checked = !!settings.coast;
   $('coastPanel').hidden = !landscape || !settings.scene;
   $('showSea').hidden = !landscape || settings.scene;

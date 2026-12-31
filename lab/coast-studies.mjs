@@ -39,7 +39,7 @@ const mix = (a, b, v) => a + (b - a) * Math.min(1, Math.max(0, v));
 const band = (v, d) => Math.exp(-(v * v) / (d * d));
 // Group independent touches along a measured current. The artist sets
 // the endpoints, curvature, span, reach, number, weight and paper recovery.
-function wash(x, y, u, v, bend, spread, length, count, strength, white = 0) {
+export function wash(x, y, u, v, bend, spread, length, count, strength, white = 0) {
   const { sin, cos } = Math;
   const curves = [];
   for (let j = 0; j < count; j++) {

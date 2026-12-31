@@ -1,3 +1,4 @@
+import { transversal } from './swell-metrics.mjs';
 import { guided } from './guide-trials.mjs';
 import { crossingAngles } from '../src/engine/crossing.ts';
 import { lineBalance, validBalance } from '../src/engine/balance.ts';
@@ -12,7 +13,7 @@ import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { mkdir, readFile, writeFile, appendFile, readdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { draw } from '../src/engine/draw.ts';
-import { styles, budgets } from '../src/engine/profiles.ts';
+import { profiles, styles, budgets } from '../src/engine/profiles.ts';
 import { paint, svg } from '../src/engine/render.ts';
 import { cases, assist } from './cases.mjs';
 import { metrics } from './metrics.mjs';
@@ -48,7 +49,18 @@ const modified = Boolean(
     encoding: 'utf8',
   }).trim(),
 );
+const compareAs = process.env.COMPARE_AS;
+if (
+  compareAs &&
+  (!Object.hasOwn(profiles, compareAs) ||
+    compareAs === 'universal' ||
+    !process.env.CASES ||
+    process.env.REVIEW === '1' ||
+    process.env.BLIND === '1')
+)
+  throw Error('Choose an explicit subject with named, non-blind studies.');
 const manifest = {
+  compareAs,
   hash,
   sourceDigest,
   modified,
@@ -66,6 +78,7 @@ const manifest = {
   guidance: process.env.GUIDANCE,
   crossing: Number(process.env.CROSSING ?? 0),
   contours: process.env.CONTOURS === '1',
+  breakers: process.env.BREAKERS === '1' || undefined,
   coast: process.env.COAST === '1',
   fringe: process.env.FRINGE === '1',
   coat: process.env.COAT === '1',
@@ -108,7 +121,8 @@ if (review && process.env.CASES) throw Error('A review must include the full set
 for (const study of review?.entries ?? cases) {
   if (!review && study.split === 'blind' && process.env.BLIND !== '1') continue;
   if (process.env.CASES && !process.env.CASES.split(',').includes(study.id)) continue;
-  const { id, file, region, subject } = study;
+  const { id, file, region } = study;
+  const subject = compareAs ? compareAs[0].toUpperCase() + compareAs.slice(1) : study.subject;
   const bytes = await readFile(file);
   const digest = createHash('sha256').update(bytes).digest('hex');
   if (digest !== study.digest) throw Error('Unexpected source file for ' + id);
@@ -121,6 +135,7 @@ for (const study of review?.entries ?? cases) {
   const row = {
     regionEstimate,
     ...study,
+    ...(compareAs ? { registeredSubject: study.subject, subject } : {}),
     sourceSize: [originalPhoto.width, originalPhoto.height],
     studyCropLoss:
       1 -
@@ -211,6 +226,7 @@ for (const study of review?.entries ?? cases) {
             quiet: variant === 'universal' ? 0 : manifest.quiet,
             crossing: variant === 'universal' ? 0 : manifest.crossing,
             contours: variant !== 'universal' && manifest.contours,
+            breakers: variant !== 'universal' && manifest.breakers,
             coast: variant !== 'universal' && manifest.coast,
             fringe: variant !== 'universal' && manifest.fringe,
             coat: variant !== 'universal' && manifest.coat,
@@ -313,6 +329,8 @@ for (const study of review?.entries ?? cases) {
       elapsed: variant === 'assisted' ? null : elapsed,
       frame,
       crossings: art.crossings,
+      breakers: art.breakers,
+      transversal: transversal(art, study),
       seascape: art.seascape,
       foreground: art.foreground,
       box: art.box,
@@ -357,6 +375,7 @@ for (const study of review?.entries ?? cases) {
             (manifest.crossing ? ' · ' + manifest.crossing + '° crossing' : '') +
             (manifest.contours ? ' · connected edges' : '') +
             (manifest.coast ? ' · sea and sky' : '') +
+            (manifest.breakers ? ' · breaking waves' : '') +
             (manifest.fringe ? ' · fur edge' : '') +
             (manifest.surfaceLines ? ' · materials' : ''),
           'Auto · ' + row.results[3]?.resolved,

@@ -10,7 +10,7 @@ const suggestions: Record<Subject, string> = {
   animal:
     'Try Fur and hair detail for a coat. Raise Quiet background slowly in Full photo. Check the ears, muzzle and eyes before saving.',
   landscape:
-    'Look at the direction of water and the distant shore. Sea and sky works best in Full photo with a level horizon.',
+    'Use Full photo to try Breaking waves near foam. With a level horizon, try Sea and sky for the open water.',
   vehicle:
     'Check wheel rims and reflections. Connected edges can clarify the outline or darken the gaps around chrome.',
   architecture:

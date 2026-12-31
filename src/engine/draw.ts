@@ -1,3 +1,4 @@
+import { breakers } from './breakers.ts';
 import { lightTones } from './light-tones.ts';
 import { crosshatch } from './crossing.ts';
 import { reinforce } from './contours.ts';
@@ -463,6 +464,11 @@ export function draw(
     if (textured && opts.crossing && (!protect || face)) {
       progress('Turning crosshatching');
       sketch.crossings = crosshatch(sketch, f, fields, opts.crossing, opts.style === 'fine hatching');
+    }
+    if (textured && opts.breakers && opts.scene && options.subject === 'landscape') {
+      progress('Following breaking waves');
+      const changed = breakers(data, W, H, sketch);
+      if (changed) sketch.breakers = changed;
     }
     // Append after all changes to the original passes. This also keeps the
     // random sequence of the dry pen identical through the last old stroke.
