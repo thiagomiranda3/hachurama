@@ -1,3 +1,4 @@
+import { strands } from './coat.ts';
 import { hatch } from './hatching.ts';
 import { frameData, analyze } from './analysis.ts';
 import { pen } from './strokes.ts';
@@ -366,10 +367,34 @@ export function draw(
       size = result.length;
       layers[layers.length - 1].end = size / 11;
     }
+    const underlying = result;
+    if (
+      opts.coat &&
+      (opts.style === 'realistic' || opts.style === 'fine hatching') &&
+      (options.subject === 'animal' || options.subject === 'person') &&
+      (!protect || face)
+    ) {
+      progress('Following fur and hair');
+      const pattern = face ?? (opts.subject === 'person' ? estimate(data, W, H, f.box, w, h) : null);
+      const { guards, strays } = strands(f, fields, opts, pattern);
+      if (guards.length || strays.length) {
+        result = new Float32Array(size + guards.length + strays.length);
+        result.set(underlying);
+        for (const [name, marks] of [
+          ['Strands', guards],
+          ['Flyaways', strays],
+        ] as const) {
+          if (!marks.length) continue;
+          result.set(marks, size);
+          size += marks.length;
+          layers.push({ name, end: size / 11 });
+        }
+      }
+    }
     const original = face ? new Float32Array(result.length / 11) : undefined;
     const materialConfidence = finishStrokes(result, w, h, fields, f.warm, pressureSettings, original);
     const iterations = opts.iterations
-      ? refine(result, w, h, tone, edge, opts.iterations, progress)
+      ? refine(result.subarray(0, underlying.length), w, h, tone, edge, opts.iterations, progress)
       : [];
     if (face && original) preserve(result, original, face, w, h, edge, fine, mid);
     const sketch: Sketch = {

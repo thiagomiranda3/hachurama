@@ -64,7 +64,7 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 
 - [x] Compare multi-scale tensors, edge tangent flow, line integral convolution, smoothed fields and numerical streamline tracing.
 - [x] Group strands and detect reversals. Maintain continuity in weak contrast.
-- [ ] Layer undercoat, guard hairs and flyaways. Test light, dark, long and short fur and human hair while protecting eyes and muzzle.
+- [x] Layer undercoat, guard hairs and flyaways. Test light, dark, long and short fur and human hair while protecting eyes and muzzle.
 
 ## TC-08 · Calibration
 

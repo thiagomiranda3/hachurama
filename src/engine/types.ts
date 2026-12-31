@@ -1,5 +1,6 @@
 import type { Controls, Subject } from './profiles.ts';
 export interface Options extends Controls {
+  coat?: boolean;
   adaptive?: boolean;
   expression?: boolean;
   cx: number;

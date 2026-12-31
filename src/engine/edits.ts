@@ -162,7 +162,15 @@ export function edit(base: Sketch, marks: Mark[], indexed = true) {
   return { ...base, layers, points: p, count: end / 11 };
 }
 
-export const layerNames = ['Texture', 'Shadows', 'Structure', 'Finish', 'Contours'];
+export const layerNames = [
+  'Texture',
+  'Shadows',
+  'Structure',
+  'Finish',
+  'Strands',
+  'Flyaways',
+  'Contours',
+];
 export function visibleLayers(base: Sketch, hidden: string[]) {
   if (!hidden.length) return base;
   let start = 0,

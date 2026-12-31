@@ -287,3 +287,32 @@ The first pass lost the lower smile on a small portrait. A broad increase in loc
 All eleven cases gained photo similarity and edge F1. All eleven lost edge recall. The biggest recall loss was in the hand across the face. The assisted drawings share the original stroke layout with Universal and diverge from the new hatching even at equal tone. Realistic remains the default. Prefer the optional style for quieter cheeks and clear planes. Inspect hair, faint folds and small faces carefully. The metrics do not establish that people prefer this style.
 
 The comparison command weights each scene or person equally within a split. New lab manifests record the source digest of the engine and lab alongside HEAD and the local change flag. Proof runs write `proof.json` in their own folders. Never compare expression stability based on frame averages alone.
+
+## Guard hairs and flyaways · 2026-12-31
+
+Use an explicit Animal or Person profile with Realistic or Fine hatching. The optional pass keeps the existing drawing as the undercoat. It integrates the double-angle field with midpoint steps, traces both ways from a ridge and emits groups of two to five candidate cubics with a shared direction and converging tips. Some tips overshoot independently. A separate seed keeps the base repeatable. Pressure refinement still sees the original curves. Two optional layers follow the finish in the canvas and SVG.
+
+The first trial added marks across blurred backgrounds. A bright wall behind dark curls became busy. Photo edge F1 on those curls fell from 0.408 to 0.379. The second trial requires local activity, checks the path of every curve including its loose end and reserves clearance around compact reflections and steep contrast. Edge F1 rose to 0.410. The field does not identify an eye or a nose. With Person, reliable facial contrast can reserve a larger area around the eyes, nose and mouth. Preserve expression disables the extra pass when that pattern is uncertain.
+
+The [registered studies](../lab/coat-studies.mjs) use CC0 photographs. The first proof gave too much weight to the gravel behind [Zikmund105's Pomeranian](https://commons.wikimedia.org/wiki/File:Pomeranian_Gerry.jpg). A soft silhouette and individually directed locks keep the ears separate from the background. For [HS61's black dog](https://commons.wikimedia.org/wiki/File:Black_dog_face_close_up.webp), reduce the shadow lift and hatch the reflected light on the nose. The first pair of eyes looked washed out. Layer radial and diagonal hatching under the white flecks on this dog and [Aquinassixthway's Siamese](https://commons.wikimedia.org/wiki/File:Siamese_cat_HD.jpg). The extra [Labrador by Dktue](https://commons.wikimedia.org/wiki/File:Portrait_of_a_labrador_retriever.jpg) tests an upturned head with a visible iris, folded ear, small white whiskers and strong reflections on the teeth. The automatic path gets no guides, outlines or exposure correction from these studies.
+
+```sh
+npm run references
+PROOF=1 CASES=ruff,velvet,siamese,upward npm run lab -- coats
+COAT=1 CASES=beard,curls,fisher,chelsea npm run lab -- stranddev
+COAT=1 CASES=ruff,velvet,upward,siamese,spitz,kitten,wind,watkins,silver npm run lab -- guardreview
+```
+
+The validation compares against Universal and also removes only the extra layers from the candidate. The latter is a paired control with the same subject, pressure, instrument, geometry and seed. The output named `undercoat` in each report is that second control. Full photo mode keeps the original background for registration.
+
+| Mean of nine validation photographs | Universal | Profile alone | Profile and strands |
+| --- | ---: | ---: | ---: |
+| Photo edge F1 | 0.34411 | 0.36347 | 0.35663 |
+| Photo edge recall | 0.98007 | 0.97727 | 0.97840 |
+| Photo MS-SSIM | 0.60532 | 0.59342 | 0.59071 |
+| Absolute ink error against photo | 0.35620 | 0.37747 | 0.37583 |
+| Absolute ink error against directed study | 0.09362 | 0.08380 | 0.08499 |
+| Edge recall against directed study | 0.88730 | 0.85441 | 0.86153 |
+| Directional coherence | 0.62813 | 0.62013 | 0.62384 |
+
+The extra layers improved coherence, photo tone error and recall relative to the same profile alone. They cost some precision and increased directed ink error by 0.00119. Most of the advantage over Universal in directed tone comes from the Animal pressure response. Added marks ranged from 220 to 13,111. On the three human cases the effect was subtle. The full frame and enlarged panels showed no new marks across the glasses, iris reflections or smile. The pale dog's ear and the dark labrador's muzzle remain lighter than the assisted studies. Fine flyaways cannot fix busy gravel or recover the contrast missing from the underexposed kitten. The effect remains optional. Inspect the paired details at export size. For digital print checks use `npm run proof -- reports/<folder> ruff velvet wind`.

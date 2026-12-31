@@ -1,3 +1,4 @@
+import { visibleLayers } from '../src/engine/edits.ts';
 import { fibers, exposure } from './fibers.ts';
 import { blur } from '../src/engine/focus.ts';
 import { locate } from '../src/engine/expression.ts';
@@ -56,6 +57,7 @@ const manifest = {
   style: process.env.STYLE ?? 'realistic',
   expression: process.env.EXPRESSION === '1',
   geometry: process.env.GEOMETRY === '1',
+  coat: process.env.COAT === '1',
   adaptive: process.env.ADAPTIVE === '1',
   studies: [],
 };
@@ -165,6 +167,7 @@ for (const study of cases) {
         : render({
             style: variant === 'universal' ? 'realistic' : manifest.style,
             expression: variant !== 'universal' && manifest.expression,
+            coat: variant !== 'universal' && manifest.coat,
             adaptive: variant !== 'universal' && manifest.adaptive,
             subject: variant.toLowerCase(),
             quality: process.env.QUALITY || 'normal',
@@ -218,7 +221,22 @@ for (const study of cases) {
       fragments += Number(
         Math.hypot(art.points[i] - art.points[i + 6], art.points[i + 1] - art.points[i + 7]) < 5,
       );
+    let undercoat;
+    if (manifest.coat && variant === subject) {
+      const base = visibleLayers(art, ['Strands', 'Flyaways']);
+      const plain = createCanvas(1, 1);
+      paint(plain, base, 2100);
+      const registered = map(crop(plain, frame, w, h));
+      undercoat = {
+        added: art.count - base.count,
+        score: metrics(target, registered, w, h),
+        photo: metrics(darkness, registered, w, h),
+        change: metrics(registered, value, w, h),
+      };
+      await save(plain, id + '-undercoat');
+    }
     row.results.push({
+      undercoat,
       variant,
       geometry,
       elapsed: variant === 'assisted' ? null : elapsed,
@@ -229,6 +247,7 @@ for (const study of cases) {
       photo: metrics(map(photo), value, w, h),
       detail: metrics(map(zooms[1]), map(zoom), zoom.width, zoom.height),
       count: art.count,
+      layers: art.layers,
       fragments,
       svgBytes: Buffer.byteLength(svg(art)),
       peakRSSKiB: process.resourceUsage().maxRSS,
@@ -256,7 +275,8 @@ for (const study of cases) {
           'Photo',
           'Assisted',
           'Universal',
-          manifest.style === 'realistic' ? subject : subject + ' · ' + manifest.style,
+          (manifest.style === 'realistic' ? subject : subject + ' · ' + manifest.style) +
+            (manifest.coat ? ' · strands' : ''),
         ][i],
         i * width + 12,
         23,

@@ -43,6 +43,7 @@ const defaults: Options = {
   ...initial,
   adaptive: false,
   expression: false,
+  coat: false,
   cx: 0.5,
   cy: 0.5,
   reach: 1,
@@ -252,6 +253,11 @@ expression.onchange = () => {
   settings.expression = expression.checked;
   render();
 };
+const coat = $('coat') as HTMLInputElement;
+coat.onchange = () => {
+  settings.coat = coat.checked;
+  render();
+};
 const adaptive = $('adaptive') as HTMLInputElement;
 adaptive.onchange = () => {
   settings.adaptive = adaptive.checked;
@@ -298,9 +304,11 @@ $('recipe').onchange = async (e) => {
     if (
       (gesture !== undefined && !validGesture(gesture)) ||
       (p?.expression !== undefined && typeof p.expression !== 'boolean') ||
+      (p?.coat !== undefined && typeof p.coat !== 'boolean') ||
       (p?.adaptive !== undefined && typeof p.adaptive !== 'boolean') ||
       !Array.isArray(hidden) ||
-      hidden.length > 5 ||
+      hidden.length > layerNames.length ||
+      new Set(hidden).size !== hidden.length ||
       !hidden.every((name: string) => layerNames.includes(name)) ||
       !Array.isArray(edits) ||
       edits.length > 100 ||
@@ -324,6 +332,7 @@ $('recipe').onchange = async (e) => {
       ...defaults,
       adaptive: p.adaptive ?? false,
       expression: p.expression ?? false,
+      coat: p.coat ?? false,
       cx: p.cx,
       cy: p.cy,
       reach: p.reach,
@@ -543,6 +552,19 @@ function preview(previous?: Sketch) {
     : art.expressionConfidence === undefined
       ? 'No reliable match. Using Universal pressure. Use Protect for local edits.'
       : 'Pattern confidence · ' + Math.round(100 * art.expressionConfidence) + '%';
+  let fibers = 0,
+    previousEnd = 0;
+  for (const layer of last?.art.layers ?? art.layers) {
+    if (layer.name === 'Strands' || layer.name === 'Flyaways') fibers += layer.end - previousEnd;
+    previousEnd = layer.end;
+  }
+  for (const el of layerInputs)
+    if (el.value === 'Strands' || el.value === 'Flyaways') el.parentElement!.hidden = !fibers;
+  $('coatInfo').textContent = !settings.coat
+    ? 'Follow the direction of the fur or hair.'
+    : fibers
+      ? fibers.toLocaleString('en') + ' added strokes. Adjust them in Drawing layers.'
+      : 'No reliable strands found. Kept the original lines.';
   $('surfaceInfo').textContent =
     art.materialConfidence === undefined
       ? 'Adjust ink to local texture and light.'
@@ -577,6 +599,10 @@ $('cancel').onclick = () => {
 function render(delay = 0) {
   adaptive.checked = !!settings.adaptive;
   expression.checked = !!settings.expression;
+  coat.checked = !!settings.coat;
+  $('coatPanel').hidden =
+    !['person', 'animal'].includes(settings.subject) ||
+    !['realistic', 'fine hatching'].includes(settings.style);
   $('expressionPanel').hidden = settings.subject !== 'person' || settings.style === 'continuous';
   for (const key of controls) ($(key) as HTMLSelectElement).value = settings[key];
   clearTimeout(timer);

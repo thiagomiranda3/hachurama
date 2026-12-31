@@ -75,8 +75,10 @@ try {
   await page.click('#cancel');
   await ready();
   assert.equal(await page.inputValue('#quality'), 'normal');
+  assert.equal(await page.isVisible('#coatPanel'), false);
   await page.selectOption('#subject', 'person');
   await page.check('#expression');
+  await page.check('#coat');
   await ready();
   assert.match(await page.textContent('#expressionInfo'), /No reliable match/);
   assert.equal(JSON.parse(await save('parameters')).settings.expression, true);
@@ -106,6 +108,23 @@ try {
   await ready();
   assert.match(await page.textContent('#stats'), /animal/);
   assert.match(await page.textContent('#surfaceInfo'), /confidence/);
+  assert.match(await page.textContent('#coatInfo'), /added strokes/);
+  const furry = await digest();
+  await page.uncheck('#coat');
+  await ready();
+  const plain = await digest();
+  assert.notEqual(plain, furry);
+  await page.check('#coat');
+  await ready();
+  assert.equal(await digest(), furry);
+  await page.click('#layerPanel summary');
+  for (const name of ['Strands', 'Flyaways'])
+    await page.uncheck('#layerList input[value="' + name + '"]');
+  assert.equal(await digest(), plain);
+  for (const name of ['Strands', 'Flyaways'])
+    await page.check('#layerList input[value="' + name + '"]');
+  assert.equal(await digest(), furry);
+  await page.click('#layerPanel summary');
   await page.click('#editor summary');
   await page.check('#editing');
   const untouched = await digest();
@@ -161,6 +180,7 @@ try {
   assert.deepEqual(JSON.parse(custom).hidden, ['Shadows']);
   assert.ok(JSON.parse(custom).gesture.pressure > 0);
   assert.equal(JSON.parse(custom).settings.adaptive, true);
+  assert.equal(JSON.parse(custom).settings.coat, true);
   const sequence = JSON.parse(await save('sequence'));
   assert.equal(sequence.strokes.length, JSON.parse(custom).strokes);
   assert.equal(sequence.order, 'calculation');
