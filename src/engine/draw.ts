@@ -1,3 +1,4 @@
+import { inkResponse } from './nib.ts';
 import { surfaceStrokes } from './surface-strokes.ts';
 import { strands } from './coat.ts';
 import { hatch } from './hatching.ts';
@@ -421,6 +422,11 @@ export function draw(
       count: size / 11,
       points: result,
     };
-    return opts.instrument === 'dry ballpoint' ? dryPen(sketch, opts.seed) : sketch;
+    if (opts.instrument === 'dry ballpoint') return dryPen(sketch, opts.seed);
+    if (opts.natural && opts.style !== 'stipple') {
+      sketch.nib = opts.instrument;
+      inkResponse(sketch.points, opts.instrument);
+    }
+    return sketch;
   }
 }

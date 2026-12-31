@@ -103,7 +103,7 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 
 - [x] Combine Delicate, Classic and Intense finishes with all subjects.
 - [x] Compare realistic ballpoint, sketch, crosshatching, stippling, engraving, technical, minimal, scribble, continuous line and hyperreal studies on the same composition.
-- [ ] Validate blue and black ballpoint, gel, India ink, fineliner, fountain pen and graphite against physical marks.
+- [x] Validate blue and black ballpoint, gel, India ink, fineliner, fountain pen and graphite against physical marks. [Single-sheet measurements and limits](EXPERIMENTS.md#instrument-contact-and-paper--2026-12-31).
 
 ## TC-14 · Playback
 

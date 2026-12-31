@@ -291,7 +291,11 @@ export function finishStrokes(
       p[j + 4] += dy * 0.44;
       p[j + 5] -= dx * 0.44;
     }
-    if (instrument !== 'ballpoint' && instrument !== 'dry ballpoint') {
+    if (
+      (!settings.natural || style === 'stipple') &&
+      instrument !== 'ballpoint' &&
+      instrument !== 'dry ballpoint'
+    ) {
       const speed = clamp(len / 74),
         tilt = Math.abs(dy) / (len || 1);
       drift = 0.81 * drift + 0.19 * Math.sin(x * 3.4 + y * 0.73 + j);

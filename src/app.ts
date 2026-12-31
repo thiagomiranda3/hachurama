@@ -1,3 +1,4 @@
+import { nibDescriptions } from './engine/nib.ts';
 import SampleWorker from './engine/sample.worker.ts?worker&inline';
 import { features } from './engine/traces.ts';
 import { patch } from './engine/patch.ts';
@@ -41,6 +42,7 @@ function $<K extends string>(id: K): ElementFor<K> {
 const buttons = (id: string) => $(id).querySelectorAll('button');
 const defaults: Options = {
   ...initial,
+  natural: false,
   adaptive: false,
   surfaceLines: false,
   expression: false,
@@ -249,6 +251,11 @@ for (const [id, label, lo, hi] of ranges) {
     render(360);
   };
 }
+const natural = $('natural') as HTMLInputElement;
+natural.onchange = () => {
+  settings.natural = natural.checked;
+  render();
+};
 const expression = $('expression') as HTMLInputElement;
 expression.onchange = () => {
   settings.expression = expression.checked;
@@ -309,6 +316,7 @@ $('recipe').onchange = async (e) => {
     const valid = (x: number, min: number, max: number) => Number.isFinite(x) && x >= min && x <= max;
     if (
       (gesture !== undefined && !validGesture(gesture)) ||
+      (p?.natural !== undefined && typeof p.natural !== 'boolean') ||
       (p?.expression !== undefined && typeof p.expression !== 'boolean') ||
       (p?.coat !== undefined && typeof p.coat !== 'boolean') ||
       (p?.surfaceLines !== undefined && typeof p.surfaceLines !== 'boolean') ||
@@ -337,6 +345,7 @@ $('recipe').onchange = async (e) => {
       throw Error();
     settings = {
       ...defaults,
+      natural: p.natural ?? false,
       adaptive: p.adaptive ?? false,
       surfaceLines: p.surfaceLines ?? false,
       expression: p.expression ?? false,
@@ -629,6 +638,10 @@ $('cancel').onclick = () => {
   }
 };
 function render(delay = 0) {
+  natural.checked = !!settings.natural;
+  $('naturalPanel').hidden =
+    ['stipple', 'continuous'].includes(settings.style) || settings.instrument === 'dry ballpoint';
+  $('tipInfo').textContent = nibDescriptions[settings.instrument];
   adaptive.checked = !!settings.adaptive;
   surfaceLines.checked = !!settings.surfaceLines;
   $('surfacePanel').hidden =

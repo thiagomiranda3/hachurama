@@ -1,6 +1,8 @@
+import type { Nib } from './nib.ts';
 import type { ResponseWeights } from './surface-field.ts';
 import type { Controls, Subject } from './profiles.ts';
 export interface Options extends Controls {
+  natural?: boolean;
   coat?: boolean;
   adaptive?: boolean;
   surfaceLines?: boolean;
@@ -23,6 +25,7 @@ export interface Region {
   bust?: boolean;
 }
 export interface Sketch {
+  nib?: Nib;
   dry?: boolean;
   continuous?: boolean;
   w: number;

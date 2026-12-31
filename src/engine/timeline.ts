@@ -26,9 +26,10 @@ export function timeline(art: Sketch) {
 export function sequence(art: Sketch, color: Color) {
   const { time, seconds } = timeline(art);
   const meta = {
-    version: 1,
+    version: art.nib ? 2 : 1,
+    nib: art.nib,
     order: 'calculation',
-    mark: art.continuous ? 'round' : art.dry ? 'dry' : 'tapered',
+    mark: art.nib ? 'nib' : art.continuous ? 'round' : art.dry ? 'dry' : 'tapered',
     durationModel: 'estimated',
     seconds,
     width: art.w,

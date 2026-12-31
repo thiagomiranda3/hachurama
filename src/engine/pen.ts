@@ -49,7 +49,9 @@ export function dryPen(sketch: Sketch, seed: number) {
   for (const layer of sketch.layers) {
     for (let j = layerStart; j < layer.end * 11; j += 11) {
       if (offset + 22 > result.length) {
-        const larger = new Float32Array(result.length + 11000);
+        const larger = new Float32Array(
+          Math.min(2 * p.length, Math.max(result.length * 2, offset + 22)),
+        );
         larger.set(result);
         result = larger;
       }

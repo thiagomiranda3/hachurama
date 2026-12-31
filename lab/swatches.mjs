@@ -1,5 +1,6 @@
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { mkdir, writeFile } from 'node:fs/promises';
+import { inkSet } from './ink-proof.mjs';
 import { styles, instruments } from '../src/engine/profiles.ts';
 import { draw } from '../src/engine/draw.ts';
 import { paint } from '../src/engine/render.ts';
@@ -13,6 +14,7 @@ const list = [
   ...styles.map((style) => ({ style })),
   ...Object.keys(instruments).map((instrument) => ({ instrument })),
   { instrument: 'ballpoint', color: 'black' },
+  ...inkSet.map(([instrument, color]) => ({ instrument, color, natural: true })),
 ];
 const out = createCanvas(4 * 340, Math.ceil(list.length / 4) * 270),
   ctx = out.getContext('2d');
@@ -27,7 +29,13 @@ for (const [i, options] of list.entries()) {
   const x = (i % 4) * 340,
     y = Math.floor(i / 4) * 270;
   ctx.drawImage(frame, x, y, 340, 235);
-  ctx.fillText(options.color || options.style || options.instrument, x + 14, y + 250);
+  ctx.fillText(
+    [options.style || options.instrument, options.color, options.natural ? '· natural' : '']
+      .filter(Boolean)
+      .join(' '),
+    x + 14,
+    y + 250,
+  );
 }
 await writeFile('reports/swatches.png', out.toBuffer('image/png'));
 const records = [];

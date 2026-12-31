@@ -1,3 +1,5 @@
+import { canvasLike, paper, paperSVG } from './paper.ts';
+import { nibBuffer, nibPath, toothBuffer, tooth } from './nib.ts';
 import { motion } from './pen.ts';
 import type { Sketch } from './types.ts';
 export const palettes = {
@@ -52,7 +54,40 @@ function paths(
     );
   }
 }
+const recording = new WeakMap<HTMLCanvasElement, HTMLCanvasElement>();
+
 export function paint(
+  canvas: HTMLCanvasElement,
+  s: Sketch,
+  side: number,
+  palette: Color = 'blue',
+  start = 0,
+  end = s.count,
+) {
+  if (!start) recording.delete(canvas);
+  if (!s.nib) return marks(canvas, s, side, palette, start, end);
+  const scale = side / Math.max(s.w, s.h);
+  let base = recording.get(canvas);
+  if (!base && end < s.count) {
+    base = canvasLike(canvas, 1, 1);
+    recording.set(canvas, base);
+  }
+  marks(base ?? canvas, s, side, palette, start, end);
+  if (base) {
+    if (!start) {
+      canvas.width = base.width;
+      canvas.height = base.height;
+    }
+    const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true })!;
+    ctx.save();
+    ctx.resetTransform();
+    ctx.drawImage(base, 0, 0);
+    ctx.restore();
+    if (end === s.count) recording.delete(canvas);
+  }
+  paper(canvas, s.nib, scale);
+}
+function marks(
   canvas: HTMLCanvasElement,
   s: Sketch,
   side: number,
@@ -88,6 +123,9 @@ export function paint(
     ctx.globalAlpha = 1;
     return;
   }
+  const buffer = s.nib ? nibBuffer() : null;
+  const flecks = s.nib === 'graphite' ? toothBuffer() : null;
+  let index = start * 11;
   paths(
     { ...s, points: s.points.subarray(start * 11, end * 11) },
     palettes[palette],
@@ -95,10 +133,40 @@ export function paint(
       ctx.fillStyle = color;
       ctx.globalAlpha = alpha;
       ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.bezierCurveTo(a, b, c, d, u, v);
-      ctx.bezierCurveTo(e, f, g, h, x, y);
-      ctx.fill();
+      if (s.nib && buffer && s.points[index + 10] !== 3) {
+        const count = nibPath(s.points, index, s.nib, buffer);
+        ctx.moveTo(buffer[0], buffer[1]);
+        let k = 2;
+        for (let side = 0; side < 2; side++) {
+          for (let n = 0; n < count; n++, k += 6)
+            ctx.bezierCurveTo(
+              buffer[k],
+              buffer[k + 1],
+              buffer[k + 2],
+              buffer[k + 3],
+              buffer[k + 4],
+              buffer[k + 5],
+            );
+          ctx.quadraticCurveTo(buffer[k], buffer[k + 1], buffer[k + 2], buffer[k + 3]);
+          k += 4;
+        }
+        if (flecks) {
+          const holes = tooth(buffer, count, flecks);
+          for (let k = 0; k < holes * 6; k += 6) {
+            ctx.moveTo(flecks[k], flecks[k + 1]);
+            ctx.lineTo(flecks[k + 2], flecks[k + 3]);
+            ctx.lineTo(flecks[k + 4], flecks[k + 5]);
+            ctx.closePath();
+          }
+        }
+      } else {
+        ctx.moveTo(x, y);
+        ctx.bezierCurveTo(a, b, c, d, u, v);
+        ctx.bezierCurveTo(e, f, g, h, x, y);
+      }
+      index += 11;
+      if (flecks) ctx.fill('evenodd');
+      else ctx.fill();
     },
   );
   ctx.globalAlpha = 1;
@@ -113,6 +181,8 @@ export function svg(s: Sketch, palette: Color = 'blue', exact = false) {
   let chunk = '',
     index = 0,
     group = 0;
+  const buffer = s.nib ? nibBuffer() : null;
+  const flecks = s.nib === 'graphite' ? toothBuffer() : null;
   const layers = s.layers ?? [{ name: 'Drawing', end: s.count }];
   paths(s, palettes[palette], (color, alpha, x, y, a, b, c, d, u, v, e, f, g, h) => {
     while (layers[group] && index === layers[group].end) group++;
@@ -136,6 +206,39 @@ export function svg(s: Sketch, palette: Color = 'blue', exact = false) {
         ' ' +
         xy(u, v) +
         '"/>\n';
+    } else if (s.nib && buffer && s.points[index * 11 + 10] !== 3) {
+      const count = nibPath(s.points, index * 11, s.nib, buffer);
+      const pair = (k: number) => xy(buffer[k], buffer[k + 1]);
+      chunk +=
+        '<path ' +
+        (flecks ? 'fill-rule="evenodd" ' : '') +
+        'fill="' +
+        color +
+        '" opacity="' +
+        (exact ? alpha : Math.round(alpha * 1000) / 1000) +
+        '" d="M' +
+        pair(0);
+      let k = 2;
+      for (let side = 0; side < 2; side++) {
+        for (let n = 0; n < count; n++, k += 6)
+          chunk += 'C' + pair(k) + ' ' + pair(k + 2) + ' ' + pair(k + 4);
+        chunk += 'Q' + pair(k) + ' ' + pair(k + 2);
+        k += 4;
+      }
+      chunk += 'Z';
+      if (flecks) {
+        const holes = tooth(buffer, count, flecks);
+        for (let k = 0; k < holes * 6; k += 6)
+          chunk +=
+            'M' +
+            xy(flecks[k], flecks[k + 1]) +
+            'L' +
+            xy(flecks[k + 2], flecks[k + 3]) +
+            ' ' +
+            xy(flecks[k + 4], flecks[k + 5]) +
+            'Z';
+      }
+      chunk += '"/>\n';
     } else
       chunk +=
         '<path fill="' +
@@ -163,6 +266,6 @@ export function svg(s: Sketch, palette: Color = 'blue', exact = false) {
       chunk = '';
     }
   });
-  chunks.push(chunk + '</g></svg>');
+  chunks.push(chunk + '</g>' + (s.nib ? paperSVG(s.nib) : '') + '</svg>');
   return chunks.join('');
 }

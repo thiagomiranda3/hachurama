@@ -1,3 +1,4 @@
+import { verifyInk } from '../lab/browser-ink.mjs';
 import { preview } from 'vite';
 import { chromium } from 'playwright-core';
 import assert from 'node:assert/strict';
@@ -30,6 +31,7 @@ try {
   });
   await page.goto(site);
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  await verifyInk(page);
   await page.click('#try');
   const ready = async () => {
     await page.waitForSelector('#png:enabled');
@@ -174,6 +176,14 @@ try {
   assert.doesNotMatch(layered, /id="Shadows"/);
   assert.match(layered, /id="Structure"/);
   assert.match(layered, /scale\(1\)/);
+  await page.selectOption('#instrument', 'graphite');
+  await page.check('#natural');
+  await ready();
+  const pencil = await digest();
+  await page.fill('#position', '240');
+  await page.fill('#position', '1000');
+  assert.equal(await digest(), pencil);
+  assert.match((await save('svg')).toString().slice(0, 3200), /fill-rule="evenodd"/);
   await page.click('#samplePen summary');
   await page.setInputFiles('#scan', ['public/ink.webp', 'public/ink.webp']);
   await page.waitForSelector('#removeScan:enabled');
@@ -191,6 +201,11 @@ try {
   const sequence = JSON.parse(await save('sequence'));
   assert.equal(sequence.strokes.length, JSON.parse(custom).strokes);
   assert.equal(sequence.order, 'calculation');
+  assert.equal(sequence.nib, 'graphite');
+  assert.equal(sequence.mark, 'nib');
+  assert.equal(JSON.parse(custom).settings.natural, true);
+  await page.uncheck('#natural');
+  await ready();
   await page.click('#removeScan');
   await page.uncheck('#surfaceLines');
   await ready();
@@ -202,6 +217,7 @@ try {
   await page.waitForSelector('#removeScan:enabled');
   await ready();
   assert.ok(await page.isChecked('#surfaceLines'));
+  assert.ok(await page.isChecked('#natural'));
   if (process.env.MEDIA) {
     assert.equal((await save('gif')).subarray(0, 3).toString(), 'GIF');
     if (await page.isVisible('#webm')) assert.equal((await save('webm')).readUInt32BE(0), 0x1a45dfa3);

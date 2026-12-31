@@ -1,6 +1,6 @@
 {
   "name": "hachurama",
-  "version": "3.12.0",
+  "version": "3.13.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -20,6 +20,7 @@
     "lab": "node lab/run.mjs",
     "calibrate": "node lab/calibrate.mjs",
     "bench": "node lab/bench.mjs",
+    "ink": "node lab/fetch.mjs --marks && node lab/measure-ink.mjs",
     "swatches": "node lab/swatches.mjs",
     "filters": "node lab/filters.mjs",
     "locate": "node lab/locate.mjs",
