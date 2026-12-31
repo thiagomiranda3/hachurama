@@ -70,10 +70,12 @@ try {
   await page.click('#cancel');
   await ready();
   assert.equal(await page.inputValue('#quality'), 'normal');
+  await page.check('#adaptive');
   await page.selectOption('#subject', 'animal');
   await page.selectOption('#quality', 'draft');
   await ready();
   assert.match(await page.textContent('#stats'), /animal/);
+  assert.match(await page.textContent('#surfaceInfo'), /confidence/);
   await page.click('#editor summary');
   await page.check('#editing');
   await page.selectOption('#brush', 'contour');
@@ -99,6 +101,7 @@ try {
   const custom = await save('parameters');
   assert.deepEqual(JSON.parse(custom).hidden, ['Shadows']);
   assert.ok(JSON.parse(custom).gesture.pressure > 0);
+  assert.equal(JSON.parse(custom).settings.adaptive, true);
   await page.click('#removeScan');
   await page.setInputFiles('#recipe', {
     name: 'custom.json',

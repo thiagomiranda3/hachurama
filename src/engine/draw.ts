@@ -577,11 +577,12 @@ export function draw(
   const margin = round(((isolated ? 106 : f.bust ? 72 : 52) * opts.side) / 1376);
   layers.push({ name: 'Finish', end: size / 11 });
   const result = points.slice(0, size);
-  finishStrokes(result, w, h, fields, opts);
+  const materialConfidence = finishStrokes(result, w, h, fields, f.warm, opts);
   const iterations = opts.iterations ? refine(result, w, h, tone, edge, opts.iterations, progress) : [];
   return {
     subject: opts.subject,
     iterations,
+    materialConfidence,
     layers,
     w: w + 2 * margin,
     h: h + 2 * margin,

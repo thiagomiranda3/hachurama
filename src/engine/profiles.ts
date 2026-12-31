@@ -1,3 +1,4 @@
+import { surfaces } from './materials.ts';
 import type { Options } from './types.ts';
 import { blur, clamp, smooth } from './focus.ts';
 import { study } from './framing.ts';
@@ -189,7 +190,7 @@ export function classify(data: Uint8ClampedArray, w: number, h: number): Subject
 export function resolve(data: Uint8ClampedArray, w: number, h: number, opts: Partial<Options>) {
   const controls = { ...initial, ...opts };
   const subject = controls.subject === 'auto' ? classify(data, w, h) : controls.subject;
-  const profile = { ...profiles[subject] };
+  const profile = { ...profiles[controls.adaptive ? 'universal' : subject] };
   const { style } = controls;
   if (style === 'sketch' || style === 'minimal') profile.layers = 1;
   if (style === 'technical' || style === 'engraving') profile.curve *= 0.18;
@@ -220,6 +221,7 @@ export function finishStrokes(
   w: number,
   h: number,
   fields: Fields,
+  warm: Float32Array,
   settings: ReturnType<typeof resolve>,
 ) {
   const { subject, profile, style, instrument } = settings;
@@ -227,6 +229,7 @@ export function finishStrokes(
   const { edge, fine, low, mid, flow } = fields;
   const scale = settings.side / 1376;
   const activity = subject === 'animal' || subject === 'person' ? blur(edge, w, h, 21) : edge;
+  const surface = settings.adaptive ? surfaces(fine, warm, w, h, subject) : null;
   let drift = 0;
   for (let j = 0; j < p.length; j += 11) {
     const x = (p[j] + p[j + 6]) / 2,
@@ -250,6 +253,7 @@ export function finishStrokes(
       pressure *= 0.65 + 0.35 * texture;
     }
     if (white && subject === 'animal') pressure *= 1 + smooth((mid[i] - dark) * 8) * 0.025;
+    if (surface && !white) pressure *= surface.adjust(x, y, edge[i]);
     const dx = p[j + 6] - p[j],
       dy = p[j + 7] - p[j + 1],
       len = Math.hypot(dx, dy);
@@ -293,4 +297,5 @@ export function finishStrokes(
     p[j + 8] *= profile.width * scale;
     p[j + 9] = clamp(p[j + 9] * pressure);
   }
+  return surface?.confidence;
 }

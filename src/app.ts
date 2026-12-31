@@ -35,6 +35,7 @@ function $<K extends string>(id: K): ElementFor<K> {
 const buttons = (id: string) => $(id).querySelectorAll('button');
 const defaults: Options = {
   ...initial,
+  adaptive: false,
   cx: 0.5,
   cy: 0.5,
   reach: 1,
@@ -230,6 +231,11 @@ for (const [id, label, lo, hi] of ranges) {
     render(360);
   };
 }
+const adaptive = $('adaptive') as HTMLInputElement;
+adaptive.onchange = () => {
+  settings.adaptive = adaptive.checked;
+  render();
+};
 const controls = Object.keys(initial) as Array<keyof typeof initial>;
 for (const key of controls) {
   const select = document.createElement('select');
@@ -270,6 +276,7 @@ $('recipe').onchange = async (e) => {
     const valid = (x: number, min: number, max: number) => Number.isFinite(x) && x >= min && x <= max;
     if (
       (gesture !== undefined && !validGesture(gesture)) ||
+      (p?.adaptive !== undefined && typeof p.adaptive !== 'boolean') ||
       !Array.isArray(hidden) ||
       hidden.length > 5 ||
       !hidden.every((name: string) => layerNames.includes(name)) ||
@@ -293,6 +300,7 @@ $('recipe').onchange = async (e) => {
       throw Error();
     settings = {
       ...defaults,
+      adaptive: p.adaptive ?? false,
       cx: p.cx,
       cy: p.cy,
       reach: p.reach,
@@ -439,6 +447,10 @@ function preview() {
   if (!art) return;
   paint($('picture'), art, 1850, color);
   replay(art, color);
+  $('surfaceInfo').textContent =
+    art.materialConfidence === undefined
+      ? 'Adjust ink to local texture and light.'
+      : 'Texture confidence · ' + Math.round(100 * art.materialConfidence) + '%';
   $('stats').textContent =
     art.count.toLocaleString('en') +
     ' strokes · ' +
@@ -467,6 +479,7 @@ $('cancel').onclick = () => {
   }
 };
 function render(delay = 0) {
+  adaptive.checked = !!settings.adaptive;
   for (const key of controls) ($(key) as HTMLSelectElement).value = settings[key];
   clearTimeout(timer);
   worker?.terminate();

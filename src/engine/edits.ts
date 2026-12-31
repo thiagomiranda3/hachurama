@@ -11,6 +11,13 @@ export const tools = [
   'fur',
   'metal',
   'skin',
+  'glass',
+  'wood',
+  'fabric',
+  'water',
+  'stone',
+  'leaves',
+  'restore',
   'contour',
 ] as const;
 export type Mark = { tool: (typeof tools)[number]; radius: number; amount: number; path: number[] };
@@ -60,6 +67,11 @@ export function edit(base: Sketch, marks: Mark[]) {
         protectedArea[j / 11] += weight;
         continue;
       }
+      if (tool === 'restore') {
+        if (j < base.points.length)
+          for (let k = 0; k < 10; k++) p[j + k] += weight * (base.points[j + k] - p[j + k]);
+        continue;
+      }
       if (tool === 'exclude') {
         p[j + 9] *= 1 - weight;
         continue;
@@ -79,6 +91,30 @@ export function edit(base: Sketch, marks: Mark[]) {
       if (tool === 'lighten') p[j + 9] *= 1 - weight * 0.6;
       if (tool === 'skin') p[j + 9] *= 1 - weight * 0.46 * (1 - p[j + 9]);
       if (tool === 'metal') p[j + 9] = clamp(p[j + 9] * (1 + weight * (p[j + 9] - 0.34)));
+      if (tool === 'glass') p[j + 9] *= 1 - weight * (0.3 + 0.6 * Math.sin(cx * 0.09 + cy * 0.03) ** 8);
+      if (tool === 'stone' || tool === 'leaves') {
+        const shrink = weight * (tool === 'stone' ? 0.78 : 0.48);
+        for (let k = 0; k < 4; k++) {
+          p[j + 2 * k] += shrink * (cx - p[j + 2 * k]);
+          p[j + 2 * k + 1] += shrink * (cy - p[j + 2 * k + 1]);
+        }
+        p[j + 8] *= 1 + shrink;
+      }
+      if (tool === 'water' || tool === 'wood' || tool === 'fabric') {
+        const a = tool === 'water' ? 0.055 * Math.sin(cx * 0.1 + cy * 0.04) : Math.atan2(dy, dx);
+        const bend = tool === 'fabric' ? 2.6 : tool === 'water' ? 0.7 : 1.15;
+        const length = Math.hypot(p[j + 6] - p[j], p[j + 7] - p[j + 1]);
+        const blend = weight * (1 - 0.81 * p[j + 9]);
+        for (let k = 0; k < 4; k++) {
+          const along = (k / 3 - 0.5) * length;
+          const across = (k === 1 || k === 2 ? 1 : 0) * bend * Math.sin(cx * 0.016 + cy * 0.028 + k);
+          p[j + 2 * k] += blend * (cx + along * Math.cos(a) - across * Math.sin(a) - p[j + 2 * k]);
+          p[j + 2 * k + 1] +=
+            blend * (cy + along * Math.sin(a) + across * Math.cos(a) - p[j + 2 * k + 1]);
+        }
+        if (tool === 'fabric')
+          p[j + 9] *= 1 - 0.38 * weight * (0.5 + 0.5 * Math.sin(cx * 0.08 + cy * 0.02));
+      }
       if (tool === 'fur') {
         p[j + 8] *= 1 - weight * 0.25;
         for (let k = 0; k < 4; k++) {
@@ -87,6 +123,16 @@ export function edit(base: Sketch, marks: Mark[]) {
         }
       }
     }
+  }
+  // Repeated brush passes must not create unbounded marks.
+  for (let j = 0; j < end; j += 11) {
+    p[j + 8] = Math.max(0.02, Math.min(12, p[j + 8]));
+    for (let k = 0; k < 8; k++)
+      if (p[j + k] !== base.points[j + k])
+        p[j + k] = Math.max(
+          -(base.margin ?? 0),
+          Math.min((k % 2 ? base.h : base.w) - (base.margin ?? 0), p[j + k]),
+        );
   }
   const layers = additions ? [...base.layers, { name: 'Contours', end: end / 11 }] : base.layers;
   return { ...base, layers, points: p, count: end / 11 };

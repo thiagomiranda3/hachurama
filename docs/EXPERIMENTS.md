@@ -2,7 +2,7 @@
 
 ## Reproduce the comparisons
 
-Use a full clone with the first public commit available. The lab checks the digest of each source. It uses the [public-domain NASA astronaut portrait](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut) for the smile study and [Chelsea by Stefan van der Walt](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea) for fur. Use [Camera by Lav Varshney](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.camera) and [Coffee by Rachel Michetti](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee) as CC0 validation photos. Fetch the three additional inputs once on the developer machine. No research files are requested by the studio.
+Use a full clone with the first public commit available. The lab checks the digest of each source. It uses the [public-domain NASA astronaut portrait](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut) for the smile study and [Chelsea by Stefan van der Walt](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea) for fur. Use [Camera by Lav Varshney](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.camera) and [Coffee by Rachel Michetti](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee) as CC0 validation photos. Fetch the four additional inputs once on the developer machine. No research files are requested by the studio.
 
 ```sh
 npm ci
@@ -11,6 +11,7 @@ for name in astronaut camera coffee
 do
   curl -fsSL "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/$name.png" -o ".local/$name.png"
 done
+curl -fsSL https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/rocket.jpg -o .local/rocket.jpg
 npm run lab -- normal
 QUALITY=high npm run lab -- high
 ```
@@ -72,3 +73,21 @@ All seven selected the unchanged origin. The development score was 0.005009. Val
 ## Rendering research
 
 [Hertzmann's layered rendering](https://mrl.cs.nyu.edu/publications/painterly98/hertzmann-siggraph98.pdf) motivates revisiting regions with visible residuals at progressively finer scales. The current engine uses an ordered texture pass, volume hatching, structure and finishing. Its coverage optimizer can change pressure without moving a stroke. A geometry trial must score displaced curves against a separate contour and orientation residual, preserve highlights, and keep a rollback point. Avoid randomized depth order because it changes the result of highlights and animated playback.
+
+## Adaptive surfaces · 2026-12-30
+
+The calibration table above describes the split at commit `99ee8a5`. Coffee is now a development case. The [SpaceX rocket photograph](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.rocket) replaces it for evaluation of the new material response. This assisted target adds launch lights, two body edges, a nose fairing, a base line and a softer sky. It was inspected before the candidate was implemented. Because this scene informed the hypothesis, it is not a blind test.
+
+Run `ADAPTIVE=1 npm run lab -- surface`. Use `CASES=rocket,coffee` to limit a visual trial. Calibration needs examples from both splits.
+
+The candidate starts with Universal geometry. On a 16-pixel grid it samples overlapping 9×9 neighborhoods at three-pixel intervals. It measures local binary transitions, entropy, gray-level co-occurrence, standard deviation, chromatic warmth and spectral energy with four oriented quadrature Gabor filters. Directional energy helps distinguish repeated grain from a quiet wash. The strongest local response supplies a heuristic confidence. This is not a probability of a particular material. Pressure is interpolated between measurements and tapers back to neutral around strong edges. A low-confidence patch receives little intervention.
+
+| Subject | Universal ink error | Adaptive ink error | Universal detail MS-SSIM | Adaptive detail MS-SSIM |
+| --- | ---: | ---: | ---: | ---: |
+| Rocket | 0.06266 | 0.03308 | 0.91592 | 0.96369 |
+| Coffee | 0.02660 | 0.02594 | 0.97792 | 0.97762 |
+| Cat | 0.00830 | 0.00835 | 0.99712 | 0.99670 |
+| Profile | 0.00354 | 0.00367 | 0.99189 | 0.99235 |
+| Smile | 0.00185 | 0.00283 | 0.97431 | 0.97454 |
+
+The sky is easier to separate from the truss. The cup rim stays continuous and much closer to the directed example than the original Food result (0.83324). No clear expression benefit. Keep the control optional. The adaptive calculation cannot add a second contour since it scales existing opacity. Local brushes can change geometry. Inspect those at high zoom. Restore removes local adjustments within a brush footprint. Skin, metal, glass, wood, fabric, water, fur, leaves and stone are user choices, not automatic semantic labels.

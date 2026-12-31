@@ -1,6 +1,69 @@
 // Guides belong to the reference study only. Coordinates are in source pixels.
 export const cases = [
   {
+    id: 'rocket',
+    subject: 'Vehicle',
+    file: '.local/rocket.jpg',
+    group: 'launch-01',
+    split: 'validation',
+    digest: 'c2dd0de7c538df8d111e479619b129464d0269d0ae5fd18ca91d33a7fdfea95c',
+    source: 'https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.rocket',
+    license: 'Public domain, SpaceX',
+    date: '2026-12-30',
+    properties: ['night', 'backlighting', 'metal', 'truss', 'light haze'],
+    crop: [0, 0, 640, 427],
+    region: [261, 108, 130, 314],
+    guides: [
+      [310, 187, 311, 225, 311, 322, 311, 406, 0.83, 0.95],
+      [333, 187, 333, 237, 333, 350, 332, 405, 0.72, 0.97],
+      [311, 184, 311, 158, 308, 134, 322, 126, 1.25, 0.85, 3],
+      [322, 126, 333, 129, 335, 161, 334, 182, 0.91, 0.7],
+      [319, 183, 319, 225, 318, 327, 321, 399, 1.7, 0.69, 3],
+      [317, 194, 315, 240, 315, 289, 316, 343, 1.1, 0.83, 3],
+      [267, 406, 311, 406, 339, 406, 364, 406, 1.14, 0.72],
+      ...[
+        [149, 376],
+        [193, 395],
+        [365, 395],
+        [434, 394],
+      ].flatMap(([x, y]) =>
+        Array.from({ length: 4 }, (_, i) => {
+          const a = (i * Math.PI) / 4,
+            u = Math.cos(a),
+            v = Math.sin(a);
+          return [
+            x - 22 * u,
+            y - 22 * v,
+            x - u,
+            y - v,
+            x + u,
+            y + v,
+            x + 22 * u,
+            y + 22 * v,
+            1.14,
+            0.88,
+            3,
+          ];
+        }),
+      ),
+    ],
+    pressure: (x, y) =>
+      1 -
+      0.58 *
+        Math.max(
+          0,
+          Math.min(
+            1,
+            (369 - y) / 42,
+            (Math.abs(x - 322) - 17) / 21,
+            (x - 76) / 28,
+            (557 - x) / 32,
+            Math.abs(x - 197) / 24,
+            Math.abs(x - 448) / 24,
+          ),
+        ),
+  },
+  {
     id: 'camera',
     subject: 'Person',
     digest: 'b0793d2adda0fa6ae899c03989482bff9a42d3d5690fc7e3648f2795d730c23a',
@@ -36,7 +99,7 @@ export const cases = [
     digest: 'cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7',
     file: '.local/coffee.png',
     group: 'still-01',
-    split: 'validation',
+    split: 'development',
     source: 'https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee',
     license: 'CC0, Rachel Michetti',
     date: '2026-12-30',

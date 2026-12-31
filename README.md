@@ -33,6 +33,7 @@ Every push to `main` runs [the Pages workflow](.github/workflows/pages.yml). Pul
 ## Studio controls
 
 - **Subject** changes how marks respond to the image. Universal is the reference. Experimental Auto recognizes a limited set of color and structure patterns and falls back to Universal. Select a specialist manually for more control.
+- **Adaptive surfaces** combines the subject's ink response with local measurements of grain, direction, contrast and light. Try Vehicle on a dark sky or Food on a glazed cup. Texture confidence measures how strongly the local filters responded. The option starts off.
 - **Quality** sets analysis resolution and pressure passes. Draft is a quick preview. Normal preserves the original drawing method. High, Artist, Master and Experimental run up to 2, 4, 8 and 32 refinement passes. More work can soften important details. Cancel restores the previous completed drawing for that photo.
 - **Style, instrument and finish** adjust the marks independently of subject and framing. These are artistic approximations. Select an ink color separately.
 - **Sample a pen** estimates apparent pressure, line width, variation and directional bias from a drawing on plain paper. It is experimental. It changes ink deposition while preserving stroke positions. The recipe can contain the four estimates and hand-drawn contours. Keep it private if these matter to you.

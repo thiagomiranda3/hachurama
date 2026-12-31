@@ -27,6 +27,7 @@ const manifest = {
   baseline,
   quality: process.env.QUALITY || 'normal',
   settings: { scene: true, seed: 928371 },
+  adaptive: process.env.ADAPTIVE === '1',
   studies: [],
 };
 function crop(source, [x, y, w, h], width = w, height = h) {
@@ -48,6 +49,7 @@ async function save(c, id) {
   await writeFile(dir + '/' + id + '.png', c.toBuffer('image/png'));
 }
 for (const study of cases) {
+  if (process.env.CASES && !process.env.CASES.split(',').includes(study.id)) continue;
   const { id, file, region, subject } = study;
   const bytes = await readFile(file);
   const digest = createHash('sha256').update(bytes).digest('hex');
@@ -74,7 +76,11 @@ for (const study of cases) {
     const art =
       variant === 'assisted'
         ? reference
-        : render({ subject: variant.toLowerCase(), quality: process.env.QUALITY || 'normal' });
+        : render({
+            adaptive: variant !== 'universal' && manifest.adaptive,
+            subject: variant.toLowerCase(),
+            quality: process.env.QUALITY || 'normal',
+          });
     const elapsed = performance.now() - start;
     const canvas = createCanvas(1, 1);
     const painter = variant === 'assisted' ? paintOriginal : paint;
@@ -131,6 +137,7 @@ for (const study of cases) {
       svgBytes: Buffer.byteLength(svg(art)),
       peakRSSKiB: process.resourceUsage().maxRSS,
       iterations: art.iterations,
+      materialConfidence: art.materialConfidence,
     });
     console.log(id, variant, Math.round(elapsed), 'ms', art.count, 'strokes', score.mae.toFixed(5));
   }
