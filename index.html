@@ -202,18 +202,38 @@
         <details id="samplePen">
           <summary>Sample a pen</summary>
           <p>
-            Choose a scan of ink on plain paper to estimate width, pressure, variation and orientation.
-            Saved settings include these four estimates. The scan stays on this device.
+            Choose up to 12 drawings on plain paper at the same scale. Use even lighting and a
+            straight-on view. Recipes include summary measurements. The scans stay on this device.
           </p>
           <div class="transport">
-            <input id="scan" type="file" hidden accept="image/png,image/jpeg,image/webp" /><button
-              class="outline"
-              id="chooseScan"
-            >
-              Choose drawing</button
+            <input
+              id="scan"
+              type="file"
+              multiple
+              hidden
+              accept="image/png,image/jpeg,image/webp"
+            /><button class="outline" id="chooseScan">Choose drawings</button
             ><button id="removeScan" class="outline" disabled>Remove</button
             ><output id="penInfo"></output>
           </div>
+          <details id="measurements" hidden>
+            <summary>Line measurements</summary>
+            <p>
+              10th, 50th and 90th percentiles per drawing, averaged across scans. Values reflect visible
+              line fragments, paper and camera conditions. Real speed and pressure are unknown.
+            </p>
+            <table id="penTable">
+              <thead>
+                <tr>
+                  <th>Feature</th>
+                  <th>P10</th>
+                  <th>P50</th>
+                  <th>P90</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </details>
         </details>
         <details id="layerPanel">
           <summary>Drawing layers</summary>

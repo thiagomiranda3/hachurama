@@ -130,9 +130,14 @@ try {
   assert.match(layered, /id="Structure"/);
   assert.match(layered, /scale\(1\)/);
   await page.click('#samplePen summary');
-  await page.setInputFiles('#scan', 'public/ink.webp');
+  await page.setInputFiles('#scan', ['public/ink.webp', 'public/ink.webp']);
   await page.waitForSelector('#removeScan:enabled');
+  await page.click('#measurements summary');
+  assert.equal(await page.locator('#penTable tbody tr').count(), 8);
   const custom = await save('parameters');
+  assert.equal(JSON.parse(custom).gesture.samples, 2);
+  assert.equal(JSON.parse(custom).gesture.stats.width.length, 3);
+  assert.ok(!custom.includes('ink.webp'));
   assert.deepEqual(JSON.parse(custom).hidden, ['Shadows']);
   assert.ok(JSON.parse(custom).gesture.pressure > 0);
   assert.equal(JSON.parse(custom).settings.adaptive, true);

@@ -208,3 +208,11 @@ Run `npm run backends` with Chrome and a Clang C++ compiler targeting wasm32. Th
 | WebGPU | 4.50 | 2.25 |
 
 All five produced identical interior results in Chrome 159 on this machine. Startup excludes compilation and pipeline creation. A single integer stencil leaves full floating-point image analysis, memory pressure and stroke ordering untested. Retain the TypeScript worker in production.
+
+## Local pen measurements · 2026-12-30
+
+Choose one to twelve drawings made with a single instrument on plain paper. Crop out the desk and margins first. Use the same scale, camera angle and lighting across samples. The browser decodes one scan at a time at up to 1,400 pixels on the longest side. A separate worker divides apparent ink by an estimate of local paper brightness and measures transverse width at 46 percent of the local peak. Two alternating thinning passes preserve connectivity. Trace paths between branches and ignore very short fragments.
+
+The panel reports P10, P50 and P90 separately for each feature, averaged with equal weight per drawing. Length is the sum of eight-connected steps. Curvature is one minus chord over path length. Angles are unsigned modulo 180 degrees. Crossings per hundred centerline pixels include opposite branches that thin into nearby forks. Hatch regularity compares distances to adjacent lines along opposite normals. Wobble measures short local departures from a chord. Image resolution, compression, textured paper and crowded regions can all bias these values. A static sample cannot recover the actual drawing sequence, hand motion or pen pressure.
+
+Only bounded statistical summaries reach the recipe. Four-value recipes still work. The new statistics modulate width and ink, leaving every control point unchanged. A local synthetic test checks parallel lines, crossing lines and uneven lighting. The browser test combines two samples and restores a recipe. The two inputs in that test are duplicates, so it tests the interface only. Hold out independent drawings and obtain an artist review before claiming a personal match. Never commit private profiles or comparisons.

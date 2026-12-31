@@ -903,3 +903,23 @@ summary {
 #surfaceInfo {
   line-height: 1.4;
 }
+
+#penTable {
+  width: 100%;
+  font-size: 0.83rem;
+  font-variant-numeric: tabular-nums;
+  border-collapse: collapse;
+}
+#penTable td,
+#penTable th {
+  padding: 0.36rem 0.18rem;
+  border-bottom: 1px solid #d9dce8;
+  text-align: right;
+}
+#penTable td:first-child,
+#penTable th:first-child {
+  text-align: left;
+}
+#measurements {
+  margin-top: 0.85rem;
+}

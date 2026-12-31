@@ -1,7 +1,9 @@
+import SampleWorker from './engine/sample.worker.ts?worker&inline';
+import { features } from './engine/traces.ts';
 import { patch } from './engine/patch.ts';
 import { drawings } from './engine/cache.ts';
 import { sequence } from './engine/timeline.ts';
-import { measure, validGesture, applyGesture, type Gesture } from './engine/gesture.ts';
+import { merge, validGesture, applyGesture, type Gesture } from './engine/gesture.ts';
 import { edit, validMark, visibleLayers, layerNames } from './engine/edits.ts';
 import { editor } from './editor.ts';
 import { player, record } from './playback.ts';
@@ -367,8 +369,33 @@ function usePen(pen?: Gesture) {
   scanId++;
   customPen = pen;
   $('penInfo').textContent = pen
-    ? 'Width ' + pen.width.toFixed(2) + '× · Pressure ' + pen.pressure.toFixed(2) + '×'
+    ? (pen.samples ? pen.samples + ' scan' + (pen.samples === 1 ? '' : 's') + ' · ' : '') +
+      'Width ' +
+      pen.width.toFixed(2) +
+      '× · Pressure ' +
+      pen.pressure.toFixed(2) +
+      '×'
     : '';
+  $('measurements').hidden = !pen?.stats;
+  const body = $('penTable').querySelector('tbody')!;
+  body.replaceChildren();
+  const labels = [
+    'Length (px)',
+    'Curvature',
+    'Width (px)',
+    'Ink intensity',
+    'Angle (°)',
+    'Crossings / 100 px',
+    'Hatch regularity',
+    'Local wobble (px)',
+  ];
+  if (pen?.stats)
+    for (const [i, name] of features.entries()) {
+      const row = body.insertRow();
+      row.insertCell().textContent = labels[i];
+      for (const n of pen.stats[name])
+        row.insertCell().textContent = (name === 'angle' ? (n * 180) / Math.PI : n).toFixed(2);
+    }
   ($('removeScan') as HTMLButtonElement).disabled = !pen;
 }
 $('chooseScan').onclick = () => scan.click();
@@ -377,32 +404,55 @@ $('removeScan').onclick = () => {
   render();
 };
 scan.onchange = async () => {
-  const file = scan.files?.[0];
-  if (!file) return;
+  const files = Array.from(scan.files ?? []);
   scan.value = '';
+  if (!files.length) return;
+  if (files.length > 12) {
+    notice('Choose at most 12 drawings at a time.');
+    return;
+  }
   const id = ++scanId;
-  let img: ImageBitmap | undefined;
+  const sampler = new SampleWorker();
+  const pens: Gesture[] = [];
+  const button = $('chooseScan') as HTMLButtonElement;
+  button.disabled = true;
   try {
-    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type))
-      throw Error('Choose a JPG, PNG or WebP scan.');
-    img = await createImageBitmap(file);
-    if (scanId !== id) return;
-    const canvas = document.createElement('canvas');
-    const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
-    canvas.width = Math.round(img.width * scale);
-    canvas.height = Math.round(img.height * scale);
-    const ctx = canvas.getContext('2d')!;
-    ctx.fillStyle = 'white';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    usePen(
-      measure(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height),
-    );
+    for (const file of files) {
+      button.textContent = 'Measuring ' + (pens.length + 1) + ' of ' + files.length + '…';
+      if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type))
+        throw Error('Choose a JPG, PNG or WebP scan.');
+      const img = await createImageBitmap(file);
+      try {
+        if (scanId !== id) return;
+        const canvas = document.createElement('canvas');
+        const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d')!;
+        ctx.fillStyle = 'white';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const source = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        const sampled = await new Promise<Gesture>((resolve, reject) => {
+          sampler.onmessage = ({ data }) =>
+            data.error ? reject(Error(data.error)) : resolve(data.pen);
+          sampler.onerror = () => reject(Error('Could not read that drawing.'));
+          sampler.postMessage(source, [source.data.buffer]);
+        });
+        if (scanId !== id) return;
+        pens.push(sampled);
+      } finally {
+        img.close();
+      }
+    }
+    usePen(merge(pens));
     render();
   } catch (error) {
-    notice(error instanceof Error ? error.message : 'Could not read that drawing.');
+    if (scanId === id) notice(error instanceof Error ? error.message : 'Could not read that drawing.');
   } finally {
-    img?.close();
+    sampler.terminate();
+    button.disabled = false;
+    button.textContent = 'Choose drawings';
   }
 };
 let hiddenLayers: string[] = [];

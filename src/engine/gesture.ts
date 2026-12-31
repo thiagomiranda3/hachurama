@@ -1,10 +1,62 @@
+import { features, traceStats, type Statistics, type Quantiles } from './traces.ts';
 import { blur, clamp } from './focus.ts';
 import type { Sketch } from './types.ts';
 
-export type Gesture = { width: number; pressure: number; variation: number; slant: number };
+export type Gesture = {
+  width: number;
+  pressure: number;
+  variation: number;
+  slant: number;
+  stats?: Statistics;
+  samples?: number;
+};
+function validStats(stats: Statistics) {
+  if (!stats || Object.keys(stats).length !== features.length) return false;
+  const limits: Record<keyof Statistics, number> = {
+    length: 4e6,
+    curve: 1,
+    width: 8,
+    darkness: 1,
+    angle: Math.PI,
+    crossings: 100,
+    spacing: 1,
+    wobble: 6,
+  };
+  return features.every((name) => {
+    const v = stats[name];
+    return (
+      Array.isArray(v) &&
+      v.length === 3 &&
+      v.every((n, i) => Number.isFinite(n) && n >= 0 && n <= limits[name] && (!i || v[i - 1] <= n))
+    );
+  });
+}
+export function merge(scans: Gesture[]): Gesture {
+  if (!scans.length || scans.some((g) => !g.stats || !validGesture(g)))
+    throw Error('Invalid line measurements.');
+  const mean = (f: (g: Gesture) => number) =>
+    scans.reduce((avg, g, i) => avg + (f(g) - avg) / (i + 1), 0);
+  const stats = {} as Statistics;
+  for (const name of features)
+    stats[name] = [0, 1, 2].map((i) => mean((g) => g.stats![name][i])) as Quantiles;
+  return {
+    width: mean((g) => g.width),
+    pressure: mean((g) => g.pressure),
+    slant: mean((g) => g.slant),
+    variation: mean((g) => g.variation),
+    samples: scans.length,
+    stats,
+  };
+}
 export function validGesture(value: Gesture) {
   return (
     value &&
+    Object.keys(value).every((k) =>
+      ['width', 'pressure', 'slant', 'variation', 'stats', 'samples'].includes(k),
+    ) &&
+    (value.stats === undefined || validStats(value.stats)) &&
+    (value.samples === undefined ||
+      (Number.isSafeInteger(value.samples) && value.samples > 0 && value.samples <= 12)) &&
     [value.width, value.pressure, value.variation, value.slant].every(Number.isFinite) &&
     value.width >= 0.7 &&
     value.width <= 1.4 &&
@@ -16,8 +68,9 @@ export function validGesture(value: Gesture) {
   );
 }
 // Estimate local paper illumination before measuring dark line cross sections.
-// Keep only four bounded summaries. Stroke positions are discarded.
-export function measure(pixels: Uint8ClampedArray, w: number, h: number): Gesture {
+// The original four-value recipe is still supported. Sample positions are discarded.
+export function measure(pixels: Uint8ClampedArray, w: number, h: number, detailed = false): Gesture {
+  if (w * h * 4 !== pixels.length || w < 24 || h < 24) throw Error('Use a larger scan.');
   const gray = Float32Array.from(
     { length: w * h },
     (_, i) => (pixels[i * 4] * 0.34 + pixels[i * 4 + 1] * 0.57 + pixels[i * 4 + 2] * 0.09) / 255,
@@ -60,17 +113,29 @@ export function measure(pixels: Uint8ClampedArray, w: number, h: number): Gestur
     pressure: 0.7 + 0.6 * clamp(samples[at(0.68)] * 1.22),
     variation: clamp(samples[at(0.87)] - samples[at(0.13)]),
     slant: angle / samples.length,
+    ...(detailed ? { stats: traceStats(strength, w, h, widths, samples), samples: 1 } : {}),
   };
 }
 export function applyGesture(base: Sketch, gesture?: Gesture) {
   if (!gesture) return base;
   const points = base.points.slice();
+  const stats = gesture.stats;
+  const frequency = stats ? 0.6 + clamp(stats.length[1] / 48) : 1;
+  const emphasis = stats ? clamp(stats.curve[1] * 3 + stats.wobble[2] * 0.35) : 0;
+  const density = stats ? clamp(stats.crossings[2] / 5) : 0;
+  const rhythm = stats ? stats.spacing[1] : 0;
   for (let i = 0; i < points.length; i += 11) {
     if (points[i + 10] === 3) continue;
     const dx = points[i + 6] - points[i],
       dy = points[i + 7] - points[i + 1];
     const alignment = (dy * dy - dx * dx) / (dx * dx + dy * dy || 1);
-    const shift = Math.sin(points[i] * 0.75 + points[i + 1] * 0.6);
+    const shift = Math.sin((points[i] * 0.75 + points[i + 1] * 0.6) / frequency);
+    if (stats) {
+      const axis = Math.cos(2 * (Math.atan2(dy, dx) - stats.angle[1]));
+      const spread = clamp((stats.width[2] - stats.width[0]) / 6);
+      points[i + 8] *= 1 + 0.05 * spread * shift + 0.045 * rhythm * axis;
+      points[i + 9] *= 1 + 0.08 * emphasis * shift - 0.045 * density * points[i + 9];
+    }
     points[i + 8] *= gesture.width * (1 + alignment * 0.18 * gesture.slant);
     points[i + 9] = clamp(points[i + 9] * gesture.pressure * (1 + shift * 0.26 * gesture.variation));
   }
