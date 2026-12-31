@@ -1280,3 +1280,94 @@ summary {
     padding: 0 7px;
   }
 }
+
+#backgroundPanel {
+  margin: 14px 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+#backgroundPanel small {
+  margin-bottom: 3px;
+}
+#backgroundPanel .text,
+#keepFrame {
+  text-align: left;
+  justify-content: start;
+  padding: 0;
+  font-size: 12px;
+  min-height: 32px;
+}
+#backgroundPanel input {
+  display: block;
+  margin: 5px 0;
+}
+#mattePreview,
+#matteHints {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+#matteHints span {
+  display: grid;
+  place-content: center;
+  position: absolute;
+  border-radius: 50%;
+  border: 2px solid white;
+  width: 19px;
+  height: 19px;
+  color: white;
+  font: bold 15px/1 sans-serif;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 1px 5px #0006;
+}
+#matteHints .retain {
+  background: #126854;
+}
+#matteHints .suppress {
+  background: #993939;
+}
+#matteHints .pending {
+  opacity: 0.72;
+  border-style: dashed;
+  width: 26px;
+  height: 26px;
+}
+#matteTools .buttons {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+#matteTools button {
+  font-size: 13px;
+  padding: 6px 11px;
+}
+#matteTools button[aria-pressed='true'] {
+  background: var(--blue, #274cc6);
+  color: white;
+}
+#matteStatus {
+  display: block;
+  font-size: 13px;
+  line-height: 1.45;
+  min-height: 2em;
+  margin-bottom: 5px;
+}
+#focusDialog:has(#matteTools:not([hidden])) #focusImg {
+  max-height: 40dvh;
+}
+@media (max-width: 490px) {
+  #focusDialog {
+    padding: 16px;
+  }
+  #matteTools button {
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+  #focusDialog p {
+    font-size: 13px;
+  }
+}

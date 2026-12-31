@@ -1,3 +1,4 @@
+import { focusDialog, validHints } from './focus-dialog.ts';
 import { inspection } from './inspection.ts';
 import { validAmount } from './engine/pen-file.ts';
 import { nibDescriptions } from './engine/nib.ts';
@@ -21,7 +22,7 @@ type Photo = Pick<Request, 'pixels' | 'w' | 'h'> & {
   base: string;
 };
 type ElementFor<K extends string> = K extends
-  'position' | 'photo' | 'reference' | 'recipe' | 'reach' | 'ink' | 'detail' | 'length'
+  'position' | 'photo' | 'reference' | 'recipe' | 'reach' | 'quiet' | 'ink' | 'detail' | 'length'
   ? HTMLInputElement
   : K extends 'thumb' | 'original' | 'focusImg' | 'large' | 'examplePhoto' | 'exampleAuto'
     ? HTMLImageElement
@@ -48,6 +49,8 @@ const defaults: Options = {
   surfaceLines: false,
   expression: false,
   coat: false,
+  quiet: 0,
+  backgroundHints: [],
   cx: 0.5,
   cy: 0.5,
   reach: 1,
@@ -329,6 +332,8 @@ $('recipe').onchange = async (e) => {
       (gesture !== undefined && !validGesture(gesture)) ||
       (p?.natural !== undefined && typeof p.natural !== 'boolean') ||
       (p?.expression !== undefined && typeof p.expression !== 'boolean') ||
+      (p?.backgroundHints !== undefined && !validHints(p.backgroundHints)) ||
+      (p?.quiet !== undefined && !valid(p.quiet, 0, 1)) ||
       (p?.coat !== undefined && typeof p.coat !== 'boolean') ||
       (p?.surfaceLines !== undefined && typeof p.surfaceLines !== 'boolean') ||
       (p?.adaptive !== undefined && typeof p.adaptive !== 'boolean') ||
@@ -361,6 +366,8 @@ $('recipe').onchange = async (e) => {
       surfaceLines: p.surfaceLines ?? false,
       expression: p.expression ?? false,
       coat: p.coat ?? false,
+      quiet: p.quiet ?? 0,
+      backgroundHints: p.backgroundHints ?? [],
       cx: p.cx,
       cy: p.cy,
       reach: p.reach,
@@ -542,6 +549,11 @@ function preview(previous?: Sketch) {
   }
   for (const el of layerInputs)
     if (el.value === 'Strands' || el.value === 'Flyaways') el.parentElement!.hidden = !fibers;
+  $('quietInfo').textContent = !settings.quiet
+    ? 'Fade ink around one animal without cropping the photo.'
+    : art.foreground === undefined
+      ? 'Uncertain boundary. Drawing unchanged. Try a different focus or reach.'
+      : 'Estimated subject area · ' + Math.round(art.foreground * 100) + '% of the photo.';
   $('coatInfo').textContent = !settings.coat
     ? 'Follow the direction of the fur or hair.'
     : fibers
@@ -613,6 +625,12 @@ function render(delay = 0) {
     !settings.adaptive || !['realistic', 'fine hatching'].includes(settings.style);
   expression.checked = !!settings.expression;
   coat.checked = !!settings.coat;
+  const animal = settings.subject === 'animal' && settings.style !== 'continuous';
+  $('keepFrame').hidden = !animal || settings.scene;
+  $('backgroundPanel').hidden = !animal || !settings.scene;
+  $('quiet').value = String(Math.round(100 * (settings.quiet ?? 0)));
+  $('setSubject').hidden = !settings.quiet;
+  $('quietValue').textContent = $('quiet').value + '%';
   $('coatPanel').hidden =
     !['person', 'animal'].includes(settings.subject) ||
     !['realistic', 'fine hatching'].includes(settings.style);
@@ -694,55 +712,22 @@ function render(delay = 0) {
     }
   }, delay);
 }
-let center = { cx: 0.5, cy: 0.5 };
-function pin() {
-  $('pin').style.left = center.cx * 100 + '%';
-  $('pin').style.top = center.cy * 100 + '%';
-  $('reachValue').value = $('reach').value + '%';
-}
-$('focus').onclick = () => {
-  center = { cx: settings.cx, cy: settings.cy };
-  $('reach').value = String(Math.round(settings.reach * 100));
-  pin();
-  $('focusDialog').showModal();
-};
-$('reach').oninput = pin;
-const coord = (x: number) => Math.max(0.02, Math.min(0.98, x));
-function pick(e: PointerEvent) {
-  const box = $('focusImg').getBoundingClientRect();
-  center = {
-    cx: coord((e.clientX - box.left) / box.width),
-    cy: coord((e.clientY - box.top) / box.height),
-  };
-  pin();
-}
-$('focusArea').onpointerdown = (e) => {
-  $('focusArea').setPointerCapture(e.pointerId);
-  pick(e);
-};
-$('focusArea').onpointermove = (e) => {
-  if ($('focusArea').hasPointerCapture(e.pointerId)) pick(e);
-};
-$('focusArea').onkeydown = (e) => {
-  if (!e.key.startsWith('Arrow')) return;
-  e.preventDefault();
-  center.cx = coord(
-    center.cx + 0.015 * (Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft')),
-  );
-  center.cy = coord(center.cy + 0.015 * (Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp')));
-  pin();
-};
-$('center').onclick = () => {
-  center = { cx: 0.5, cy: 0.5 };
-  $('reach').value = '100';
-  pin();
-};
-$('apply').onclick = () => {
-  Object.assign(settings, center, { autoFrame: false, reach: Number($('reach').value) / 100 });
-  $('focusDialog').close();
+const aim = focusDialog((params) => {
+  Object.assign(settings, params, { autoFrame: false });
   show('results', 'auto');
   render();
+});
+$('keepFrame').onclick = () => {
+  settings.scene = true;
+  settings.autoFrame = false;
+  render();
+  $('quiet').focus();
 };
+$('quiet').oninput = () => {
+  settings.quiet = Number($('quiet').value) / 100;
+  render(260);
+};
+$('focus').onclick = $('setSubject').onclick = () => aim(settings, input ?? undefined);
 function download(blob: Blob, ext: string, base: string) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');

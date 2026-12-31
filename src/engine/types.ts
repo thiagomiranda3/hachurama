@@ -2,8 +2,11 @@ import type { Face } from './expression.ts';
 import type { Nib } from './nib.ts';
 import type { ResponseWeights } from './surface-field.ts';
 import type { Controls, Subject } from './profiles.ts';
+export type BackgroundHint = [x: number, y: number, sign: -1 | 1];
 export interface Options extends Controls {
   natural?: boolean;
+  quiet?: number;
+  backgroundHints?: BackgroundHint[];
   coat?: boolean;
   adaptive?: boolean;
   surfaceLines?: boolean;
@@ -35,6 +38,7 @@ export interface Sketch {
   box: number[];
   isolated: boolean;
   subject: Subject;
+  foreground?: number;
   materialUse?: ResponseWeights;
   materialConfidence?: number;
   // Internal drawing-space geometry for selective pen application. A null

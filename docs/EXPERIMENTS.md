@@ -424,3 +424,44 @@ Repeat `npm run transfer -- reports/*-safelids-*` on the portrait comparison abo
 The two views share one source rectangle. Intersect the normalized crop boxes and convert the common corners to each drawing's units, including its margin. Multiply both axes by the long-side raster scale. Dividing by the rounded short raster dimension separately would introduce a small drift under zoom. Reject a pin comparison with no shared area. The original is the RGB input used in analysis, limited to 2,048 pixels. The viewer paints the full drawing at 2,200 pixels and crops it to the registered image area. Magnifying the comparison does not increase its resolution or change an export.
 
 `tests/registration.test.mjs` checks coordinates, different margins, crop loss, cursor-centered zoom and pan limits. `scripts/check-inspection.mjs` pins a completed drawing during partial playback, changes the ink and sampled pressure, tests keyboard and pointer interaction and restores the exact original pixel digest. A new photo releases the pin. An additional offline mobile Chromium test dragged the divider from 32% to 63%, then pinched to 2.5× without moving the divider. Inspected the sample at 375 × 812 and 1,340 × 880. A central handle covered the subject's features, so the final design uses a low handle and supports dragging anywhere along the rule.
+
+## Animal backgrounds · 2026-12-31
+
+P03 in 3.17 adds an opt-in background control to Animal with Full photo. The camera framing, texture directions and line coordinates remain the same. Each image is reduced to at most 208 cells on its longer axis. Two rounds of a binary minimum cut use local brightness, two color differences, texture and an elliptical position prior. Neighbor costs fall where the photograph has evidence for an edge. Flooding from the focus keeps one component. Filling enclosed areas retains dark details in light fur. Local color projection softens the boundary and a wider taper handles joins without contrast. Weak overall results fall back to unchanged Animal.
+
+An earlier center-weighted crop overlapped 49% and 54% of the two directed masks by intersection over union. A first cut introduced grid remnants and an artificial edge below a black muzzle. A wider rolloff at uncertain edges and a texture test reduced these errors. The preview runs on the actual input in another local worker. Optional Keep and Fade taps change regional costs. No taps enter the automatic comparison. The maximum of 24 is enforced on import as well. The output scales opacity after the pen pass so dry skips remain registered. At 100%, zero-opacity strokes are dropped from the sequence and vector. **This is not a privacy filter.** Check for stray or overlapping subjects.
+
+### Directed references
+
+All sources below have CC0 dedications on Wikimedia Commons. See `lab/silhouette-studies.mjs` and `lab/pale-studies.mjs` for SHA-256 digests, credits, crop registration, split, feathered masks and measured cubics. These files run in the lab only.
+
+- Development used [a Pomeranian against a wire grid](https://commons.wikimedia.org/wiki/File:Cheesecake_-_A_pomeranian_breed_dog.jpg) by JovyLiza, [a pale Pomeranian](https://commons.wikimedia.org/wiki/File:Pomeranian_in_Tallinn_(52131288682).jpg) by PeCeT_full and [a curly dog](https://commons.wikimedia.org/wiki/File:Dog_IMG_1057.jpg) by JasonAstros123. The last study shares its source and group with `curls`. Removing the grid **before** measuring the assisted stroke directions avoided false whiskers. No eye marks were added below the dense curls.
+- Review used [Black dog head tilt](https://commons.wikimedia.org/wiki/File:Black_dog_head_tilt.jpg) by Reid Campbell, [a charcoal Labrador](https://commons.wikimedia.org/wiki/File:Labrador_Farbe_charcoal.jpg) by Sciencia58 and [an Arctic fox](https://commons.wikimedia.org/wiki/File:Arctic_fox_sits_in_the_ice_and_snow_in_the_winter.jpg) by Jonatan Pie. Retain the small wet glints on dark coats and do not turn a white throat into a cutout. These and the previous coat studies informed the abstention check.
+- Two additional validation images were inspected after fixing the automatic settings. [Japanese spitz Simba Tsar Zverei](https://commons.wikimedia.org/wiki/File:Japanese_spitz_Simba_Tsar_Zverei.jpg) by Yuliya Strizhkina and Ilona Didkovska has a narrow distant eye. [White cat](https://commons.wikimedia.org/wiki/File:White_cat_(29928888616).jpg) by freestocks.org has a partly shaded cheek. On the first assisted proof the two pale irises filled in too dark. Reducing pressure locally retained the narrow pupils. Review full images and registered details before running an automatic pass.
+
+### Measured limits
+
+The following normal-quality, full-frame trials use the same seed. Error is mean absolute difference in normalized ink from the directed study. Inside and outside use hand-mask values ≥0.975 and ≤0.025. IoU compares the 0.5 contours. These targets deliberately favor portraits on white paper. A broad decrease in error can conceal a lost ear.
+
+| Case | Universal | Animal | Quiet 100% | IoU | Interior ink retained | Surrounding ink removed |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| gate | .2047 | .2046 | .0426 | .955 | 99.7% | 99.8% |
+| market | .2172 | .1841 | .0477 | .958 | 99.5% | 100.0% |
+| wool | .1799 | .1605 | .1295 | .977 | 100.0% | 99.6% |
+| tilt | .1207 | .1177 | .1029 | .941 | 99.0% | 94.6% |
+| charcoal | .1723 | .1636 | .0897 | .977 | 99.8% | 100.0% |
+| pearl | .1469 | .1164 | .0264 | .976 | 100.0% | 100.0% |
+| terrace | .1922 | .1707 | .0305 | .895 | 74.3% | 100.0% |
+
+Across six pairs of registered eye windows, all 4,924 aligned raster pixels were unchanged from Animal. The grid disappeared except for faint edge texture. The white cat lost peripheral whiskers and some shaded body fur. On `velvet` the global error fell from .2029 to .0706 while the detail error worsened from .1167 to .1363. Try a smaller amount on dark-on-dark subjects. The fox, `ruff` and `chelsea` abstained with byte-identical PNGs. The spitz ear tips were pale. P04 addresses the latter problem separately.
+
+```sh
+npm run references
+export CASES=gate,market,wool,tilt,charcoal,snow,ruff,velvet,spitz,chelsea,pearl,terrace
+PROOF=1 npm run lab -- background-proof
+# Inspect each registered proof first. Choose fresh labels for repeated runs.
+npm run lab -- background-original
+QUIET=100 npm run lab -- background-quiet
+npm run backgrounds -- reports/*-background-original-* reports/*-background-quiet-*
+unset CASES
+```

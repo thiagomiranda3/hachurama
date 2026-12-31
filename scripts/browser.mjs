@@ -1,3 +1,4 @@
+import { checkBackground } from './check-background.mjs';
 import { checkInspection } from './check-inspection.mjs';
 import { checkSheet } from './check-sheet.mjs';
 import { verifyInk } from '../lab/browser-ink.mjs';
@@ -274,6 +275,7 @@ try {
   await ready();
   assert.ok(await page.isHidden('#penTools'));
   assert.ok(!(await page.isChecked('#keepPen')));
+  await checkBackground(page, ready, digest, save);
   await page.click('#viewModes [data-show="both"]');
   for (const selector of ['#workPanel', '#example']) {
     await page.waitForSelector(selector);

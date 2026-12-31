@@ -493,3 +493,5 @@ export const coats = [
     { gamma: 0.72, relief: 0.26 },
   ),
 ];
+
+export { animal, border, fade, iris, locks, shade };

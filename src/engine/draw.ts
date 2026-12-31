@@ -1,3 +1,4 @@
+import { separate, quietStrokes, removeEmpty } from './background.ts';
 import { inkResponse } from './nib.ts';
 import { surfaceStrokes } from './surface-strokes.ts';
 import { strands } from './coat.ts';
@@ -407,7 +408,7 @@ export function draw(
       ? refine(result.subarray(0, underlying.length), w, h, tone, edge, opts.iterations, progress)
       : [];
     if (face && original) preserve(result, original, face, w, h, edge, fine, mid);
-    const sketch: Sketch = {
+    let sketch: Sketch = {
       protectedFace: protect ? face : undefined,
       expressionConfidence: face?.confidence,
       subject: opts.subject,
@@ -423,10 +424,19 @@ export function draw(
       count: size / 11,
       points: result,
     };
-    if (opts.instrument === 'dry ballpoint') return dryPen(sketch, opts.seed);
-    if (opts.natural && opts.style !== 'stipple') {
+    if (opts.instrument === 'dry ballpoint') sketch = dryPen(sketch, opts.seed);
+    else if (opts.natural && opts.style !== 'stipple') {
       sketch.nib = opts.instrument;
       inkResponse(sketch.points, opts.instrument);
+    }
+    if (opts.quiet && opts.scene && options.subject === 'animal') {
+      progress('Separating the background');
+      const matte = separate(data, W, H, opts);
+      if (matte) {
+        quietStrokes(sketch.points, w, h, matte, opts.quiet);
+        sketch.foreground = matte.coverage;
+        if (opts.quiet === 1) removeEmpty(sketch);
+      }
     }
     return sketch;
   }

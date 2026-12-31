@@ -1,6 +1,6 @@
 {
   "name": "hachurama",
-  "version": "3.16.0",
+  "version": "3.17.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -32,6 +32,7 @@
     "interactive": "node lab/interactive.mjs",
     "portraits": "node lab/check-portraits.mjs",
     "compare": "node lab/compare.mjs",
+    "backgrounds": "node lab/check-backgrounds.mjs",
     "surfaces": "node lab/check-surfaces.mjs"
   },
   "devDependencies": {

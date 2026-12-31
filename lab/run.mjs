@@ -57,6 +57,7 @@ const manifest = {
   style: process.env.STYLE ?? 'realistic',
   expression: process.env.EXPRESSION === '1',
   geometry: process.env.GEOMETRY === '1',
+  quiet: Number(process.env.QUIET ?? 0) / 100,
   coat: process.env.COAT === '1',
   surfaceLines: process.env.MATERIALS === '1',
   adaptive: process.env.ADAPTIVE === '1' || process.env.MATERIALS === '1',
@@ -149,6 +150,18 @@ for (const study of cases) {
       for (let c = 0; c < 3; c++)
         directed[4 * i + c] += Math.max(-40, Math.min(40, (high[i] - low[i]) * study.relief));
   }
+  // Hand masks are confined to the reference branch. Remove distractors before
+  // estimating stroke directions so that a nearby fence cannot become whiskers.
+  if (study.paper) {
+    for (let y = 0; y < h; y++)
+      for (let x = 0; x < w; x++) {
+        const amount = study.paper(study.crop[0] + x, study.crop[1] + y);
+        for (let c = 0; c < 3; c++) {
+          const k = 4 * (x + y * w) + c;
+          directed[k] = 255 - (255 - directed[k]) * amount;
+        }
+      }
+  }
   const base = original(directed, w, h, manifest.settings);
   const reference = assist(study, base);
   if (process.env.PROOF === '1') {
@@ -168,6 +181,7 @@ for (const study of cases) {
         : render({
             style: variant === 'universal' ? 'realistic' : manifest.style,
             expression: variant !== 'universal' && manifest.expression,
+            quiet: variant === 'universal' ? 0 : manifest.quiet,
             coat: variant !== 'universal' && manifest.coat,
             surfaceLines: variant !== 'universal' && manifest.surfaceLines,
             adaptive: variant !== 'universal' && manifest.adaptive,
@@ -243,6 +257,7 @@ for (const study of cases) {
       geometry,
       elapsed: variant === 'assisted' ? null : elapsed,
       frame,
+      foreground: art.foreground,
       box: art.box,
       cropLoss: 1 - (art.box[2] - art.box[0]) * (art.box[3] - art.box[1]),
       score,

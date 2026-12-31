@@ -151,6 +151,13 @@
             <label class="inline"><input type="checkbox" id="coat" /> Fur and hair detail</label>
             <small id="coatInfo">Follow the direction of the fur or hair.</small>
           </div>
+          <div id="backgroundPanel" hidden>
+            <label class="row" for="quiet">Quiet background <output id="quietValue">0%</output></label>
+            <input id="quiet" type="range" min="0" max="100" value="0" aria-describedby="quietInfo" />
+            <small id="quietInfo">Fade ink around one animal without cropping the photo.</small>
+            <button class="text" id="setSubject">Set focus and reach</button>
+          </div>
+          <button class="text" id="keepFrame" hidden>Use full photo to fade the background</button>
           <label class="inline"><input type="checkbox" id="adaptive" /> Adaptive surfaces</label
           ><small id="surfaceInfo">Adjust ink to local texture and light.</small>
           <div id="surfacePanel" hidden>
@@ -422,14 +429,27 @@
     </dialog>
     <dialog id="focusDialog">
       <div class="bar">
-        <h3>Portrait focus</h3>
+        <h3 id="focusHeading">Portrait focus</h3>
         <button class="close" aria-label="Close">×</button>
       </div>
-      <p>Click on your subject. Adjust the reach to include more or less of the surrounding area.</p>
-      <div id="focusArea" tabindex="0" aria-label="Focus point. Move with the arrow keys.">
-        <img id="focusImg" alt="Photo to crop" draggable="false" />
-        <div id="pin"></div>
+      <p id="focusInstructions">
+        Click on your subject. Adjust the reach to include more or less of the surrounding area.
+      </p>
+      <div id="matteTools" hidden>
+        <div class="buttons" role="group" aria-label="Tap on the photo to">
+          <button data-hint="0" aria-pressed="true">Focus</button>
+          <button data-hint="1" aria-pressed="false">+ Keep</button>
+          <button data-hint="-1" aria-pressed="false">− Fade</button>
+          <button id="undoHint" class="text" disabled>Undo</button>
+        </div>
       </div>
+      <div id="focusArea" tabindex="0" aria-label="Focus point. Move with the arrow keys.">
+        <img id="focusImg" alt="Photo for focus selection" draggable="false" />
+        <canvas id="mattePreview" hidden aria-hidden="true"></canvas>
+        <div id="pin"></div>
+        <div id="matteHints"></div>
+      </div>
+      <output id="matteStatus" aria-live="polite" hidden></output>
       <label for="reach" class="row">Reach <output id="reachValue">100%</output></label
       ><input id="reach" type="range" min="55" max="150" value="100" />
       <div class="bar">
