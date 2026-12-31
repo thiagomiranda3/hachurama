@@ -25,7 +25,11 @@ function validate(value: Look) {
 }
 
 export function encodeLook(state: Recipe) {
-  return JSON.stringify(validate(lookOf(state)), null, 2) + '\n';
+  // Keep the original v1 payload when neither optional control is used.
+  const look = validate(lookOf(state));
+  const { pencilSet, colorIntensity, ...legacy } = look.style;
+  const style = pencilSet === 'original' && colorIntensity === 1 ? legacy : look.style;
+  return JSON.stringify({ ...look, style }, null, 2) + '\n';
 }
 
 export function decodeLook(text: string): Look {
@@ -37,6 +41,8 @@ export function decodeLook(text: string): Look {
     if (!Object.hasOwn(look.style, 'lightTones')) look.style.lightTones = false;
     if (!Object.hasOwn(look.style, 'emphasis')) look.style.emphasis = 0;
     if (!Object.hasOwn(look.style, 'pencilSurface')) look.style.pencilSurface = 'off';
+    if (!Object.hasOwn(look.style, 'pencilSet')) look.style.pencilSet = 'original';
+    if (!Object.hasOwn(look.style, 'colorIntensity')) look.style.colorIntensity = 1;
     if (!Object.hasOwn(look.style, 'form')) look.style.form = 'off';
     if (!Object.hasOwn(look.style, 'pattern')) look.style.pattern = 0;
     if (!Object.hasOwn(look.style, 'breakers')) look.style.breakers = false;

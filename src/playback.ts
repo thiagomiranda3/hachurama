@@ -69,7 +69,7 @@ export function player(
           p = sketch.points;
         path.setAttribute('d', dot.path);
         path.setAttribute('stroke-width', String(p[j + 8]));
-        path.setAttribute('stroke', paletteFor(palette, sketch.nib)[p[j + 10]]);
+        path.setAttribute('stroke', paletteFor(palette, sketch.nib, sketch)[p[j + 10]]);
         path.setAttribute('opacity', String(p[j + 9]));
         trail.setAttribute('viewBox', [-sketch.margin, -sketch.margin, sketch.w, sketch.h].join(' '));
         trail.style.left = canvas.offsetLeft + 'px';

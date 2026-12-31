@@ -1,10 +1,11 @@
+import type { BoxChoice } from './pencil-box.ts';
 import type { Impression, PencilSurface } from './pencil-paper.ts';
 import type { Face } from './expression.ts';
 import type { Nib } from './nib.ts';
 import type { ResponseWeights } from './surface-field.ts';
 import type { Controls, Subject } from './profiles.ts';
 export type BackgroundHint = [x: number, y: number, sign: -1 | 1];
-export interface Options extends Controls {
+export interface Options extends Controls, BoxChoice {
   natural?: boolean;
   pencilSurface?: 'off' | PencilSurface;
   quiet?: number;
@@ -41,7 +42,7 @@ export interface Region {
   shaped?: boolean;
   broad?: boolean;
 }
-export interface Sketch {
+export interface Sketch extends BoxChoice {
   nib?: Nib;
   impression?: Impression;
   dry?: boolean;

@@ -57,7 +57,7 @@ export function seriesDialog(
       settings.style,
       settings.instrument,
       settings.finish,
-      labelFor(base.color, settings.instrument),
+      labelFor(base.color, settings.instrument, settings),
     ].join(' · ') + (base.hidden.length ? ' · ' + base.hidden.length + ' hidden layers' : '');
   setOptions(subject, choices.subject, settings.subject);
   setOptions(quality, choices.quality, settings.quality);

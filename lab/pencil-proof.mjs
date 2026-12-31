@@ -96,6 +96,11 @@ export function proof(study, sketch, rgb, studySeed) {
   const p = drawing.points;
   for (let i = 0; i < p.length; i += 11) {
     const j = 9 * at((p[i] + p[i + 6]) / 2, (p[i + 1] + p[i + 7]) / 2);
+    const override = study.pencilGuides?.[(i - sketch.points.length) / 11];
+    if (override !== undefined) {
+      p[i + 10] = override;
+      continue;
+    }
     if (p[i + 10] === 3) {
       p[i + 9] *=
         i >= sketch.points.length

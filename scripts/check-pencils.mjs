@@ -1,3 +1,4 @@
+import { checkPalette } from './check-palette.mjs';
 import assert from 'node:assert/strict';
 
 export async function checkPencils(page, site, ready, digest, save) {
@@ -53,6 +54,7 @@ export async function checkPencils(page, site, ready, digest, save) {
   assert.ok(await page.isHidden('#customInk'));
   await page.click('[data-stock="#fff1d4"]');
   const untouched = await digest();
+  await checkPalette(page, ready, digest, save, untouched);
   assert.equal(await page.inputValue('#pencilSurface'), 'off');
   await page.selectOption('#pencilSurface', 'open');
   await ready();

@@ -1043,3 +1043,102 @@ Mean darkness MAE from the directed drawing, averaged once per case across all m
 - The first pivot cap produced the same −.519 bow at 25.5 mm for both variants. With smooth limiting, signed mean offsets in the atlas at 1.8 / 7 / 25.5 mm were −.028 / −.216 / −.408 drawing units at the wrist and −.027 / −.079 / −.256 with the arm. The repeated lines ease into wider sweeps. Both variants increased detail error on both graphite pages. The combined model also lost to Universal on average.
 - R048 corrected 120,868 eligible trajectories per page on average. All restored the specified endpoint. It beat the artificial miss on 11/14 but beat unchanged Universal on only three. No double lines appeared. R049 reduced error on all 13 active pages, including graphite. Level achieved the same number of improvements at a mean multiplier of .9759, a slightly lower average error and the same estimated load. R049 beat Level on four pages. Disjoint seek and resume tests were exact. Prefer an intentional pressure choice over the simulated drift.
 - The guards held all 432,476 marks on `tennis`. This is a coverage failure. All variants preserved the narrow finger gap, the cup handle, the white petals and the existing eye direction in the reviewed details. The dark eye socket on `timber`, harsh lip line on `burnish`, pale iris on `cascade` and diagonal hatching in the reflection on `amber` persist. The drawn glints on `ginger` are a poor target for local color. Use a fresh close-up of a cat with an identifiable reflection before evaluating eye color. Keep these geometry experiments in the lab. The player offers Hand timing separately. The local suite passed 210 tests plus browser checks including stepping, a raised tip, seeking, static export, mobile layout and the final image.
+
+## Pencil sets and small color accents · 2026-12-31
+
+Version 3.41.0 covers R014, R018, P32 and the P34 comparison. [Source photographs, hand decisions, pencil sets and reproduction steps](PALETTES.md) · [Matched details](review/pencil-sets.webp).
+
+**Hypothesis.** Ranking by perceptual distance should reduce visible hue errors. More pencils in a mixture could help with bright colors at the expense of frequent changes of pencil. A small saturated detail may need stronger color than a broad patch. Check these separately. A flat swatch has no stroke direction or paper gaps.
+
+### Patches
+
+Compare the original search to weighted RGB and Oklab with a two-pencil limit. Keep the same projector and coverage freedom in RGB2 and OK2. Compare OK2, OK3 and OK5 without the extra endpoint penalty. Pair, Studio and Many apply a mild penalty of 0.015. FinalPair, FinalStudio, FinalMany, Compact, Extended and Large5 use 0.15. A penalty discourages isolated complementary strokes even if their average is a good match. The five-pencil search allows up to five endpoints.
+
+The development and check runs each have 4,096 deterministic 8-bit colors, alternating sets of 128 greys and 726 face pixels from six registered 11 × 11 blocks. Development uses `burnish` and `timber`. The check uses `canopy` and `cascade`. These patches were held out of swatch tuning. The project used the same faces in earlier studies. The sample is small and nearby pixels are correlated. CIEDE2000 in D65, lower is better. The implementation agreed with all 34 published pairs in both directions to within 0.00005. Times cover just the 4,096 check mixtures and include warm-up effects.
+
+| Search | Dev RGB | Check RGB | Check p95 | Grey | Skin | Mean pencils | More than three | ms |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Original | 9.196 | 9.122 | 18.025 | 10.424 | 3.46 | 1.88 | 0 | 31 |
+| RGB2 | 6.689 | 6.569 | 17.015 | 3.129 | 1.281 | 1.93 | 0 | 20 |
+| OK2 | 5.674 | 5.57 | 14.441 | 3.011 | 1.06 | 1.89 | 0 | 16 |
+| OK3 | 4.943 | 4.816 | 14.158 | 3.011 | 0.008 | 2.38 | 0 | 28 |
+| OK5 | 4.862 | 4.736 | 14.158 | 3.011 | 0 | 2.6 | 713 | 47 |
+| Pair | 5.683 | 5.576 | 14.441 | 3.057 | 1.153 | 1.88 | 0 | 18 |
+| Studio | 4.966 | 4.839 | 14.168 | 3.057 | 0.266 | 2.38 | 0 | 27 |
+| Many | 4.886 | 4.756 | 14.168 | 3.057 | 0.193 | 2.86 | 1252 | 47 |
+| Compact | 6.463 | 6.341 | 16.566 | 3.188 | 3.061 | 2.29 | 0 | 22 |
+| Extended | 3.096 | 3.089 | 9.437 | 0.633 | 0.841 | 2.7 | 0 | 43 |
+| Large5 | 2.928 | 2.917 | 8.922 | 0.633 | 0.749 | 3.34 | 1783 | 62 |
+| FinalPair | 5.859 | 5.764 | 14.573 | 3.188 | 2.809 | 1.87 | 0 | 23 |
+| FinalStudio | 5.238 | 5.121 | 14.295 | 3.188 | 2.682 | 2.33 | 0 | 31 |
+| FinalMany | 5.163 | 5.04 | 14.295 | 3.188 | 2.585 | 2.68 | 1005 | 49 |
+
+The worst check swatch in Original was [7, 254, 188] at 31.54. Extended's worst was [253, 16, 241] at 15.08. The absolute mean gain on the randomized check when increasing the cap from three to five pencils was 0.080 for the plain Oklab search. Projection with two pencils separated the ranking effect (6.569 → 5.570). Extra endpoints made a few skin patches almost exact after byte rounding, but the same patches rendered with discrete strokes can look flecked. The regularized three-pencil version trades some of the patch score for quieter individual lines. Keep five-pencil mixtures in the laboratory.
+
+### Final drawings
+
+Universal, Realistic, full photo, Normal, white paper, intensity 100%, seed 928371. Each of the 22 photographs has an individually directed reference checked byte for byte. No blind records enter this comparison. The six development photographs were `ginger`, `burnish`, `roma`, `macaw`, `cosmos` and `amber`. The other sixteen broaden the review. The six additional animal studies test reflections, pale plumage and small flashes of color. See [the paired study](PALETTES.md#directed-studies) for deliberate simplifications.
+
+Here `Universal` is Original. `Studio` uses the same 24 pencils with the final penalty, and `Extended` uses 48. The two local color controls are Extended with boost and suppression both off (`NoAccent`), or with a larger boost and weaker suppression (`Tiny`). The RGB and OK controls still use the same neighborhood readout and stroke allocation. Every automatic test starts with the original coverage budget. The complete studio run for each box must produce exactly the same packed marks as its corresponding laboratory pass.
+
+The first three scores are mean CIEDE2000 for the photo windows, the whole photo and the directed drawing windows respectively. Color windows have 28 pixels on their long side and whole frames have 64. Average windows within each photograph before averaging photographs. Wins and largest increase use the original photo-window score. A switch is a change of pencil between consecutive marks after removing paper lifts. It measures drawing order rather than a count of distinct pigments.
+
+| Plan | Photo | Frame | Directed | Wins | Worst photo score | Largest increase | Switches | Pencils used |
+| --- | ---: | ---: | ---: | ---: | --- | --- | ---: | ---: |
+| Universal | 7.435 | 11.169 | 9.297 | 0 | snowstar 13.39 | — | 179259 | 21.7 |
+| RGB2 | 7.007 | 10.342 | 9.48 | 17 | snowstar 11.54 | roma +0.8 | 197643 | 24 |
+| OK2 | 6.782 | 10.187 | 9.499 | 19 | snowstar 11.23 | burnish +0.06 | 197812 | 23.9 |
+| OK3 | 6.791 | 10.179 | 9.422 | 19 | snowstar 11.09 | canopy +0.27 | 206511 | 24 |
+| OK5 | 6.764 | 10.131 | 9.444 | 18 | snowstar 10.87 | canopy +0.28 | 208224 | 24 |
+| Compact | 7.232 | 10.457 | 9.46 | 14 | snowstar 11.1 | cosmos +0.97 | 179942 | 11.7 |
+| Studio | 6.807 | 10.223 | 9.367 | 19 | snowstar 11.13 | canopy +0.17 | 200077 | 22.5 |
+| Extended | 6.544 | 10.03 | 9.304 | 19 | snowstar 10.78 | canopy +0.17 | 229662 | 43.1 |
+| NoAccent | 6.553 | 10.029 | 9.297 | 19 | snowstar 10.76 | canopy +0.21 | 229361 | 43 |
+| Tiny | 6.528 | 10.027 | 9.323 | 19 | snowstar 10.76 | burnish +0.1 | 230221 | 43.2 |
+
+The page average is 430,826 curves with 9,478,162 curves per method across the set. All 138 detail windows enter the tone and color review. The packed comparisons keep every control point, width, pressure and lift. The reference draw takes 2285 ms on average. Plan is the incremental pigment assignment. Studio time covers a new end-to-end draw for the three exposed alternatives. Paint is at 2,400 pixels and SVG uses standard precision. Times in milliseconds are local observations under concurrent load. MB is decimal. Peak is the maximum process high-water mark including other variants, page buffers and SVG construction. It cannot isolate the cost of a single variant.
+
+| Plan | Tone MAE | ΔL* | ΔC* | Plan ms | Studio ms | Paint ms | SVG ms | SVG MB | Peak MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Universal | 0.08622 | 6.67 | -2.51 | 0 | — | 3879 | 1845 | 112.15 | 3701 |
+| RGB2 | 0.08866 | 5.27 | -3.93 | 207 | — | 4108 | 1952 | 112.15 | 3701 |
+| OK2 | 0.08932 | 5.43 | -3.63 | 216 | — | 4086 | 1945 | 112.15 | 3701 |
+| OK3 | 0.08851 | 5.67 | -3.73 | 294 | — | 4219 | 1865 | 112.15 | 3701 |
+| OK5 | 0.08844 | 5.72 | -3.64 | 378 | — | 4113 | 1834 | 112.15 | 3701 |
+| Compact | 0.08965 | 5.59 | -4.22 | 260 | 2591 | 4174 | 1870 | 112.15 | 3701 |
+| Studio | 0.08852 | 5.66 | -3.76 | 310 | 2557 | 4180 | 1763 | 112.15 | 3701 |
+| Extended | 0.08743 | 5.77 | -3.9 | 251 | 2595 | 4060 | 1744 | 112.15 | 3701 |
+| NoAccent | 0.08748 | 5.75 | -3.96 | 242 | — | 4048 | 1840 | 112.15 | 3701 |
+| Tiny | 0.08737 | 5.8 | -3.8 | 270 | — | 4135 | 1901 | 112.15 | 3701 |
+
+Tone is darkness MAE to the directed windows at the standard 120 px scale. The next two columns give signed lightness and chroma differences from the photograph. Extended reduced the mean photo-window color error by 12.0% and helped on 19 of 22 photographs. The three exceptions were `cosmos`, `burnish` and `canopy`. The average went from 6.757 to 6.222 on the six development photos and from 7.689 to 6.665 on the other sixteen. The assisted comparison stayed essentially level (9.297 to 9.304) and the tone error rose. Color improved relative to the photograph without closing the drawing gap. OK5 also required more changes of pencil and extra planning for little gain over OK3.
+
+### Accent area
+
+The source column gives the number of target pixels over the number sampled. Each drawing column gives the number in range, with the intersection with the photograph in parentheses. The last column gives mean CIELAB chroma over the original mask for photograph, Original and Extended. Light areas use a brightness threshold. These are separate windows and may overlap. A higher count can mean a larger fringe.
+
+| Window | Source | Original | NoAccent | Extended | Tiny | Mean chroma |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| coronet.crest | 493 / 1872 | 376 (333) | 389 (349) | 411 (367) | 429 (380) | 37 / 28.2 / 30.9 |
+| coronet.white | 706 / 1584 | 656 (649) | 740 (698) | 738 (697) | 739 (697) | 4 / 1.6 / 2.4 |
+| cosmos.pollen | 887 / 2160 | 641 (641) | 570 (570) | 570 (570) | 574 (574) | 62.2 / 51.8 / 45.8 |
+| ginger.eye | 1021 / 2016 | 16 (11) | 32 (28) | 34 (29) | 38 (30) | 11.8 / 5.2 / 5.1 |
+| glassleaf.aqua | 1495 / 1968 | 1414 (1326) | 1456 (1269) | 1456 (1269) | 1457 (1269) | 25.5 / 26.7 / 27.1 |
+| glassleaf.window | 214 / 1872 | 211 (197) | 230 (206) | 230 (206) | 230 (206) | 3.9 / 2.1 / 2.5 |
+| kingblue.spots | 214 / 2064 | 43 (39) | 59 (57) | 56 (53) | 56 (53) | 29.8 / 23.5 / 23.8 |
+| lakebird.flecks | 218 / 2016 | 336 (121) | 332 (148) | 348 (158) | 355 (157) | 12.7 / 10.2 / 11.1 |
+| opal.blue | 146 / 2256 | 53 (33) | 45 (42) | 46 (43) | 48 (44) | 10.9 / 7.9 / 7.9 |
+| roma.seeds | 38 / 1824 | 38 (34) | 37 (31) | 35 (31) | 35 (31) | 61.1 / 52.7 / 51.3 |
+| snowstar.pollen | 166 / 960 | 42 (38) | 25 (25) | 23 (23) | 25 (25) | 27.3 / 15.7 / 12.5 |
+| tealwing.flash | 58 / 1344 | 14 (14) | 26 (26) | 20 (20) | 24 (24) | 30 / 16.7 / 19.3 |
+
+There was one high-chroma result among the 1,731 dark, near-neutral window samples in Universal, five in RGB2 and none in the other alternatives. The guarded accent pass raised crest overlap from 349 to 367 against NoAccent and reduced overlap on the narrow wing strip from 26 to 20. At the level of whole photographs its contribution was small. Tiny gave the lowest photo score, but pushed the drawing further from the directed version and widened the cluster on `lakebird`. Even Extended retained only 29 of 1,021 source-mask pixels in the low-chroma `ginger` iris and lost some pollen against the dark `snowstar` center. A thresholded area can collapse on a small shift in saturation. The other color and visual comparisons remain necessary.
+
+### Decision and limitations
+
+- The first trial with strong accents left a bright red edge on the shadow side of the nose in `burnish`. Limiting warm shadows helped, though some red remains. The mouth corners in `canopy` still look too dense. The blue irises in `cascade` are still too bright. I found no change in the direction of gaze or the side of a smile in the three portraits. Compact showed the most conspicuous cool and warm streaks across pale skin. The automatic results do not reproduce all of the directed marks.
+- The extended reds improved the separation between flesh and reflected light on `roma` and `rubycut`. The smaller set broke up the yellow transition on `limon`. The neck fur on `ginger` and the white coat on `wintercoat` retained individual strands. Green from the background was still visible in pale fur on `tennis`.
+- The darker blues in `macaw` followed the overlapping feathers. All options kept the narrow strip of reflected light on the water in `amber`. The body of `coronet` stayed light with a cool shadow. The bright area in the eye of `glassleaf` still lost the fine crossbar. In `opal`, even a strong boost could not follow the full curve of the blue reflection. `kingblue` kept the pattern of spots with too much white at the centers.
+- Original remains the default. Expose the new choices explicitly, keep the pressure and intensity controls independent and leave enhanced accent strength and larger mixtures in the laboratory. P34 is a comparison with remaining losses. It does not establish reliable reconstruction of tiny patches.
+
+`npm run check` with media tests enabled passed 216 unit tests, the TypeScript build and the Chrome suite. The studio checks include legacy settings, looks, series, pins, replay, paper color, alpha, layer visibility and a 360 px viewport. An additional Chrome export of the public sample with Extended at 118% in Draft used 40 pencils. All 40 displayed colors were present in the SVG and vector PDF. The SVG carried 166,695 drawing paths plus two paper texture paths. The PNG was 4,800 × 3,310. No photo is needed to replay the sequence.

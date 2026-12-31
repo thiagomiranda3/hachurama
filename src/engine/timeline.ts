@@ -38,7 +38,7 @@ export function sequence(art: Sketch, color: Color, rhythm = false) {
     width: art.w,
     height: art.h,
     margin: art.margin,
-    palette: paletteFor(color, art.nib),
+    palette: paletteFor(color, art.nib, art),
     layers: art.layers,
     columns: [
       'startSeconds',

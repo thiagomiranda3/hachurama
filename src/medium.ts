@@ -1,4 +1,4 @@
-import { pencils } from './engine/pigments.ts';
+import { pencilBox, pencilTones } from './engine/pencil-box.ts';
 import type { Options, Sketch } from './engine/types.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -56,13 +56,6 @@ export function mediumPanel(change: (item: Options['instrument']) => void) {
     };
   for (const button of tools)
     button.onclick = () => change(button.dataset.medium === 'pencil' ? pencil : previous);
-  const bars = pencils.map(([name, hex], i) => {
-    const bar = document.createElement('span');
-    bar.title = name;
-    bar.style.backgroundColor = hex;
-    if (i !== 3) $('swatches').append(bar);
-    return bar;
-  });
   return {
     get subject(): Options['subject'] {
       return pet.checked ? 'animal' : 'universal';
@@ -100,6 +93,14 @@ export function mediumPanel(change: (item: Options['instrument']) => void) {
     },
     count(art: Sketch) {
       if (art.nib !== pencil) return;
+      const pencils = pencilBox(art.pencilSet);
+      const tones = pencilTones('#ffffff', art);
+      const list = $('pencilNames'),
+        bars = $('swatches');
+      list.replaceChildren();
+      bars.replaceChildren();
+      bars.style.gridTemplateColumns =
+        'repeat(' + Math.min(24, pencils.length - 1) + ', minmax(0,1fr))';
       const usage = new Float64Array(pencils.length),
         p = art.points;
       for (let i = 0; i < p.length; i += 11) {
@@ -110,11 +111,24 @@ export function mediumPanel(change: (item: Options['instrument']) => void) {
       const peak = Math.max(1, ...usage),
         used = [];
       for (const [i, value] of usage.entries()) {
-        if (value > 0) used.push(pencils[i][0]);
-        bars[i].style.height = 6 + 19 * Math.sqrt(value / peak) + 'px';
-        bars[i].style.opacity = value > 0 ? '1' : '.18';
+        if (i === 3) continue;
+        const bar = document.createElement('span');
+        bar.title = pencils[i][0];
+        bar.style.backgroundColor = tones[i];
+        bar.style.height = 6 + 19 * Math.sqrt(value / peak) + 'px';
+        bar.style.opacity = value > 0 ? '1' : '.18';
+        bars.append(bar);
+        if (value > 0) {
+          const li = document.createElement('li'),
+            swatch = document.createElement('i');
+          swatch.style.backgroundColor = tones[i];
+          li.append(swatch, bar.title);
+          li.title = tones[i];
+          list.append(li);
+          used.push(bar.title);
+        }
       }
-      $('pencilCount').textContent = used.length + ' of 24 pencils in use';
+      $('pencilCount').textContent = used.length + ' of ' + (pencils.length - 1) + ' pencils in use';
       $('swatches').setAttribute(
         'aria-label',
         used.length ? used.join(', ') : 'No colored strokes visible',

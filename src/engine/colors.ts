@@ -1,4 +1,4 @@
-import { pencilColors } from './pigments.ts';
+import { pencilTones, pencilBox, type BoxChoice } from './pencil-box.ts';
 import type { Nib } from './nib.ts';
 
 // The first three entries correspond to normal, lighter and heavier ink.
@@ -42,16 +42,17 @@ export function colorChoice(ink: string, paper: string): Color {
   return (paper === '#ffffff' ? presetFor(ink) : undefined) ?? { ink, paper };
 }
 
-export function labelFor(color: Color, instrument?: string) {
-  if (instrument === 'colored pencil') return '24 pencils on ' + colors(color).paper;
+export function labelFor(color: Color, instrument?: string, choice?: BoxChoice) {
+  if (instrument === 'colored pencil')
+    return pencilBox(choice?.pencilSet).length - 1 + ' pencils on ' + colors(color).paper;
   return typeof color === 'string' ? color : color.ink + ' on ' + color.paper;
 }
 
 const channel = (c: string, k: number) => parseInt(c.slice(k, k + 2), 16);
-export function paletteFor(color: Color, nib?: Nib) {
+export function paletteFor(color: Color, nib?: Nib, choice?: BoxChoice) {
   if (nib === 'colored pencil') {
     if (!validColor(color)) throw Error('Invalid colors.');
-    return pencilColors(colors(color).paper);
+    return pencilTones(colors(color).paper, choice);
   }
   if (typeof color === 'string') return palettes[color];
   if (!validColor(color)) throw Error('Invalid colors.');

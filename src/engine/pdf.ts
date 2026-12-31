@@ -266,7 +266,7 @@ export async function vectorPDF(
   if (!Number.isSafeInteger(s.count) || s.count < 0 || s.points.length !== 11 * s.count)
     throw Error('Invalid drawing.');
   const page = layout(s, settings),
-    tones = paletteFor(color, s.nib);
+    tones = paletteFor(color, s.nib, s);
   const { left, bottom, width, height } = rect(page);
   const alphas = new Set<number>();
   const stream = await contentStream(commands(s, tones, page, alphas, progress));

@@ -141,6 +141,8 @@ This queue of 100 proposals is active alongside the [current product backlog](NE
 
 [Hand movement](MOVEMENT.md) · [R012, R013, R020 and R044–R049 results](EXPERIMENTS.md#hand-movement--2026-12-31). Hand timing is optional in playback. Changes to mark geometry and pressure remain lab experiments.
 
+[Pencil sets and small color accents](PALETTES.md) · [R014 and R018 results](EXPERIMENTS.md#pencil-sets-and-small-color-accents--2026-12-31). The optional sets use up to three pencils per mix. Five-pencil search remains a laboratory comparison.
+
 - [x] **R001 · T58 · Lost and found edges** — Fade low-priority boundaries into nearby values and resume at strong landmarks. Compare broken jawlines against lost silhouettes.
 - [x] **R002 · T61 · Value grouping** — Plan large light, midtone and shadow masses before detail. Check thumbnail readability and retain small highlights.
 - [x] **R003 · T59 · Edge hierarchy** — Rank silhouette, form, contact and texture edges. Compare line weight on a face against foliage.
@@ -154,11 +156,11 @@ This queue of 100 proposals is active alongside the [current product backlog](NE
 - [x] **R011 · T22 · Graphite deposition** — Deposit particles by contact area, pressure and remaining tooth. Compare successive passes against measured swatches.
 - [x] **R012 · T52 · Motor memory** — Share bounded direction, speed and pressure tendencies across adjacent gestures. Compare within-run and between-run variation.
 - [x] **R013 · T47 · Minimum jerk trajectories** — Use smooth velocity profiles with controlled endpoints. Measure jerk and keep intentional corners sharp.
-- [ ] **R014 · T83 · Perceptual color optimization** — Compare the current mixer with OKLab ranking and evaluate held-out swatches using CIEDE2000. Check neutrals and skin.
+- [x] **R014 · T83 · Perceptual color optimization** — Compare the current mixer with OKLab ranking and evaluate held-out swatches using CIEDE2000. Check neutrals and skin.
 - [x] **R015 · T27 · Burnishing** — Extend P35 with pressure-dependent polishing and residual tooth. Compare pale reserves, grain and later pigment uptake.
 - [ ] **R016 · T19 · Example-based hatching** — Extend TC-15 with local distributions of spacing, grouping and crossings conditioned on tone. Test transfer without source geometry.
 - [ ] **R017 · T86 · Differentiable rendering** — Prototype local raster derivatives for a small set of curves in the lab. Compare finite differences, memory and runtime against pressure refinement.
-- [ ] **R018 · T80 · Multi-pigment optimization** — Extend the single and pair search to bounded triples and larger mixtures. Compare color error, pencil changes and cost against the 24-pencil baseline.
+- [x] **R018 · T80 · Multi-pigment optimization** — Extend the single and pair search to bounded triples and larger mixtures. Compare color error, pencil changes and cost against the 24-pencil baseline.
 - [ ] **R019 · T70 · Boundary ownership** — Assign each reliable edge to its foreground side with an unknown state. Inspect occluded faces, glass and thin animal profiles.
 - [x] **R020 · T46 · Sigma-lognormal model** — Compose overlapping motor impulses to synthesize velocity and curvature. Compare measured speed peaks and joins against T47.
 

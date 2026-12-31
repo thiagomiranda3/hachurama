@@ -4,6 +4,8 @@
 
 Choose **Colored pencil** on the welcome screen and try **Realistic**. Switch back to ink to compare. On a loaded photo, use **Pin drawing** before changing the medium and inspect both versions at the same magnification. For a lighter first pass, hide **Glaze** and reduce **Pencil pressure**. Start with white or cream paper. A dark sheet can hide several colors.
 
+Compare the method below with the three new [pencil sets and color intensity control](PALETTES.md). The default remains **Original · 24**.
+
 ## Building a drawing
 
 The first version uses three techniques familiar from [colored pencil practice](https://fabercastell.com/blogs/creativity-for-life/colored-pencil-techniques-with-goldfaber-color-pencils) and [pet portrait work](https://fabercastell.com/blogs/creativity-for-life/portrait-tutorial-goldfaber-color-pencil-pet). Start light, let several directions of hatching share an area, and sharpen the tip where the form changes. The implementation uses the same packed Bézier strokes for the shading and linework. Each mark has one pencil, a continuous pressure and a width.

@@ -1,3 +1,4 @@
+import { pencilSets } from './pencil-box.ts';
 import { type Balance, lineBalance, validBalance, neutral } from './balance.ts';
 import { crossingAngles } from './crossing.ts';
 import { edit, validMark, layerNames, visibleLayers, type Mark } from './edits.ts';
@@ -25,6 +26,8 @@ export const defaults: Required<Options> = {
   emphasis: 0,
   form: 'off',
   pencilSurface: 'off',
+  pencilSet: 'original',
+  colorIntensity: 1,
   backgroundHints: [],
   cx: 0.5,
   cy: 0.5,
@@ -75,6 +78,8 @@ const styleKeys = [
   'emphasis',
   'form',
   'pencilSurface',
+  'pencilSet',
+  'colorIntensity',
   'crossing',
   'ink',
   'length',
@@ -104,6 +109,8 @@ export function validStyle(s: Style) {
     valid(s.pattern, 0, 1) &&
     valid(s.emphasis, 0, 1) &&
     ['off', 'open', 'polished'].includes(s.pencilSurface) &&
+    pencilSets.includes(s.pencilSet) &&
+    valid(s.colorIntensity, 0, 1.5) &&
     ['off', 'hands', 'vessels'].includes(s.form) &&
     crossingAngles.includes(s.crossing) &&
     ranges.every(([id, , lo, hi]) => valid(s[id], lo / 100, hi / 100))

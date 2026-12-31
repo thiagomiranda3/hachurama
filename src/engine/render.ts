@@ -154,7 +154,7 @@ function marks(
   coverageOnly = false,
 ) {
   const scale = side / Math.max(s.w, s.h);
-  const tones = paletteFor(palette, s.nib);
+  const tones = paletteFor(palette, s.nib, s);
   if (start === 0) {
     canvas.width = Math.round(s.w * scale);
     canvas.height = Math.round(s.h * scale);
@@ -248,7 +248,7 @@ function marks(
   ctx.globalAlpha = 1;
 }
 export function svg(s: Sketch, palette: Color = 'blue', exact = false) {
-  const tones = paletteFor(palette, s.nib);
+  const tones = paletteFor(palette, s.nib, s);
   const background = tones[3] === '#ffffff' ? 'white' : tones[3];
   const scale = exact ? 1 : 0.05;
   const textureMask = !!s.nib && background !== 'white';

@@ -281,6 +281,28 @@ for (const [id, label, lo, hi] of ranges) {
     render(360);
   };
 }
+const pencilSet = $('pencilSet') as HTMLSelectElement;
+const colorIntensity = $('colorIntensity') as HTMLInputElement;
+pencilSet.onchange = () => {
+  settings.pencilSet = pencilSet.value as Options['pencilSet'];
+  render();
+};
+colorIntensity.oninput = () => {
+  $('colorIntensityValue').textContent = colorIntensity.value + '%';
+};
+colorIntensity.onchange = () => {
+  settings.colorIntensity = Number(colorIntensity.value) / 100;
+  // Intensity is a display transform on the pencil set. Reuse the entire
+  // mark buffer, including its paper state, without invalidating a pin.
+  if (last && art && last.input === input && last.art.nib === 'colored pencil') {
+    last = {
+      ...last,
+      settings: { ...settings },
+      art: { ...last.art, colorIntensity: settings.colorIntensity },
+    };
+  }
+  render();
+};
 const pencilSurface = $('pencilSurface') as HTMLSelectElement;
 pencilSurface.onchange = () => {
   settings.pencilSurface = pencilSurface.value as Options['pencilSurface'];
@@ -482,7 +504,7 @@ function readRevision() {
   return {
     sketch: art,
     color,
-    summary: [art.subject, settings.style, labelFor(color, settings.instrument)].join(' · '),
+    summary: [art.subject, settings.style, labelFor(color, settings.instrument, settings)].join(' · '),
     state: currentState(),
   };
 }
@@ -807,6 +829,13 @@ function render(delay = 0) {
   adjustments.cancel();
   updateSubjectTips();
   media.sync(settings);
+  pencilSet.value = settings.pencilSet ?? 'original';
+  colorIntensity.value = String(Math.round((settings.colorIntensity ?? 1) * 100));
+  $('colorIntensityValue').textContent = colorIntensity.value + '%';
+  $('mixNote').textContent =
+    pencilSet.value === 'original'
+      ? 'Classic mixes of one or two pencils.'
+      : 'Mix up to three pencils by perceived color.';
   inks.medium(settings.instrument === 'colored pencil');
   natural.checked = !!settings.natural;
   $('naturalPanel').hidden =

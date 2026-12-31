@@ -1,3 +1,4 @@
+import { recolor } from './recolor.ts';
 import { planCoat, finishCoat } from './fur-finish.ts';
 import { type CoatFlow } from './fur-direction.ts';
 import { accents } from './pencil-accents.ts';
@@ -329,7 +330,10 @@ export function coloredPencil(
       detail[i + 9] *= (0.026 + 0.974 * rim) * (0.61 + 0.32 * ridge + 0.056 * focus);
     }
   }
-  if (lines) return;
+  if (lines) {
+    recolor(art, data, W, H, opts);
+    return;
+  }
   const ground = layers(f, fields, opts, colors, model);
   const points = new Float32Array(ground.points.length + detail.length);
   points.set(ground.points);
@@ -347,4 +351,5 @@ export function coloredPencil(
     ...art.layers.map(({ name, end }) => ({ name, end: end + ground.count })),
   ];
   if (model) finishCoat(art, f, fields, opts, model, colors);
+  recolor(art, data, W, H, opts);
 }

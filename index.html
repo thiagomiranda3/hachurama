@@ -159,8 +159,34 @@
             </div>
             <span class="label" id="inkCaption">Ink color</span>
             <div id="pencilBox" hidden>
-              <div class="row"><span class="label" id="pencilCount">24 pencils</span></div>
+              <div class="row">
+                <label for="pencilSet">Pencil set</label>
+                <select id="pencilSet" aria-describedby="mixNote">
+                  <option value="original">Original · 24</option>
+                  <option value="compact">Compact · 12</option>
+                  <option value="studio">Studio · 24</option>
+                  <option value="extended">Extended · 48</option>
+                </select>
+              </div>
+              <small id="mixNote">Keep the original pencil mix.</small>
+              <label class="row" for="colorIntensity"
+                >Color intensity <output id="colorIntensityValue">100%</output></label
+              >
+              <input
+                id="colorIntensity"
+                type="range"
+                min="0"
+                max="150"
+                value="100"
+                step="1"
+                aria-describedby="colorHint"
+              />
+              <small id="colorHint">Adjust color without changing pressure.</small>
               <div id="swatches" role="img" aria-label="Pencil colors"></div>
+              <details id="usedPencils">
+                <summary id="pencilCount">24 pencils</summary>
+                <ul id="pencilNames"></ul>
+              </details>
               <small id="pencilNote"></small>
             </div>
             <div class="colors" id="colors">
