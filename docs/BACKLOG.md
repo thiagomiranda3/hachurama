@@ -90,13 +90,13 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 
 - [x] Provide importance, protection, direction, material, exclusion, lighting and pressure brushes.
 - [x] Edit cubic contours and separate structure, texture, shadow and finish layers.
-- [ ] Restore interventions from recipes, undo changes and update affected areas incrementally.
+- [x] Restore interventions from recipes, undo changes and update affected areas incrementally.
 
 ## TC-12 · Performance
 
 - [x] Profile analysis, rendering and export. Keep CPU output as the reference.
-- [ ] Evaluate Rust or C++ WebAssembly, SIMD, workers and WebGPU with a fixed merge order.
-- [ ] Expand the last-result cache and incremental playback. Test analysis caching, tiling, stroke indexes, region updates and batches.
+- [x] Evaluate Rust or C++ WebAssembly, SIMD, workers and WebGPU with a fixed merge order.
+- [x] Expand the last-result cache and incremental playback. Test analysis caching, tiling, stroke indexes, region updates and batches.
 - [x] Compare bounded vector compression with full precision export.
 
 ## TC-13 · Finish, style and instrument

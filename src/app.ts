@@ -1,3 +1,5 @@
+import { patch } from './engine/patch.ts';
+import { drawings } from './engine/cache.ts';
 import { sequence } from './engine/timeline.ts';
 import { measure, validGesture, applyGesture, type Gesture } from './engine/gesture.ts';
 import { edit, validMark, visibleLayers, layerNames } from './engine/edits.ts';
@@ -54,6 +56,13 @@ let settings = { ...defaults },
   art: Sketch | null = null,
   input: Photo | null = null,
   attached: { url: string } | null = null;
+let cache = drawings();
+let busy = false;
+function stopWorker() {
+  worker?.terminate();
+  worker = undefined;
+  busy = false;
+}
 let worker: Worker | undefined,
   timer: number,
   noticeTimer: number,
@@ -152,6 +161,8 @@ async function openFile(file: File | undefined, asReference = false) {
     ctx.drawImage(img, 0, 0, c.width, c.height);
     const pixels = ctx.getImageData(0, 0, c.width, c.height).data;
     if (input) URL.revokeObjectURL(input.url);
+    cache = drawings();
+    stopWorker();
     input = {
       pixels,
       w: c.width,
@@ -421,8 +432,9 @@ function compose(base: Sketch) {
 }
 const adjustments = editor($('picture'), () => {
   if (last && art) {
+    const previous = art;
     art = compose(last.art);
-    preview();
+    preview(previous);
   }
 });
 $('sequence').onclick = async () => {
@@ -471,9 +483,10 @@ function exporting(on: boolean) {
   for (const id of ['sequence', 'gif', 'webm', 'png', 'svg', 'parameters'] as const)
     $(id).disabled = on || !art;
 }
-function preview() {
+function preview(previous?: Sketch) {
   if (!art) return;
-  paint($('picture'), art, 1850, color);
+  if (!previous || $('position').value !== '1000' || !patch($('picture'), previous, art, 1850, color))
+    paint($('picture'), art, 1850, color);
   replay(art, color);
   $('expressionInfo').textContent = !settings.expression
     ? 'For a single, front-facing portrait.'
@@ -497,7 +510,7 @@ function preview() {
 let last: { input: Photo; settings: Options; art: Sketch } | undefined;
 $('cancel').onclick = () => {
   clearTimeout(timer);
-  worker?.terminate();
+  stopWorker();
   $('busy').hidden = true;
   if (last && last.input === input) {
     settings = { ...last.settings };
@@ -517,11 +530,13 @@ function render(delay = 0) {
   $('expressionPanel').hidden = settings.subject !== 'person' || settings.style === 'continuous';
   for (const key of controls) ($(key) as HTMLSelectElement).value = settings[key];
   clearTimeout(timer);
-  worker?.terminate();
+  if (busy) stopWorker();
   group('scenes', 'scene', settings.autoFrame ? 2 : settings.scene ? 1 : 0);
   $('focus').hidden = settings.scene;
   if (last?.input !== input) last = undefined;
-  if (last && JSON.stringify(last.settings) === JSON.stringify(settings)) {
+  const hit = cache.get(settings);
+  if (input && hit) last = { input, settings: { ...settings }, art: hit };
+  if (last && (hit || JSON.stringify(last.settings) === JSON.stringify(settings))) {
     art = compose(last.art);
     preview();
     $('busy').hidden = true;
@@ -541,12 +556,15 @@ function render(delay = 0) {
     $('stats').textContent = 'Try a different photo or framing.';
     $('picture').width = 1;
     notice(message);
-    worker?.terminate();
+    stopWorker();
   };
   timer = setTimeout(() => {
     try {
-      worker = new DrawingWorker();
+      worker ??= new DrawingWorker();
+      busy = true;
+      const active = worker;
       worker.onmessage = ({ data }: MessageEvent<Response>) => {
+        if (active !== worker) return;
         if ('draft' in data) {
           paint($('picture'), compose(data.draft), 1050, color);
           $('busy').classList.add('withDraft');
@@ -563,8 +581,9 @@ function render(delay = 0) {
         }
         art = data.art;
         if (input) last = { input, settings: { ...settings }, art };
+        cache.set(settings, art);
         art = compose(art);
-        worker?.terminate();
+        busy = false;
         try {
           preview();
         } catch {
@@ -576,7 +595,8 @@ function render(delay = 0) {
         if (!settings.autoFrame && !settings.scene && !art.isolated)
           notice('Showing the full photo. Try a different focus point.');
       };
-      worker.onerror = () => fail('Could not draw this image. Try a smaller photo.');
+      worker.onerror = () =>
+        active === worker && fail('Could not draw this image. Try a smaller photo.');
       if (!input) return;
       const { pixels, w, h } = input;
       worker.postMessage({ pixels, w, h, options: settings });

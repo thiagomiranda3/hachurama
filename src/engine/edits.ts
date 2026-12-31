@@ -1,3 +1,4 @@
+import { candidates } from './spatial.ts';
 import type { Sketch } from './types.ts';
 import { clamp, smooth } from './focus.ts';
 
@@ -37,7 +38,7 @@ export function validMark(mark: Mark) {
   );
 }
 // Brush paths live in normalized paper space so recipes are independent of pixel density.
-export function edit(base: Sketch, marks: Mark[]) {
+export function edit(base: Sketch, marks: Mark[], indexed = true) {
   if (!marks.length) return base;
   const additions = marks.filter((m) => m.tool === 'contour').length;
   const p = new Float32Array(base.points.length + 11 * additions);
@@ -56,7 +57,9 @@ export function edit(base: Sketch, marks: Mark[]) {
       dy = v - y,
       norm = dx * dx + dy * dy,
       reach = radius * Math.max(base.w, base.h);
-    for (let j = 0; j < end; j += 11) {
+    const nearby = indexed ? candidates(base, x, y, u, v, reach, end) : null;
+    for (let m = 0; m < (nearby ? nearby.length : end / 11); m++) {
+      const j = nearby ? nearby[m] : m * 11;
       const cx = (p[j] + p[j + 6]) / 2,
         cy = (p[j + 1] + p[j + 7]) / 2;
       const t = clamp(((cx - x) * dx + (cy - y) * dy) / (norm || 1));

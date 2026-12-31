@@ -190,3 +190,21 @@ At small size the flower reads best against the lighter assisted background. At 
 Version 2 stores category settings, seed, split groups, all 65 evaluations per method and a digest of the search traces. The validation cost adds 0.0001 for each nonzero parameter. Geometry and stroke count stay constant for this raster proxy. Eight development cases feed the search. Seven validation cases score finalists. The watch stays outside both. If any blind result informs tuning, move its entire group to development and register a fresh unseen control before the next evaluation.
 
 All seven methods retained [0, 0] with validation tone error 0.076917 and detail error 0.062307 after the fender revision. Rerunning produced byte-identical calibration JSON on the same machine. The search trace digest was `e7cce33b0300c2f08dd2f2d7b2e778b4800c4fe10192f8e3a9a9bcddb92cd620`. Visually inspecting the seven `-finalist.png` panels confirmed the identical two right columns. Uniform pressure correction leaves the background problem in the spitz, the car and the beacon unsolved. The left column shows each assisted study.
+
+## Interactive cost and compute backends · 2026-12-30
+
+Run `npm run interactive` for the local edit benchmark. The worker checks source dimensions, pixel bytes and framing options before reusing the normalized light, warmth and segmentation planes. This one-entry cache is capped at 36 MiB. The studio keeps at most four unedited sketches within 32 MiB of point buffers, in addition to the active result. Opening a photo discards both caches. No scan or photo is written to browser storage. A 32 by 32 midpoint index bounds brush candidates. The preview compares old and new curve bounds and repaints overlapping strokes in original order. Large changes and interrupted playback use the complete renderer.
+
+On Chelsea, framing took 54.34 ms cold and 1.36 ms with reuse. Forty interventions took 140.23 ms scanning all strokes or 22.35 ms including index creation. A subsequent 39-mark replay took 13.55 ms. The local paint selection took 9.01 ms for 3,451 of 169,815 strokes. These times exclude drawing on the canvas. Indexed records and exhaustive records matched exactly. Chrome compared full RGBA digests after adding and removing a contour, seeking, applying a lighting brush, undoing it and restoring a recipe.
+
+Run `npm run backends` with Chrome and a Clang C++ compiler targeting wasm32. The isolated page uses a generated numeric test plane. No photo, compiled WebAssembly or GPU shader enters the site. Process a 1536 by 1024 integer gradient stencil. Compare every interior value with JavaScript. Merge four independent worker bands with one row of overlap in fixed order. Include data movement and readback in timings. The command verifies SIMD instructions and reports unavailable adapters separately.
+
+| Method | First execution, ms | Median of next eight, ms |
+| --- | ---: | ---: |
+| JavaScript | 3.60 | 3.70 |
+| C++ WebAssembly | 4.30 | 1.50 |
+| C++ WebAssembly SIMD | 2.00 | 0.80 |
+| Four workers | 6.60 | 2.05 |
+| WebGPU | 4.50 | 2.25 |
+
+All five produced identical interior results in Chrome 159 on this machine. Startup excludes compilation and pipeline creation. A single integer stencil leaves full floating-point image analysis, memory pressure and stroke ordering untested. Retain the TypeScript worker in production.

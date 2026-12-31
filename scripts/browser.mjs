@@ -59,7 +59,11 @@ try {
   await ready();
   await page.click('#playback summary');
   const digest = () =>
-    page.evaluate(() => document.querySelector('#picture').toDataURL().slice(-20480));
+    page.evaluate(async () => {
+      const canvas = document.querySelector('#picture');
+      const bytes = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))).join('-');
+    });
   const final = await digest();
   await page.check('#tip');
   await page.fill('#position', '250');
@@ -85,6 +89,7 @@ try {
   assert.match(await page.textContent('#surfaceInfo'), /confidence/);
   await page.click('#editor summary');
   await page.check('#editing');
+  const untouched = await digest();
   await page.selectOption('#brush', 'contour');
   const box = await page.locator('#picture').boundingBox();
   await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);
@@ -93,8 +98,30 @@ try {
   await page.mouse.up();
   assert.equal(JSON.parse(await save('parameters')).edits.length, 1);
   assert.ok(await page.isVisible('#curve'));
+  const patched = await digest();
+  assert.notEqual(patched, untouched);
+  await page.fill('#position', '0');
+  await page.fill('#position', '1000');
+  assert.equal(await digest(), patched, 'Regional contour differs from full replay');
   await page.click('#undo');
   assert.equal(await page.textContent('#interventions'), '0 edits');
+  assert.equal(await digest(), untouched, 'Undo must remove the entire contour');
+  await page.selectOption('#brush', 'lighten');
+  await page.mouse.click(box.x + box.width * 0.5, box.y + box.height * 0.5);
+  const lightened = await digest();
+  assert.notEqual(lightened, untouched);
+  const brushRecipe = await save('parameters');
+  await page.click('#undo');
+  assert.equal(await digest(), untouched);
+  await page.setInputFiles('#recipe', {
+    name: 'brush.json',
+    mimeType: 'application/json',
+    buffer: brushRecipe,
+  });
+  await page.waitForFunction(() => document.querySelector('#interventions').textContent === '1 edits');
+  await ready();
+  assert.equal(await digest(), lightened, 'Brush replay must reproduce all pixels');
+  await page.click('#undo');
   await page.click('#layerPanel summary');
   await page.uncheck('#layerList input[value="Shadows"]');
   await page.check('#exact');

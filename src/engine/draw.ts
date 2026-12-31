@@ -33,6 +33,7 @@ export function draw(
       seed: number,
     ) => Float32Array;
   },
+  frame: typeof frameData = frameData,
 ): Sketch {
   if (W < 12 || H < 12 || data.length !== W * H * 4) throw Error('Invalid image size or pixel count.');
   const opts = { seed: 928371, ...resolve(data, W, H, options) };
@@ -41,7 +42,7 @@ export function draw(
   const rnd = (a: number, b: number) => a + (b - a) * r(),
     g = () => r() + r() + r() - 1.5;
   progress('Choosing a frame');
-  const f = frameData(data, W, H, opts);
+  const f = (experiment || inspect ? frameData : frame)(data, W, H, opts);
   const { w, h, n, mask, isolated } = f;
   progress('Measuring light and stroke direction');
   experiment?.prepare?.(f.raw);
