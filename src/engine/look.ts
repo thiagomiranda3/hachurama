@@ -36,6 +36,7 @@ export function decodeLook(text: string): Look {
   if (look?.style && typeof look.style === 'object') {
     if (!Object.hasOwn(look.style, 'lightTones')) look.style.lightTones = false;
     if (!Object.hasOwn(look.style, 'emphasis')) look.style.emphasis = 0;
+    if (!Object.hasOwn(look.style, 'form')) look.style.form = 'off';
     if (!Object.hasOwn(look.style, 'pattern')) look.style.pattern = 0;
     if (!Object.hasOwn(look.style, 'breakers')) look.style.breakers = false;
   }

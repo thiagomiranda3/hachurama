@@ -135,15 +135,17 @@ This queue of 100 proposals is active alongside the [current product backlog](NE
 
 [Portrait studies, controls and experiments for R001–R006](PLANNING.md) · [Measurements and release decision](EXPERIMENTS.md#portrait-emphasis--2026-12-31). R004–R006 remain lab comparisons.
 
+[Light and curved form](FORM.md) · [R007–R009 and R032 results](EXPERIMENTS.md#light-and-curved-form--2026-12-31). These four methods remain lab comparisons. P21 and P22 use the light measurements in separate studio controls.
+
 - [x] **R001 · T58 · Lost and found edges** — Fade low-priority boundaries into nearby values and resume at strong landmarks. Compare broken jawlines against lost silhouettes.
 - [x] **R002 · T61 · Value grouping** — Plan large light, midtone and shadow masses before detail. Check thumbnail readability and retain small highlights.
 - [x] **R003 · T59 · Edge hierarchy** — Rank silhouette, form, contact and texture edges. Compare line weight on a face against foliage.
 - [x] **R004 · T11 · Globally optimal direction fields** — Solve for smooth axes over the frame with edge barriers and fixed brush constraints. Measure abrupt turns in flat areas.
 - [x] **R005 · T55 · Gesture planning** — Group compatible marks into ordered runs with shared direction, reach and contact. Check pen lifts, overlaps and replay.
 - [x] **R006 · T57 · Selective detail** — Redistribute a fixed stroke budget from background texture to focal features. Preserve manually protected peripheral detail.
-- [ ] **R007 · T02 · Surface normal estimation** — Estimate a confidence-weighted orientation map from local cues. Check cheeks and cylinders under different lighting before using it for hatching.
-- [ ] **R008 · T03 · Principal curvature directions** — Trace bends along estimated surface axes from T02. Suppress unstable turns on flat and nearly spherical patches.
-- [ ] **R009 · T05 · Intrinsic image decomposition** — Estimate reflectance and shading separately. Test colored stripes crossing a cast shadow without outlining the shadow as paint.
+- [x] **R007 · T02 · Surface normal estimation** — Estimate a confidence-weighted orientation map from local cues. Check cheeks and cylinders under different lighting before using it for hatching.
+- [x] **R008 · T03 · Principal curvature directions** — Trace bends along estimated surface axes from T02. Suppress unstable turns on flat and nearly spherical patches.
+- [x] **R009 · T05 · Intrinsic image decomposition** — Estimate reflectance and shading separately. Test colored stripes crossing a cast shadow without outlining the shadow as paint.
 - [ ] **R010 · T21 · Dynamic paper heightfield** — Represent local tooth as a mutable tiled surface. Test repeated passes, tile seams, memory and deterministic reconstruction.
 - [ ] **R011 · T22 · Graphite deposition** — Deposit particles by contact area, pressure and remaining tooth. Compare successive passes against measured swatches.
 - [ ] **R012 · T52 · Motor memory** — Share bounded direction, speed and pressure tendencies across adjacent gestures. Compare within-run and between-run variation.
@@ -169,7 +171,7 @@ This queue of 100 proposals is active alongside the [current product backlog](NE
 - [ ] **R029 · T71 · Contour completion** — Bridge short, supported interruptions in a contour. Leave uncertain gaps, occlusions and deliberate T58 breaks open.
 - [ ] **R030 · T75 · Topology-preserving simplification** — Reduce curve counts while preserving junction degrees, holes and component counts. Check SVG geometry at print scale.
 - [ ] **R031 · T74 · Medial axis transform** — Extract and prune stable skeletons for slender shapes. Check centerlines against stems, whiskers and cables.
-- [ ] **R032 · T68 · Isophote tracing** — Follow equal-lightness curves to describe rounded surfaces. Prevent flat-area noise and abrupt bands.
+- [x] **R032 · T68 · Isophote tracing** — Follow equal-lightness curves to describe rounded surfaces. Prevent flat-area noise and abrupt bands.
 
 ### Coherent hatching and mark distribution
 

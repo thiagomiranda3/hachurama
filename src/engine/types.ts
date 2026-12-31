@@ -8,6 +8,7 @@ export interface Options extends Controls {
   quiet?: number;
   pattern?: number;
   emphasis?: number;
+  form?: 'off' | 'hands' | 'vessels';
   fringe?: boolean;
   coast?: boolean;
   breakers?: boolean;
@@ -53,6 +54,7 @@ export interface Sketch {
   foreground?: number;
   patterned?: number;
   emphasized?: number;
+  formPass?: { kind: 'hands' | 'vessels'; adjusted: number; relocated: number };
   paleEdges?: boolean;
   // Signed fraction of each original stroke used to build tone.
   toneMix?: Float32Array;

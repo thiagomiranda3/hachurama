@@ -6,7 +6,7 @@ const suggestions: Record<Subject, string> = {
   universal:
     'Start here for mixed scenes. Pin the drawing before trying another subject so you can check what changed.',
   person:
-    'For one front-facing face, try Preserve expression. For a busy background, use Full photo and increase Portrait emphasis. Check the eyelids and lips in Compare details.',
+    'For hands, try Ballpoint and Full photo for Form shading. For one front-facing face, try Preserve expression. For a busy background, use Full photo and increase Portrait emphasis. Check the eyelids and lips in Compare details.',
   animal:
     'Try a centered portrait in Ballpoint or Colored pencil. Check the muzzle, ears and eyes. Use Full photo for a whole animal, a group or a wider scene.',
   landscape:
@@ -16,7 +16,7 @@ const suggestions: Record<Subject, string> = {
   architecture:
     'Use Connected edges for long joints and cables. Inspect small gaps where windows meet the frame. Keep wall patterns at full strength when they are the subject.',
   objects:
-    'Check openings, bright rims and small inscriptions. Use Full photo to soften wall patterns. Compare Universal if narrow spaces fill with ink.',
+    'Try Ballpoint and Full photo for Form shading on a pale cup. Check openings, bright rims and small inscriptions. Use Full photo to soften wall patterns. Compare Universal if narrow spaces fill with ink.',
   food: 'Inspect pale ingredients and the surface underneath. Use a light touch with crosshatching on glossy areas.',
   botanical:
     'Check overlapping petals and leaf veins. Pin a Universal drawing first if the background is dark.',

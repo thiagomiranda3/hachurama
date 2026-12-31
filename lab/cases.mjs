@@ -1,3 +1,5 @@
+import { registerShapes } from './shape-windows.mjs';
+import { shapeStudies } from './shape-studies.mjs';
 import { planStudies } from './plan-studies.mjs';
 import { pencilAnimals } from './fur-color.mjs';
 import { pencilRefs } from './pencil-refs.mjs';
@@ -57,7 +59,8 @@ function tuft(x, y, dx, dy, bend, span, n) {
     ];
   });
 }
-export const cases = catalog([
+const catalogued = catalog([
+  ...shapeStudies,
   ...planStudies,
   ...scenes,
   ...muzzleStudies,
@@ -516,6 +519,7 @@ export const cases = catalog([
     },
   },
 ]);
+export const cases = registerShapes(catalogued);
 // Check the independent photographs before any normal run, including
 // proofs. Different crops and names can still reuse the same file.
 catalog([...cases, ...reviewStudies]);

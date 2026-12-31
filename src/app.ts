@@ -328,6 +328,11 @@ coat.onchange = () => {
   settings.coat = coat.checked;
   render();
 };
+const form = $('form') as HTMLSelectElement;
+form.onchange = () => {
+  settings.form = form.value as Options['form'];
+  render();
+};
 const surfaceLines = $('surfaceLines') as HTMLInputElement;
 surfaceLines.onchange = () => {
   settings.surfaceLines = surfaceLines.checked;
@@ -651,6 +656,23 @@ function preview(previous?: Sketch) {
         : hiddenLayers.includes('Edges')
           ? 'Edges are hidden in Drawing layers.'
           : edgeCount.toLocaleString('en') + ' traced strokes. Inspect them in Drawing layers.';
+  $('formInfo').textContent =
+    !settings.form || settings.form === 'off'
+      ? 'Try a close view of hands or one upright cup.'
+      : !art.formPass
+        ? 'Preserve expression paused form shading.'
+        : art.formPass.kind === 'hands'
+          ? art.formPass.adjusted
+            ? 'Softer pressure on ' +
+              art.formPass.adjusted.toLocaleString('en') +
+              ' strokes. Check the nails and finger gaps.'
+            : 'No eligible hand shading. Kept the original pressure.'
+          : art.formPass.relocated
+            ? art.formPass.relocated.toLocaleString('en') +
+              ' strokes moved to the vessel. Check the lip and handle.'
+            : art.formPass.adjusted
+              ? 'Lightened existing strokes around the vessel. No strokes moved.'
+              : 'No clear pale vessel. Drawing unchanged.';
   $('emphasisInfo').textContent = !settings.emphasis
     ? 'Soften the surroundings and vary line weight around one subject.'
     : art.emphasized === undefined
@@ -794,6 +816,9 @@ function render(delay = 0) {
   $('contourPanel').hidden = !['realistic', 'fine hatching'].includes(settings.style);
   crossing.value = String(settings.crossing ?? 0);
   $('crossingPanel').hidden = $('contourPanel').hidden;
+  form.value = settings.form ?? 'off';
+  $('formPanel').hidden =
+    !settings.scene || settings.instrument !== 'ballpoint' || $('contourPanel').hidden;
   const emphasis =
     settings.subject === 'person' &&
     !$('contourPanel').hidden &&

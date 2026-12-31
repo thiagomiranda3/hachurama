@@ -1,3 +1,4 @@
+import { checkForm } from './check-form.mjs';
 import { checkEmphasis } from './check-emphasis.mjs';
 import { checkPencils } from './check-pencils.mjs';
 import { checkPatterns } from './check-patterns.mjs';
@@ -349,6 +350,7 @@ try {
   await checkTones(page, ready, digest, save);
   await checkPatterns(page, ready, digest, save);
   await checkEmphasis(page, ready, digest, save);
+  await checkForm(page, ready, digest, save);
   await checkPencils(page, site, ready, digest, save);
   await page.click('#viewModes [data-show="both"]');
   for (const selector of ['#workPanel', '#example']) {
@@ -359,6 +361,9 @@ try {
   assert.deepEqual(errors, []);
   console.log('Local processing, export, replay and mobile layout passed.');
 } finally {
-  await browser.close();
-  server?.httpServer.close();
+  try {
+    await browser.close();
+  } finally {
+    await server?.close();
+  }
 }

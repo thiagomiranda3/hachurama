@@ -1,3 +1,6 @@
+import { sampleLight } from './illumination.ts';
+import { softenHands } from './hand-light.ts';
+import { porcelain } from './porcelain.ts';
 import { emphasizePortrait } from './emphasis.ts';
 import { stencilCoat } from './fur-stencil.ts';
 import { planCoat, finishCoat } from './fur-finish.ts';
@@ -549,6 +552,33 @@ export function draw(
         focus,
       });
       sketch.emphasized = stats.faded;
+    }
+    if (
+      textured &&
+      opts.scene &&
+      !protect &&
+      opts.instrument === 'ballpoint' &&
+      (opts.form === 'hands' || opts.form === 'vessels')
+    ) {
+      progress('Reading light across the surface');
+      const exposure = sampleLight(data, W, H, f.box);
+      if (opts.form === 'hands') {
+        const measure = softenHands(
+          sketch,
+          f,
+          fields,
+          exposure,
+          pattern ?? estimate(data, W, H, f.box, w, h),
+        );
+        sketch.formPass = { kind: 'hands', adjusted: measure.adjusted, relocated: 0 };
+      } else {
+        const measure = porcelain(sketch, exposure, opts.seed, 1, opts.ink, opts.length);
+        sketch.formPass = {
+          kind: 'vessels',
+          adjusted: measure.adjusted,
+          relocated: measure.edges + measure.strokes,
+        };
+      }
     }
     return sketch;
   }
