@@ -988,3 +988,58 @@ The plan column is additional time. Normal base generation averaged 2536 ms in c
 - On the seven reserved photographs, detail error for Universal / Open / Polished was .07539 / .07189 / .06737 in color and .04209 / .03593 / .03715 in graphite. **Burnished** improved all 16 color details and thumbnails, including the tomato and cut lime. **Open grain** improved all 13 graphite details, with one thumbnail regression on the cup (+.00108). Open color lost on the lime, grapefruit and tomato. Polished graphite lost slightly on the grapefruit. The absorption-only average hides the loss of color on red subjects.
 - Mean local ΔE00 to the directed drawings was 8.812 / 8.222 / 8.258. To the original photographs it was 7.394 / 8.324 / 8.258. Color fidelity to the photograph **declined** with both finishes. The first batch and reserved photos both show this trade-off. The tip alone preserves more photographic color but tends to over-darken the drawing. Use the optional finishes to vary the handling of the sheet. Keep the existing appearance for previous settings and as the default.
 - At matching scale, the polish softens the dense gerbera and the dark ground around the lemon. It preserves the small slit between two fingers. Neither surface fixes the missing divisions in the graphite lemon, orange cast in red fruit, the heavy eye shadow on `timber`, excess light inside the iris on `cascade` or the hard mouth crease. The directed animal eyes sometimes have stylized highlights of their own. Use the photographs for reflection position and size. Continue with P25, P26, P28 and P32–P34.
+
+## Hand movement · 2026-12-31
+
+See [methods, provenance and replay](MOVEMENT.md) for R012, R013, R020 and R044–R049. The hypothesis was that movement timing and shared gestures would give the marks a human rhythm without taking shortcuts across the drawing.
+
+### Timed letters
+
+Use 1,441 letters from even zero-based character classes for development. Reserve the other 1,417 letters from the same writer for the final comparison. Remove timing by resampling each trajectory into 128 equal-distance intervals. Retain the measured total duration and sample count for the comparison. The first development cutoff of .69 chord/length left only one direct gesture. Before the check, lower the direct cutoff to .46 and also score local eighths on all paths. Require 5.5% peak prominence and separation over 7.7% of total duration. The writer averaged 3.38 peaks in the check group.
+
+| Clock or motion | Speed MAE | Peaks | Nearest peak ms | Strongest peak ms | Shape error | Jerk | Max velocity step | ms/letter |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Uniform speed | .522 | 1.26 | 159.8 | 263.5 | .002 | 3488 | 1.274 | .008 |
+| Linear by segment | .492 | 1.18 | 130.4 | 196.7 | .002 | 3344 | 1.269 | .008 |
+| Minimum jerk | .600 | 4.01 | 42.6 | 131.6 | .001 | 1424 | .634 | .009 |
+| Curvature −1/3 | .544 | 4.14 | 53.7 | 204.4 | .001 | 4454 | 1.009 | .010 |
+| Sigma | .670 | 3.87 | 36.2 | 122.3 | .013 | 1071 | .542 | .029 |
+| Follow | .669 | 3.81 | 40.7 | 136.5 | .001 | 2354 | .924 | .051 |
+| Balanced | .569 | 3.86 | 44.1 | 135.8 | .001 | 1881 | .600 | .051 |
+| Restrained | .540 | 3.93 | 49.9 | 157.3 | .001 | 1937 | .529 | .050 |
+| Curvature −.20 | .524 | 4.19 | 57.5 | 225.9 | .002 | 3579 | .799 | .009 |
+| More overlap | .609 | 3.77 | 40.1 | 120.3 | .032 | 844 | .419 | .030 |
+| Rounded | .625 | 3.85 | 39.7 | 120.5 | .023 | 840 | .412 | .038 |
+
+Normalize distance by arc length and time by duration. Use the same five-sample binomial filter on speed before matching peaks. Nearest-peak time is a symmetric mean. A match can reuse a peak. The strongest peak often lands on the wrong part of the letter. Shape error measures mean point distance after spatial resampling. Jerk is the RMS second difference of the velocity vector scaled by the squared sample count. Max step is the mean over traces of the largest sampled velocity difference, including entry. The original smooth records score 566 and .290 on these two measures. The full check took 1.44 s and peaked at 242 MiB including archive reading, comparisons and scoring before JSON serialization.
+
+- On development letters, Restrained improved normalized speed MAE slightly over Linear (.414 vs .419). It lost on the check (.540 vs .492). The measured mean log-speed slope with respect to log-curvature was −.214 in development and −.255 on check. The unmodified power law did poorly on jerk. On 929 loops, Sigma scored 35.7 ms nearest-peak error against Minimum's 41.1 ms but lost on speed (.681 vs .592). On just 41 relatively direct letters, Power had the lowest speed error (.437).
+- In the check set, 5,273 near-straight eighths (local chord fraction above .996) took 48.77 ms on average. Linear predicted 67.32 ms, Minimum 49.42, Power 45.69 and SoftPower 55.06. Their respective mean absolute errors were 24.03, 10.67, 18.08 and 22.25 ms. For 3,500 tight eighths (below .86), the measured mean was 107.21 ms. Predictions were 84.46, 112.07, 112.90 and 99.13 ms, with errors of 25.33, 28.78, 28.85 and 24.58 ms.
+- Direct pulse overlap rounded a turn in the synthetic atlas. More overlap reduced jerk at the expense of 3.2% spatial drift. Keep the original path. Combine eased progress with a weak curvature term for optional inspection. The product clock uses an inexpensive local approximation. The letter comparison does not establish its absolute duration for a drawing.
+
+### Fourteen matched pages
+
+Evaluate six ink, six color and two graphite cases at Normal and 2,400 px with seed 928371. Keep the directed studies and Universal controls from the [form](FORM.md) and [paper](PAPER.md) experiments. A five-image pilot showed small changes from motor memory and a larger apparent improvement from drift. Add Level to test whether lowering pressure alone explains the latter. This is a repeated study on known drawings. Reserve the separately registered graphite fruit and flower as checks on transfer across media. All 11 variants use the same marks and layer cuts as their matched control.
+
+| Variant | Page | Detail | Better / unchanged PNG | Worst | Largest loss | Plan ms | Paint ms | SVG MB | Write ms | Peak MiB |
+| --- | ---: | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Universal | .127633 | .088719 | 0 / 14 | timber 0.15498 | — | 0 | 2431 | 81.87 | 1161 | 3534 |
+| Solo | .127672 | .088755 | 2 / 1 | timber 0.15508 | twilight +0.000114 | 18 | 2418 | 81.87 | 1200 | 3747 |
+| R012 | .127667 | .088741 | 6 / 1 | timber 0.15509 | twilight +0.000118 | 26 | 2458 | 81.87 | 1180 | 3797 |
+| Right | .127618 | .088729 | 6 / 1 | timber 0.15497 | twilight +0.000064 | 32 | 2402 | 81.87 | 1130 | 3797 |
+| Left | .127583 | .088704 | 7 / 1 | timber 0.15488 | cascade +0.000113 | 27 | 2410 | 81.87 | 1091 | 3797 |
+| R046 | .127638 | .088774 | 3 / 1 | timber 0.15510 | rubycut +0.000187 | 105 | 2378 | 81.87 | 1098 | 3797 |
+| R047 | .127637 | .088735 | 4 / 1 | timber 0.15499 | rubycut +0.000070 | 53 | 2373 | 81.87 | 1084 | 3797 |
+| Miss | .127623 | .088967 | 1 / 1 | timber 0.15601 | timber +0.001040 | 23 | 2380 | 81.87 | 1093 | 3797 |
+| R048 | .127679 | .088795 | 3 / 1 | timber 0.15538 | timber +0.000406 | 25 | 2453 | 81.87 | 1069 | 3797 |
+| R049 | .125574 | .087473 | 13 / 1 | timber 0.15341 | — | 29 | 2399 | 81.87 | 1142 | 3797 |
+| Together | .127706 | .088830 | 5 / 1 | timber 0.15546 | timber +0.000485 | 48 | 2412 | 81.87 | 1170 | 3797 |
+| Level | .125513 | .087450 | 13 / 1 | timber 0.15344 | — | 30 | 2441 | 81.87 | 1162 | 3797 |
+
+Mean darkness MAE from the directed drawing, averaged once per case across all media. Page thumbnails are 128 px and aligned detail windows 120 px on the long side. The average page had 271,937 marks. Base planning took 1,633 ms, shared preparation 110 ms. Report additional motion planning, raster painting and regular SVG serialization separately. Peak resident memory includes earlier variants in each process, images and vector encoding. Timings include concurrent work. The two animal proofs with isolated backgrounds are useful for local comparisons but increase page error.
+
+- R012 reduced the mean within-run step in angle (radians), speed multiplier and pressure multiplier from .01609 / .07364 / .04400 to .00457 / .02091 / .01231. Between runs the same estimates went from .01616 / .07406 / .04378 to .01674 / .07689 / .04534. There were 24,939 eligible within-run and 113,989 between-run pairs per page on average. A first test shared none of nine parallel pairs because the route expected end-to-start proximity. The additional origin check now shares all nine without joining them. The aggregate drawing error rose slightly.
+- Each hand reversed the exact order of eligible controls (34,006 right and 134,768 left per page). On the 13 active pages, 88.2% and 99.7% of eligible directions followed their respective biases. The asymmetry reflects the starting orientation. Estimated lifts in the proposed route averaged 271,853 / 271,835 / 271,916 for neutral / right / left across all 14 drawings. Exact lifts in the unchanged paint order averaged 271,936 in all three. Original-order travel changed from 109.93 to 109.81 / 110.34 million drawing units. Some tapers changed on reversal. Reject a benefit claim for either hand.
+- The first pivot cap produced the same −.519 bow at 25.5 mm for both variants. With smooth limiting, signed mean offsets in the atlas at 1.8 / 7 / 25.5 mm were −.028 / −.216 / −.408 drawing units at the wrist and −.027 / −.079 / −.256 with the arm. The repeated lines ease into wider sweeps. Both variants increased detail error on both graphite pages. The combined model also lost to Universal on average.
+- R048 corrected 120,868 eligible trajectories per page on average. All restored the specified endpoint. It beat the artificial miss on 11/14 but beat unchanged Universal on only three. No double lines appeared. R049 reduced error on all 13 active pages, including graphite. Level achieved the same number of improvements at a mean multiplier of .9759, a slightly lower average error and the same estimated load. R049 beat Level on four pages. Disjoint seek and resume tests were exact. Prefer an intentional pressure choice over the simulated drift.
+- The guards held all 432,476 marks on `tennis`. This is a coverage failure. All variants preserved the narrow finger gap, the cup handle, the white petals and the existing eye direction in the reviewed details. The dark eye socket on `timber`, harsh lip line on `burnish`, pale iris on `cascade` and diagonal hatching in the reflection on `amber` persist. The drawn glints on `ginger` are a poor target for local color. Use a fresh close-up of a cat with an identifiable reflection before evaluating eye color. Keep these geometry experiments in the lab. The player offers Hand timing separately. The local suite passed 210 tests plus browser checks including stepping, a raised tip, seeking, static export, mobile layout and the final image.

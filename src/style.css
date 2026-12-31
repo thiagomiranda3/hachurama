@@ -2236,3 +2236,18 @@ summary {
     margin-bottom: 6px;
   }
 }
+#motionTrail {
+  position: absolute;
+  pointer-events: none;
+}
+#nib.lift {
+  background: white;
+  border: 2px solid #bb4c08;
+}
+#handTiming {
+  margin-top: 8px;
+}
+#handTiming output {
+  font-size: 13px;
+  color: var(--ink);
+}

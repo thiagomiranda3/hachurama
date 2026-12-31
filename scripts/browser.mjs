@@ -1,3 +1,4 @@
+import { checkMovement } from './check-movement.mjs';
 import { checkForm } from './check-form.mjs';
 import { checkEmphasis } from './check-emphasis.mjs';
 import { checkPencils } from './check-pencils.mjs';
@@ -98,6 +99,7 @@ try {
   assert.ok(await page.isVisible('#nib'));
   await page.fill('#position', '1000');
   assert.equal((await digest()) === final, true);
+  await checkMovement(page, digest, final, save);
   await page.selectOption('#quality', 'experimental');
   await page.waitForSelector('#busy.withDraft');
   await page.click('#cancel');
@@ -310,8 +312,10 @@ try {
   await checkEdges(page, ready, digest, save);
   await checkInspection(page, ready, digest);
   if (process.env.MEDIA) {
+    await page.check('#rhythm');
     assert.equal((await save('gif')).subarray(0, 3).toString(), 'GIF');
     if (await page.isVisible('#webm')) assert.equal((await save('webm')).readUInt32BE(0), 0x1a45dfa3);
+    await page.uncheck('#rhythm');
   }
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '.work.png', fullPage: true });
   await page.setViewportSize({ width: 375, height: 812 });

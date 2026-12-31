@@ -389,7 +389,7 @@
         <div id="results" class="gallery single">
           <figure>
             <div class="sheet">
-              <i id="nib" hidden></i
+              <svg id="motionTrail" aria-hidden="true" hidden><path /></svg><i id="nib" hidden></i
               ><canvas id="picture" width="1" height="1" aria-label="Automatic drawing"></canvas
               ><canvas id="guideOverlay" width="1" height="1" hidden aria-hidden="true"></canvas
               ><button data-zoom="picture" aria-label="Enlarge drawing">
@@ -582,14 +582,31 @@
               aria-label="Drawing progress"
             /><select aria-label="Speed" id="speed">
               <option value="real">Estimated real time</option>
+              <option value="slow" hidden>Slow hand (10× slower)</option>
               <option value=".25">0.25×</option>
               <option value="1" selected>1×</option>
               <option value="4">4×</option>
             </select>
           </div>
           <div class="transport">
-            <label><input type="checkbox" id="tip" /> Show tip</label><output id="pressure"></output
-            ><button id="sequence" class="outline">Stroke JSON</button
+            <label
+              ><input type="checkbox" id="rhythm" aria-describedby="rhythmHint" /> Hand timing</label
+            >
+            <label><input type="checkbox" id="tip" /> Show tip</label><output id="pressure"></output>
+          </div>
+          <div id="handTiming" hidden>
+            <small id="rhythmHint"
+              >Timing follows each curve and pauses between strokes. A hollow tip marks travel. Stroke
+              JSON, GIF and WebM use this timing.</small
+            >
+            <div class="transport">
+              <button class="outline" id="rewindMark">Previous stroke</button>
+              <button class="outline" id="forwardMark">Next stroke</button>
+              <output id="duration"></output>
+            </div>
+          </div>
+          <div class="transport">
+            <button id="sequence" class="outline">Stroke JSON</button
             ><button id="gif" class="outline">GIF</button
             ><button id="webm" class="outline">WebM</button>
           </div>

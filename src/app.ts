@@ -525,12 +525,13 @@ $('sequence').onclick = async () => {
   if (!input || !art || locked) return;
   const snapshot = art,
     name = input.base,
+    rhythm = ($('rhythm') as HTMLInputElement).checked,
     palette = color;
   exporting(true);
   $('sequence').textContent = 'Saving…';
   try {
     await new Promise((resolve) => setTimeout(resolve, 30));
-    download(sequence(snapshot, palette), 'strokes.json', name);
+    download(sequence(snapshot, palette, rhythm), 'strokes.json', name);
   } catch {
     notice('Could not save the stroke sequence.');
   } finally {
@@ -553,7 +554,17 @@ for (const ext of ['gif', 'webm'] as const) {
     const name = input.base;
     exporting(true);
     try {
-      download(await record(art, color, ext, (n) => (button.textContent = n + '%')), ext, name);
+      download(
+        await record(
+          art,
+          color,
+          ext,
+          (n) => (button.textContent = n + '%'),
+          ($('rhythm') as HTMLInputElement).checked,
+        ),
+        ext,
+        name,
+      );
     } catch {
       notice('Recording failed. Try a different format.');
     } finally {

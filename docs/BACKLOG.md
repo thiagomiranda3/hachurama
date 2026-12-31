@@ -139,6 +139,8 @@ This queue of 100 proposals is active alongside the [current product backlog](NE
 
 [Paper and pressure](PAPER.md) · [R010, R011, R015 and R050–R061 results](EXPERIMENTS.md#paper-and-pressure--2026-12-31). The studio uses bounded paper contact for P35. The microscopic sheet and graphite tools remain laboratory comparisons.
 
+[Hand movement](MOVEMENT.md) · [R012, R013, R020 and R044–R049 results](EXPERIMENTS.md#hand-movement--2026-12-31). Hand timing is optional in playback. Changes to mark geometry and pressure remain lab experiments.
+
 - [x] **R001 · T58 · Lost and found edges** — Fade low-priority boundaries into nearby values and resume at strong landmarks. Compare broken jawlines against lost silhouettes.
 - [x] **R002 · T61 · Value grouping** — Plan large light, midtone and shadow masses before detail. Check thumbnail readability and retain small highlights.
 - [x] **R003 · T59 · Edge hierarchy** — Rank silhouette, form, contact and texture edges. Compare line weight on a face against foliage.
@@ -150,15 +152,15 @@ This queue of 100 proposals is active alongside the [current product backlog](NE
 - [x] **R009 · T05 · Intrinsic image decomposition** — Estimate reflectance and shading separately. Test colored stripes crossing a cast shadow without outlining the shadow as paint.
 - [x] **R010 · T21 · Dynamic paper heightfield** — Represent local tooth as a mutable tiled surface. Test repeated passes, tile seams, memory and deterministic reconstruction.
 - [x] **R011 · T22 · Graphite deposition** — Deposit particles by contact area, pressure and remaining tooth. Compare successive passes against measured swatches.
-- [ ] **R012 · T52 · Motor memory** — Share bounded direction, speed and pressure tendencies across adjacent gestures. Compare within-run and between-run variation.
-- [ ] **R013 · T47 · Minimum jerk trajectories** — Use smooth velocity profiles with controlled endpoints. Measure jerk and keep intentional corners sharp.
+- [x] **R012 · T52 · Motor memory** — Share bounded direction, speed and pressure tendencies across adjacent gestures. Compare within-run and between-run variation.
+- [x] **R013 · T47 · Minimum jerk trajectories** — Use smooth velocity profiles with controlled endpoints. Measure jerk and keep intentional corners sharp.
 - [ ] **R014 · T83 · Perceptual color optimization** — Compare the current mixer with OKLab ranking and evaluate held-out swatches using CIEDE2000. Check neutrals and skin.
 - [x] **R015 · T27 · Burnishing** — Extend P35 with pressure-dependent polishing and residual tooth. Compare pale reserves, grain and later pigment uptake.
 - [ ] **R016 · T19 · Example-based hatching** — Extend TC-15 with local distributions of spacing, grouping and crossings conditioned on tone. Test transfer without source geometry.
 - [ ] **R017 · T86 · Differentiable rendering** — Prototype local raster derivatives for a small set of curves in the lab. Compare finite differences, memory and runtime against pressure refinement.
 - [ ] **R018 · T80 · Multi-pigment optimization** — Extend the single and pair search to bounded triples and larger mixtures. Compare color error, pencil changes and cost against the 24-pencil baseline.
 - [ ] **R019 · T70 · Boundary ownership** — Assign each reliable edge to its foreground side with an unknown state. Inspect occluded faces, glass and thin animal profiles.
-- [ ] **R020 · T46 · Sigma-lognormal model** — Compose overlapping motor impulses to synthesize velocity and curvature. Compare measured speed peaks and joins against T47.
+- [x] **R020 · T46 · Sigma-lognormal model** — Compose overlapping motor impulses to synthesize velocity and curvature. Compare measured speed peaks and joins against T47.
 
 ### Artistic decisions and contours
 
@@ -191,12 +193,12 @@ This queue of 100 proposals is active alongside the [current product backlog](NE
 
 ### Human movement
 
-- [ ] **R044 · T48 · Two-thirds power law** — Couple tangential speed to curvature with bounded extremes. Check tight loops and straight runs against measured timing.
-- [ ] **R045 · T49 · Handedness simulation** — Bias preferred directions and pen lifts by drawing hand. Preserve subject orientation and explicit guides.
-- [ ] **R046 · T50 · Wrist pivot simulation** — Generate short arcs around a shared moving pivot. Compare repeated hatches for natural variation without mechanical fans.
-- [ ] **R047 · T51 · Elbow and shoulder motion** — Blend larger movement radii into long gestures. Check joins between wrist strokes and broad sweeps.
-- [ ] **R048 · T54 · Corrective submovements** — Apply small, timed endpoint corrections where a gesture misses its target. Reject doubled outlines and expression drift.
-- [ ] **R049 · T53 · Fatigue modeling** — Introduce optional bounded drift over long sessions. Confirm that seeking and resuming reproduce the same marks.
+- [x] **R044 · T48 · Two-thirds power law** — Couple tangential speed to curvature with bounded extremes. Check tight loops and straight runs against measured timing.
+- [x] **R045 · T49 · Handedness simulation** — Bias preferred directions and pen lifts by drawing hand. Preserve subject orientation and explicit guides.
+- [x] **R046 · T50 · Wrist pivot simulation** — Generate short arcs around a shared moving pivot. Compare repeated hatches for natural variation without mechanical fans.
+- [x] **R047 · T51 · Elbow and shoulder motion** — Blend larger movement radii into long gestures. Check joins between wrist strokes and broad sweeps.
+- [x] **R048 · T54 · Corrective submovements** — Apply small, timed endpoint corrections where a gesture misses its target. Reject doubled outlines and expression drift.
+- [x] **R049 · T53 · Fatigue modeling** — Introduce optional bounded drift over long sessions. Confirm that seeking and resuming reproduce the same marks.
 
 ### Paper, graphite and pencil contact
 
