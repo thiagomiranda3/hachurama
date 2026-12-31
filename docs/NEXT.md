@@ -70,7 +70,10 @@ This review covers published features. It is not a timed trial or a claim about 
 [Vector print checks](EXPERIMENTS.md#vector-print--2026-12-31) cover P13.
 
 - [x] **P13 · Print.** Export a local vector PDF at a chosen page size with explicit margins and fit. Check aspect, visible layers, paper, measurements and rendered coverage against the full drawing.
-- [ ] **P14 · Isolated ink.** Save a transparent drawing and independently usable layers. White recovery strokes must lift prior ink when the paper changes. Check isolated output on both a dark ground and a white one.
+
+[Layer checks](EXPERIMENTS.md#isolated-ink--2026-12-31) cover P14.
+
+- [x] **P14 · Isolated ink.** Save a transparent drawing and independently usable layers. White recovery strokes must lift prior ink when the paper changes. Check isolated output on both a dark ground and a white one.
 - [ ] **P15 · Local series.** Process a bounded group of uploads sequentially with cancellation, progress and error isolation. Reproduce a single-image run, keep names out of settings and release each decoded image.
 - [ ] **P16 · Independent review.** Reserve unrelated public-domain photos across difficult subjects. Run the shipped methods without tuning on these controls. Publish a short assessment of where each option helps and where Universal remains preferable.
 

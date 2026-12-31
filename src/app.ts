@@ -1,3 +1,4 @@
+import { inkDialog } from './ink-dialog.ts';
 import { printDialog } from './print.ts';
 import { colorPanel } from './colors.ts';
 import { labelFor } from './engine/colors.ts';
@@ -51,6 +52,8 @@ type ElementFor<K extends string> = K extends
               | 'png'
               | 'svg'
               | 'pdf'
+              | 'exportInk'
+              | 'exportLayers'
               | 'parameters'
               | 'less'
               | 'more'
@@ -513,7 +516,17 @@ function exporting(on: boolean) {
   locked = on;
   proofs.ready(!on && !!art);
   looks.ready(!on && !!art);
-  for (const id of ['sequence', 'gif', 'webm', 'png', 'svg', 'pdf', 'parameters'] as const)
+  for (const id of [
+    'sequence',
+    'gif',
+    'webm',
+    'png',
+    'svg',
+    'pdf',
+    'exportInk',
+    'exportLayers',
+    'parameters',
+  ] as const)
     $(id).disabled = on || !art;
 }
 function preview(previous?: Sketch) {
@@ -854,6 +867,13 @@ $('pdf').onclick = () => {
   const full = $('position').value === '1000' ? $('picture') : undefined;
   printDialog(art, color, full, (pdf) => download(pdf, 'pdf', base));
 };
+function openInk(layers = false) {
+  if (!art || !input || locked) return;
+  const base = input.base;
+  inkDialog(art, color, layers, (blob, format) => download(blob, format, base + ' - Ink'));
+}
+$('exportInk').onclick = () => openInk();
+$('exportLayers').onclick = () => openInk(true);
 $('parameters').onclick = () => save('json');
 for (const dialog of document.querySelectorAll('dialog')) {
   dialog.querySelector<HTMLButtonElement>('.close')!.onclick = () => dialog.close();

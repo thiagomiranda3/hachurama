@@ -120,6 +120,22 @@ function surface(
   }
   if (s.nib) paper(canvas, s.nib, scale, lift);
 }
+// Transparent ink uses the same paths as the paper render. A coverage pass
+// keeps the original silhouette of each recovery mark but accumulates its
+// opacity, which tells us how much of the previous layer survives.
+export function transparent(canvas: HTMLCanvasElement, s: Sketch, side: number, color: Color = 'blue') {
+  surface(canvas, s, side, color, 0, s.count, true);
+}
+export function layerPass(
+  canvas: HTMLCanvasElement,
+  s: Sketch,
+  side: number,
+  color: Color,
+  coverage = false,
+) {
+  marks(canvas, s, side, color, 0, s.count, true, coverage);
+}
+
 function marks(
   canvas: HTMLCanvasElement,
   s: Sketch,
@@ -128,6 +144,7 @@ function marks(
   start = 0,
   end = s.count,
   lift = false,
+  coverageOnly = false,
 ) {
   const scale = side / Math.max(s.w, s.h);
   const tones = paletteFor(palette);
@@ -147,7 +164,7 @@ function marks(
   }
   let removing = false;
   const coverage = (channel: number) => {
-    if (lift && removing !== (channel === 3)) {
+    if (lift && !coverageOnly && removing !== (channel === 3)) {
       removing = channel === 3;
       ctx.globalCompositeOperation = removing ? 'destination-out' : 'source-over';
     }

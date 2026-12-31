@@ -256,6 +256,9 @@
               <svg><use href="#down" /></svg>PDF
             </button>
           </div>
+          <button class="outline" id="exportInk" aria-haspopup="dialog">
+            <span class="checker" aria-hidden="true"></span>Transparent ink &amp; layers
+          </button>
           <label class="inline"><input type="checkbox" id="exact" /> Full precision SVG</label
           ><small id="metadata"></small>
           <div class="paramRow">
@@ -417,6 +420,7 @@
         <details id="layerPanel">
           <summary>Drawing layers</summary>
           <div class="transport" id="layerList"></div>
+          <button id="exportLayers" class="text" aria-haspopup="dialog">Export visible layers</button>
           <button class="text" data-zoom="edges" id="inspectEdges" hidden>Inspect edges alone</button>
           <div class="balanceHead">
             <strong>Line balance</strong>
@@ -557,6 +561,53 @@
         <button id="pageReset" class="text">Reset corners</button>
         <output role="status" id="pageStatus"></output>
         <button id="acceptSheet" class="primary" disabled>Use page</button>
+      </div>
+    </dialog>
+    <dialog id="inkDialog" aria-labelledby="inkHeading">
+      <div class="bar">
+        <h3 id="inkHeading">Transparent ink</h3>
+        <button class="close" aria-label="Close ink export">×</button>
+      </div>
+      <div class="printBody">
+        <figure>
+          <div class="checker" id="inkBoard">
+            <img id="inkProof" alt="Ink without the original paper" hidden />
+          </div>
+          <div class="modes" id="inkGrounds" role="group" aria-label="Preview background">
+            <button data-ground="clear" aria-pressed="true">Clear</button>
+            <button data-ground="white" aria-pressed="false">White</button>
+            <button data-ground="dark" aria-pressed="false">Dark</button>
+          </div>
+          <small id="inkContrast" role="status">Backgrounds are for preview only.</small>
+        </figure>
+        <div class="printSide">
+          <fieldset id="inkOptions">
+            <label
+              >File type
+              <select id="inkFormat">
+                <option value="png">Transparent PNG</option>
+                <option value="ora">OpenRaster layers (.ora)</option>
+                <option value="zip">PNG layers (.zip)</option>
+              </select>
+            </label>
+            <label
+              >Long edge
+              <select id="inkSize">
+                <option value="1200">1,200 px</option>
+                <option value="2400" selected>2,400 px</option>
+                <option value="4800">4,800 px</option>
+              </select>
+            </label>
+          </fieldset>
+          <strong id="inkDimensions"></strong>
+          <small id="inkLayers"></small>
+          <small id="inkExplanation"></small>
+          <div class="bar" id="inkActions">
+            <button id="cancelInk" class="text">Cancel</button>
+            <button id="saveInk" class="primary" disabled>Save PNG</button>
+          </div>
+          <output role="status" id="inkStatus"></output>
+        </div>
       </div>
     </dialog>
     <dialog id="printDialog" aria-labelledby="printHeading">
