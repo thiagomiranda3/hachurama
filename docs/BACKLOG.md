@@ -88,15 +88,15 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 
 ## TC-11 · Assisted editing
 
-- [ ] Provide importance, protection, direction, material, exclusion, lighting and pressure brushes.
-- [ ] Edit cubic contours and separate structure, texture, shadow and finish layers.
+- [x] Provide importance, protection, direction, material, exclusion, lighting and pressure brushes.
+- [x] Edit cubic contours and separate structure, texture, shadow and finish layers.
 - [ ] Restore interventions from recipes, undo changes and update affected areas incrementally.
 
 ## TC-12 · Performance
 
 - [ ] Profile analysis, rendering and export. Keep CPU output as the reference.
 - [ ] Evaluate Rust or C++ WebAssembly, SIMD, workers and WebGPU with a fixed merge order.
-- [ ] Test analysis caching, tiling, stroke indexes, region updates and batches.
+- [ ] Expand the last-result cache and incremental playback. Test analysis caching, tiling, stroke indexes, region updates and batches.
 - [ ] Compare bounded vector compression with full precision export.
 
 ## TC-13 · Finish, style and instrument
@@ -108,11 +108,11 @@ Reject changes that alter gaze, a kiss or perceived emotion, even when mean scor
 ## TC-14 · Playback
 
 - [ ] Record order, duration, geometry and pressure. Distinguish calculation order from any presentation order.
-- [ ] Offer real time, time lapse, pause, rewind, speed, tip and pressure controls.
-- [ ] Export video and GIF. Preserve overlaps and verify seeking to the end against the static drawing.
+- [x] Offer estimated real time, time lapse, pause, rewind, speed, tip and pressure controls.
+- [x] Export video and GIF. Preserve overlaps and verify seeking to the end against the static drawing.
 
 ## TC-15 · Personal style
 
-- [ ] Collect opt-in local scans and remove lighting, paper and camera effects.
+- [ ] Collect opt-in local scans and remove lighting, paper and camera effects. Sample a pen currently estimates four aggregate features after local paper correction.
 - [ ] Measure length, curvature, thickness, pressure, orientation, crossings, hatch regularity and tremor distributions.
 - [ ] Apply optional instrument and gesture statistics without transferring subject geometry. Require held-out comparisons and artist approval before claiming a match.

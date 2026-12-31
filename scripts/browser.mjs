@@ -61,7 +61,9 @@ try {
   const digest = () =>
     page.evaluate(() => document.querySelector('#picture').toDataURL().slice(-20480));
   const final = await digest();
+  await page.check('#tip');
   await page.fill('#position', '250');
+  assert.ok(await page.isVisible('#nib'));
   await page.fill('#position', '1000');
   assert.equal((await digest()) === final, true);
   await page.selectOption('#quality', 'experimental');
@@ -81,8 +83,30 @@ try {
   await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.5, { steps: 12 });
   await page.mouse.up();
   assert.equal(JSON.parse(await save('parameters')).edits.length, 1);
+  assert.ok(await page.isVisible('#curve'));
   await page.click('#undo');
   assert.equal(await page.textContent('#interventions'), '0 edits');
+  await page.click('#layerPanel summary');
+  await page.uncheck('#layerList input[value="Shadows"]');
+  await page.check('#exact');
+  const layered = (await save('svg')).toString();
+  assert.doesNotMatch(layered, /id="Shadows"/);
+  assert.match(layered, /id="Structure"/);
+  assert.match(layered, /scale\(1\)/);
+  await page.click('#samplePen summary');
+  await page.setInputFiles('#scan', 'public/ink.webp');
+  await page.waitForSelector('#removeScan:enabled');
+  const custom = await save('parameters');
+  assert.deepEqual(JSON.parse(custom).hidden, ['Shadows']);
+  assert.ok(JSON.parse(custom).gesture.pressure > 0);
+  await page.click('#removeScan');
+  await page.setInputFiles('#recipe', {
+    name: 'custom.json',
+    mimeType: 'application/json',
+    buffer: custom,
+  });
+  await page.waitForSelector('#removeScan:enabled');
+  await ready();
   if (process.env.MEDIA) {
     assert.equal((await save('gif')).subarray(0, 3).toString(), 'GIF');
     if (await page.isVisible('#webm')) assert.equal((await save('webm')).readUInt32BE(0), 0x1a45dfa3);

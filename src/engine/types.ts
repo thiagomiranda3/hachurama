@@ -25,6 +25,7 @@ export interface Sketch {
   isolated: boolean;
   subject: Subject;
   iterations: number[];
+  layers: { name: string; end: number }[];
   count: number;
   points: Float32Array;
 }

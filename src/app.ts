@@ -1,4 +1,5 @@
-import { edit, validMark } from './engine/edits.ts';
+import { measure, validGesture, applyGesture, type Gesture } from './engine/gesture.ts';
+import { edit, validMark, visibleLayers, layerNames } from './engine/edits.ts';
 import { editor } from './editor.ts';
 import { player, record } from './playback.ts';
 import { choices, initial, profileVersion } from './engine/profiles.ts';
@@ -245,6 +246,8 @@ for (const key of controls) {
   $('profiles').append(label);
 }
 function reset() {
+  usePen();
+  setLayers([]);
   adjustments.set([]);
   settings = { ...defaults };
   color = 'blue';
@@ -263,9 +266,13 @@ $('recipe').onchange = async (e) => {
   if (!file) return;
   try {
     if (file.size > 65536) throw Error();
-    const { version, settings: p, edits = [] } = JSON.parse(await file.text());
+    const { version, settings: p, edits = [], hidden = [], gesture } = JSON.parse(await file.text());
     const valid = (x: number, min: number, max: number) => Number.isFinite(x) && x >= min && x <= max;
     if (
+      (gesture !== undefined && !validGesture(gesture)) ||
+      !Array.isArray(hidden) ||
+      hidden.length > 5 ||
+      !hidden.every((name: string) => layerNames.includes(name)) ||
       !Array.isArray(edits) ||
       edits.length > 100 ||
       !edits.every(validMark) ||
@@ -302,6 +309,8 @@ $('recipe').onchange = async (e) => {
       $(id).value = String(Math.round(settings[id] * 100));
       $(id + 'Value').textContent = $(id).value + '%';
     }
+    usePen(gesture);
+    setLayers(hidden);
     adjustments.set(edits);
     color = p.color;
     group('colors', 'color', color);
@@ -322,9 +331,79 @@ for (const b of buttons('colors'))
     group('colors', 'color', color);
     if (art) preview();
   };
+let customPen: Gesture | undefined,
+  scanId = 0;
+const scan = $('scan') as HTMLInputElement;
+function usePen(pen?: Gesture) {
+  scanId++;
+  customPen = pen;
+  $('penInfo').textContent = pen
+    ? 'Width ' + pen.width.toFixed(2) + '× · Pressure ' + pen.pressure.toFixed(2) + '×'
+    : '';
+  ($('removeScan') as HTMLButtonElement).disabled = !pen;
+}
+$('chooseScan').onclick = () => scan.click();
+$('removeScan').onclick = () => {
+  usePen();
+  render();
+};
+scan.onchange = async () => {
+  const file = scan.files?.[0];
+  if (!file) return;
+  scan.value = '';
+  const id = ++scanId;
+  let img: ImageBitmap | undefined;
+  try {
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type))
+      throw Error('Choose a JPG, PNG or WebP scan.');
+    img = await createImageBitmap(file);
+    if (scanId !== id) return;
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 1400 / Math.max(img.width, img.height));
+    canvas.width = Math.round(img.width * scale);
+    canvas.height = Math.round(img.height * scale);
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    usePen(
+      measure(ctx.getImageData(0, 0, canvas.width, canvas.height).data, canvas.width, canvas.height),
+    );
+    render();
+  } catch (error) {
+    notice(error instanceof Error ? error.message : 'Could not read that drawing.');
+  } finally {
+    img?.close();
+  }
+};
+let hiddenLayers: string[] = [];
+const layerInputs = layerNames.map((name) => {
+  const label = document.createElement('label'),
+    input = document.createElement('input');
+  input.type = 'checkbox';
+  input.checked = true;
+  input.value = name;
+  input.onchange = () => {
+    hiddenLayers = layerInputs.filter((el) => !el.checked).map((el) => el.value);
+    if (last && art) {
+      art = compose(last.art);
+      preview();
+    }
+  };
+  label.append(input, ' ' + name);
+  $('layerList').append(label);
+  return input;
+});
+function setLayers(hidden: string[]) {
+  hiddenLayers = hidden;
+  for (const el of layerInputs) el.checked = !hidden.includes(el.value);
+}
+function compose(base: Sketch) {
+  return visibleLayers(edit(applyGesture(base, customPen), adjustments.get()), hiddenLayers);
+}
 const adjustments = editor($('picture'), () => {
   if (last && art) {
-    art = edit(last.art, adjustments.get());
+    art = compose(last.art);
     preview();
   }
 });
@@ -395,7 +474,7 @@ function render(delay = 0) {
   $('focus').hidden = settings.scene;
   if (last?.input !== input) last = undefined;
   if (last && JSON.stringify(last.settings) === JSON.stringify(settings)) {
-    art = edit(last.art, adjustments.get());
+    art = compose(last.art);
     preview();
     $('busy').hidden = true;
     exporting(false);
@@ -429,7 +508,7 @@ function render(delay = 0) {
         }
         art = data.art;
         if (input) last = { input, settings: { ...settings }, art };
-        art = edit(art, adjustments.get());
+        art = compose(art);
         worker?.terminate();
         try {
           preview();
@@ -518,6 +597,8 @@ function raster(canvas: HTMLCanvasElement) {
 async function save(ext: 'png' | 'svg' | 'json') {
   if (!art || locked || !input) return;
   const snapshot = art,
+    gesture = customPen,
+    hidden = hiddenLayers,
     edits = adjustments.get(),
     params = { ...settings, color },
     record = input;
@@ -533,10 +614,15 @@ async function save(ext: 'png' | 'svg' | 'json') {
       paint(c, snapshot, 4800, params.color);
       blob = await raster(c);
       c.width = c.height = 1;
-    } else if (ext === 'svg') blob = new Blob([svg(snapshot, params.color)], { type: 'image/svg+xml' });
+    } else if (ext === 'svg')
+      blob = new Blob([svg(snapshot, params.color, ($('exact') as HTMLInputElement).checked)], {
+        type: 'image/svg+xml',
+      });
     else {
       const meta = {
         version: 3,
+        gesture,
+        hidden,
         edits,
         original: [record.W, record.H],
         analysis: [record.w, record.h],

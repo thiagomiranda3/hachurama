@@ -88,5 +88,24 @@ export function edit(base: Sketch, marks: Mark[]) {
       }
     }
   }
-  return { ...base, points: p, count: end / 11 };
+  const layers = additions ? [...base.layers, { name: 'Contours', end: end / 11 }] : base.layers;
+  return { ...base, layers, points: p, count: end / 11 };
+}
+
+export const layerNames = ['Texture', 'Shadows', 'Structure', 'Finish', 'Contours'];
+export function visibleLayers(base: Sketch, hidden: string[]) {
+  if (!hidden.length) return base;
+  let start = 0,
+    end = 0;
+  const layers = [],
+    points = new Float32Array(base.points.length);
+  for (const layer of base.layers) {
+    if (!hidden.includes(layer.name)) {
+      points.set(base.points.subarray(start * 11, layer.end * 11), end * 11);
+      end += layer.end - start;
+      layers.push({ name: layer.name, end });
+    }
+    start = layer.end;
+  }
+  return { ...base, points: points.subarray(0, end * 11), layers, count: end };
 }

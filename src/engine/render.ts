@@ -77,18 +77,25 @@ export function paint(
   );
   ctx.globalAlpha = 1;
 }
-export function svg(s: Sketch, palette: Color = 'blue') {
+export function svg(s: Sketch, palette: Color = 'blue', exact = false) {
+  const scale = exact ? 1 : 0.05;
   let chunks = [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${s.w}" height="${s.h}" viewBox="0 0 ${s.w} ${s.h}"><title>Hachurama</title><rect width="100%" height="100%" fill="white"/><g transform="translate(${s.margin} ${s.margin}) scale(.05)">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${s.w}" height="${s.h}" viewBox="0 0 ${s.w} ${s.h}"><title>Hachurama</title><rect width="100%" height="100%" fill="white"/><g transform="translate(${s.margin} ${s.margin}) scale(${scale})">`,
   ];
-  const xy = (x: number, y: number) => Math.round(x * 20) + ' ' + Math.round(y * 20);
-  let chunk = '';
+  const xy = (x: number, y: number) =>
+    exact ? x + ' ' + y : Math.round(x * 20) + ' ' + Math.round(y * 20);
+  let chunk = '',
+    index = 0,
+    group = 0;
+  const layers = s.layers ?? [{ name: 'Drawing', end: s.count }];
   paths(s, palettes[palette], (color, alpha, x, y, a, b, c, d, u, v, e, f, g, h) => {
+    while (layers[group] && index === layers[group].end) group++;
+    if (!index || index === layers[group - 1]?.end) chunk += '<g id="' + layers[group].name + '">';
     chunk +=
       '<path fill="' +
       color +
       '" opacity="' +
-      Math.round(alpha * 1000) / 1000 +
+      (exact ? alpha : Math.round(alpha * 1000) / 1000) +
       '" d="M' +
       xy(x, y) +
       'C' +
@@ -104,6 +111,7 @@ export function svg(s: Sketch, palette: Color = 'blue') {
       ' ' +
       xy(x, y) +
       'Z"/>\n';
+    if (++index === layers[group].end) chunk += '</g>';
     if (chunk.length > 65536) {
       chunks.push(chunk);
       chunk = '';

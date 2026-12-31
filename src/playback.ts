@@ -10,16 +10,19 @@ export function timeline(art: Sketch) {
     const distance = Math.hypot(p[j + 6] - p[j], p[j + 7] - p[j + 1]);
     time[i + 1] = time[i] + 0.035 + (distance * (1 + 0.34 * p[j + 9])) / 230;
   }
-  return (fraction: number) => {
-    let l = 0,
-      r = art.count;
-    while (l < r) {
-      const m = Math.ceil((l + r) / 2);
-      if (time[m] <= time[art.count] * fraction) l = m;
-      else r = m - 1;
-    }
-    return l;
-  };
+  return Object.assign(
+    (fraction: number) => {
+      let l = 0,
+        r = art.count;
+      while (l < r) {
+        const m = Math.ceil((l + r) / 2);
+        if (time[m] <= time[art.count] * fraction) l = m;
+        else r = m - 1;
+      }
+      return l;
+    },
+    { seconds: time[art.count] },
+  );
 }
 
 export function player(
@@ -33,6 +36,20 @@ export function player(
     drawn = 0,
     sketch: Sketch | undefined,
     palette: Color = 'blue';
+  const nib = document.querySelector<HTMLElement>('#nib')!,
+    tip = document.querySelector<HTMLInputElement>('#tip')!;
+  let seconds = 0;
+  function positionTip() {
+    nib.hidden = !tip.checked || !sketch || !drawn || drawn === sketch.count;
+    if (nib.hidden || !sketch) return;
+    const x = sketch.points[drawn * 11 - 5] + sketch.margin,
+      y = sketch.points[drawn * 11 - 4] + sketch.margin;
+    const z = Math.min(canvas.clientWidth / sketch.w, canvas.clientHeight / sketch.h);
+    nib.style.left = canvas.offsetLeft + canvas.clientWidth / 2 + (x - sketch.w / 2) * z + 'px';
+    nib.style.top = canvas.offsetTop + canvas.clientHeight / 2 + (y - sketch.h / 2) * z + 'px';
+  }
+  tip.onchange = positionTip;
+  new ResizeObserver(positionTip).observe(canvas);
   let at = (t: number) => Math.round(t * (sketch?.count ?? 0));
   function pause() {
     cancelAnimationFrame(ticket);
@@ -45,6 +62,7 @@ export function player(
     if (next !== drawn) paint(canvas, sketch, 1850, palette, next > drawn ? drawn : 0, next);
     slider.value = String(value);
     drawn = next;
+    positionTip();
     readout.textContent =
       drawn.toLocaleString('en') +
       ' strokes · ' +
@@ -66,7 +84,12 @@ export function player(
     let previous = performance.now(),
       position = Number(slider.value);
     const step = (now: number) => {
-      position = Math.min(1000, position + ((now - previous) * Number(speed.value)) / 14);
+      position = Math.min(
+        1000,
+        position +
+          (now - previous) *
+            (speed.value === 'real' ? 1 / Math.max(seconds, 1) : Number(speed.value) / 14),
+      );
       previous = now;
       seek(position);
       if (position === 1000) pause();
@@ -77,11 +100,14 @@ export function player(
   return (art?: Sketch, color: Color = 'blue') => {
     pause();
     sketch = art;
+    nib.hidden = true;
     palette = color;
     drawn = art?.count ?? 0;
     slider.disabled = play.disabled = !art;
     if (art) {
-      at = timeline(art);
+      const clock = timeline(art);
+      at = clock;
+      seconds = clock.seconds;
       seek(1000);
     }
   };

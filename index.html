@@ -145,7 +145,8 @@
               <svg><use href="#down" /></svg>SVG
             </button>
           </div>
-          <small id="metadata"></small>
+          <label class="inline"><input type="checkbox" id="exact" /> Full precision SVG</label
+          ><small id="metadata"></small>
           <div class="paramRow">
             <button class="text" id="parameters">Save settings</button
             ><button class="text" id="loadParams">Load settings</button>
@@ -168,7 +169,8 @@
         <div id="results" class="gallery single">
           <figure>
             <div class="sheet">
-              <canvas id="picture" width="1" height="1" aria-label="Automatic drawing"></canvas
+              <i id="nib" hidden></i
+              ><canvas id="picture" width="1" height="1" aria-label="Automatic drawing"></canvas
               ><button data-zoom="picture" aria-label="Enlarge drawing">
                 <svg><use href="#open" /></svg>
               </button>
@@ -191,8 +193,32 @@
             <span id="stage" role="status"></span><button class="outline" id="cancel">Cancel</button>
           </div>
         </div>
+        <details id="samplePen">
+          <summary>Sample a pen</summary>
+          <p>
+            Choose a scan of ink on plain paper to estimate width, pressure, variation and orientation.
+            Saved settings include these four estimates. The scan stays on this device.
+          </p>
+          <div class="transport">
+            <input id="scan" type="file" hidden accept="image/png,image/jpeg,image/webp" /><button
+              class="outline"
+              id="chooseScan"
+            >
+              Choose drawing</button
+            ><button id="removeScan" class="outline" disabled>Remove</button
+            ><output id="penInfo"></output>
+          </div>
+        </details>
+        <details id="layerPanel">
+          <summary>Drawing layers</summary>
+          <div class="transport" id="layerList"></div>
+        </details>
         <details id="editor">
           <summary>Local adjustments</summary>
+          <div id="handles" hidden>
+            <p>Last contour · drag the start, handles and end on the grid.</p>
+            <canvas id="curve" width="400" height="240" aria-label="Contour control points"></canvas>
+          </div>
           <p>
             Enable the brush, then drag on the drawing. Protection locks strokes against later brushes.
             Contour uses four points along your gesture.
@@ -224,13 +250,15 @@
               value="1000"
               aria-label="Drawing progress"
             /><select aria-label="Speed" id="speed">
+              <option value="real">Estimated real time</option>
               <option value=".25">0.25×</option>
               <option value="1" selected>1×</option>
               <option value="4">4×</option>
             </select>
           </div>
           <div class="transport">
-            <output id="pressure"></output><button id="gif" class="outline">GIF</button
+            <label><input type="checkbox" id="tip" /> Show tip</label><output id="pressure"></output
+            ><button id="gif" class="outline">GIF</button
             ><button id="webm" class="outline">WebM</button>
           </div>
         </details>

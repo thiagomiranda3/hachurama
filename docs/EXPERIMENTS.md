@@ -38,3 +38,9 @@ At High, two passes reduced internal pressure loss from 0.00965 to 0.00439 for A
 ## Next experiment
 
 Test one change per run. Preserve framing, resolution, seed and candidate budget. Use a new public-domain control for a difficult expression. Inspect highlights, asymmetry, mouth corners and the lower lid at the same scale before looking at averages. Keep unsuccessful runs. Log the hypothesis, data split, source rights, settings, before and after, resource cost, worst affected detail, artistic decision and next falsifiable question.
+
+## Reproduction and export checks
+
+The browser test runs a full-resolution PNG export, counts SVG paths, reloads a saved recipe and compares the resulting vector text. It also exercises cancellation, layer selection, contour editing, brush undo, pen measurement and restoring settings. Run `MEDIA=1 npm run test:browser` to check GIF and WebM signatures in Chrome. Video recording depends on MediaRecorder support and system load. Timing is estimated from stroke length and pressure.
+
+For penetration into paper, glare and absolute force, a single flat image is ambiguous. The sample tool estimates relative ink strength from paper-normalized luminance and measures cross sections at local maxima. It modifies stroke width and deposition only. Orientation is currently a horizontal versus vertical bias. A full artistic profile needs additional scans, held-out drawings and artist review.

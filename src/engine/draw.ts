@@ -338,6 +338,7 @@ export function draw(
       );
     }
   }
+  const layers = [{ name: 'Texture', end: size / 11 }];
   // In dark regions, repeated passes rotate to build up real crossings.
   for (let layer = 0; layer < opts.profile.layers; layer++) {
     for (let j = 0; j < n / (isolated ? (layer ? 17 : 13) : layer ? 15 : 9); j++) {
@@ -372,6 +373,7 @@ export function draw(
       );
     }
   }
+  layers.push({ name: 'Shadows', end: size / 11 });
   // Use the local tangent of the isolation mask for loose perimeter strokes.
   if (isolated) {
     const sm = blur(blur(mask, w, h, 14), w, h, 11);
@@ -472,6 +474,7 @@ export function draw(
   for (let j = 0; j < size; j += 11) {
     points[j + 9] = min(0.97, points[j + 9] * along(j, false) ** 0.85);
   }
+  layers.push({ name: 'Structure', end: size / 11 });
   // Finer crosshatching reinforces deep values and coherent edges.
   for (let j = 0; j < n * 0.29; j++) {
     const x = r() * w,
@@ -572,12 +575,14 @@ export function draw(
         );
       }
   const margin = round(((isolated ? 106 : f.bust ? 72 : 52) * opts.side) / 1376);
+  layers.push({ name: 'Finish', end: size / 11 });
   const result = points.slice(0, size);
   finishStrokes(result, w, h, fields, opts);
   const iterations = opts.iterations ? refine(result, w, h, tone, edge, opts.iterations, progress) : [];
   return {
     subject: opts.subject,
     iterations,
+    layers,
     w: w + 2 * margin,
     h: h + 2 * margin,
     margin,

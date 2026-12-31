@@ -58,3 +58,38 @@ test('protection, edits and undo leave the cached original intact', () => {
   assert.deepEqual(edit(sketch, [{ ...mark, tool: 'protect' }, mark]).points, line());
   assert.deepEqual(sketch.points, line());
 });
+
+import { measure, validGesture, applyGesture } from '../src/engine/gesture.ts';
+import { visibleLayers } from '../src/engine/edits.ts';
+import { svg } from '../src/engine/render.ts';
+test('pen statistics omit source geometry and do not move strokes', () => {
+  const data = new Uint8ClampedArray(160 * 160 * 4).fill(255);
+  assert.throws(() => measure(data, 160, 160));
+  for (let j = 12; j < 144; j += 9)
+    for (let i = 10; i < 148; i++) data.fill(40 + (j % 60), (j * 160 + i) * 4, (j * 160 + i) * 4 + 3);
+  const pen = measure(data, 160, 160);
+  assert.ok(validGesture(pen));
+  assert.equal(Object.keys(pen).length, 4);
+  const result = applyGesture({ points: line() }, pen);
+  assert.deepEqual(result.points.slice(0, 8), line().slice(0, 8));
+});
+test('layer export keeps groups balanced across empty passes', () => {
+  const base = {
+    w: 10,
+    h: 10,
+    margin: 0,
+    count: 2,
+    points: new Float32Array([...line(), ...line()]),
+    layers: [
+      { name: 'Texture', end: 0 },
+      { name: 'Structure', end: 1 },
+      { name: 'Finish', end: 2 },
+    ],
+  };
+  const shown = visibleLayers(base, ['Structure']);
+  const text = svg(shown);
+  assert.equal(shown.count, 1);
+  assert.match(text, /id="Finish"/);
+  assert.equal(text.match(/<g /g).length, text.match(/<\/g>/g).length);
+  assert.doesNotMatch(text, /Structure/);
+});

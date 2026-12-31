@@ -851,3 +851,33 @@ summary {
 #editor .transport button {
   font-size: 12px;
 }
+#curve {
+  background-color: #fcfcff;
+  background-image:
+    linear-gradient(#1a318712 1px, transparent 1px),
+    linear-gradient(90deg, #1a318712 1px, transparent 1px);
+  background-size: 20px 20px;
+  border: 1px solid var(--line);
+  width: min(100%, 400px);
+  touch-action: none;
+  cursor: crosshair;
+}
+#nib {
+  position: absolute;
+  pointer-events: none;
+  background: #dc6927;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px white;
+  transform: translate(-50%, -50%);
+}
+.inline {
+  display: block;
+  font-size: 12px;
+  margin-top: 8px;
+}
+.transport input[type='checkbox'] {
+  min-width: 0;
+  vertical-align: middle;
+}
