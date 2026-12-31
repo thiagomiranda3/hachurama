@@ -29,3 +29,13 @@ Every push to `main` runs [the Pages workflow](.github/workflows/pages.yml). Pul
 ## License and sample
 
 [MIT](LICENSE) for the software. [Chelsea](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea) is a photograph by Stefan van der Walt dedicated to the public domain under CC0. The [source photo](https://github.com/scikit-image/scikit-image/blob/v0.24.0/skimage/data/chelsea.png) and its ink rendering are the included example.
+
+## Studio controls
+
+- **Subject** changes how marks respond to the image. Universal is the reference. Experimental Auto recognizes a limited set of color and structure patterns and falls back to Universal. Select a specialist manually for more control.
+- **Quality** sets analysis resolution and pressure passes. Draft is a quick preview. Normal preserves the original drawing method. High, Artist, Master and Experimental run up to 2, 4, 8 and 32 refinement passes. More work can soften important details. Cancel restores the previous completed drawing for that photo.
+- **Style, instrument and finish** adjust the marks independently of subject and framing. These are artistic approximations. Select an ink color separately.
+- **Local adjustments** apply to the paper in order. Enable a brush and drag over the drawing. Protect locks covered marks against later brushes. Contour adds a cubic stroke. Save settings to retain edits. Changing framing changes how paper coordinates line up with the photo.
+- **Stroke playback** replays the drawing in computation order with estimated timing. Seek, change speed, or save an animated GIF or WebM where supported. PNG and SVG always export the complete drawing.
+
+See [research notes and reproducible experiments](docs/EXPERIMENTS.md) and the [development backlog](docs/BACKLOG.md). The included browser GIF encoder uses [gifenc under MIT](public/gifenc-license.txt).

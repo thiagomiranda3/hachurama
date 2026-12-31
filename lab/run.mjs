@@ -1,0 +1,167 @@
+import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
+import { createCanvas, loadImage } from '@napi-rs/canvas';
+import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
+import { draw } from '../src/engine/draw.ts';
+import { paint, svg } from '../src/engine/render.ts';
+import { cases, assist } from './cases.mjs';
+import { metrics } from './metrics.mjs';
+const label = process.argv[2] || 'study';
+if (!/^[a-z0-9-]+$/i.test(label)) throw Error('Choose an alphanumeric study name');
+const hash = execFileSync('git', ['rev-parse', '--short', 'HEAD'], { encoding: 'utf8' }).trim();
+const dir = 'reports/' + hash + '-' + label + '-' + Date.now();
+await mkdir(dir, { recursive: true });
+const baseline = '049d6ff6b23895519050f40ad76d5c17cc84cf0e';
+const snapshot = dir + '/study-engine';
+await mkdir(snapshot);
+for (const file of ['draw', 'framing', 'focus', 'render', 'types']) {
+  const source = execFileSync('git', ['show', baseline + ':src/engine/' + file + '.ts']);
+  await writeFile(snapshot + '/' + file + '.ts', source);
+}
+const { draw: original } = await import(pathToFileURL(snapshot + '/draw.ts'));
+const { paint: paintOriginal } = await import(pathToFileURL(snapshot + '/render.ts'));
+const manifest = {
+  hash,
+  label,
+  baseline,
+  quality: process.env.QUALITY || 'normal',
+  settings: { scene: true, seed: 928371 },
+  studies: [],
+};
+function crop(source, [x, y, w, h], width = w, height = h) {
+  const c = createCanvas(width, height),
+    ctx = c.getContext('2d');
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(source, x, y, w, h, 0, 0, width, height);
+  return c;
+}
+const pixels = (c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+function map(c) {
+  const rgba = pixels(c);
+  return Float32Array.from(
+    { length: rgba.length / 4 },
+    (_, i) => 1 - (rgba[4 * i] * 0.34 + rgba[4 * i + 1] * 0.57 + rgba[4 * i + 2] * 0.09) / 255,
+  );
+}
+async function save(c, id) {
+  await writeFile(dir + '/' + id + '.png', c.toBuffer('image/png'));
+}
+for (const study of cases) {
+  const { id, file, region, subject } = study;
+  const bytes = await readFile(file);
+  const digest = createHash('sha256').update(bytes).digest('hex');
+  if (digest !== study.digest) throw Error('Unexpected source file for ' + id);
+  const photo = crop(await loadImage(bytes), study.crop);
+  const { width: w, height: h } = photo;
+  const roi = [region[0] - study.crop[0], region[1] - study.crop[1], ...region.slice(2)];
+  const row = { ...study, results: [] };
+  manifest.studies.push(row);
+  const render = (options) => draw(pixels(photo), w, h, { ...manifest.settings, ...options });
+  const base = original(pixels(photo), w, h, manifest.settings);
+  const reference = assist(study, base);
+  const images = [photo],
+    zooms = [crop(photo, roi, roi[2] * 4, roi[3] * 4)];
+  let target;
+  for (const variant of ['assisted', 'universal', subject]) {
+    const start = performance.now();
+    const art =
+      variant === 'assisted'
+        ? reference
+        : render({ subject: variant.toLowerCase(), quality: process.env.QUALITY || 'normal' });
+    const elapsed = performance.now() - start;
+    const canvas = createCanvas(1, 1);
+    const painter = variant === 'assisted' ? paintOriginal : paint;
+    painter(canvas, art, 2100);
+    const ratio = 2100 / Math.max(art.w, art.h);
+    const frame = [art.margin, art.margin, art.w - art.margin * 2, art.h - art.margin * 2].map(
+      (x) => x * ratio,
+    );
+    const aligned = crop(canvas, frame, w, h);
+    const zoom = crop(
+      canvas,
+      [
+        frame[0] + (roi[0] * frame[2]) / w,
+        frame[1] + (roi[1] * frame[3]) / h,
+        (roi[2] * frame[2]) / w,
+        (roi[3] * frame[3]) / h,
+      ],
+      roi[2] * 4,
+      roi[3] * 4,
+    );
+    images.push(aligned);
+    zooms.push(zoom);
+    await save(canvas, id + '-' + variant);
+    const value = map(aligned);
+    target ??= value;
+    const diff = createCanvas(w, h),
+      ctx = diff.getContext('2d'),
+      data = ctx.createImageData(w, h);
+    for (let i = 0; i < value.length; i++)
+      data.data.set(
+        [Math.max(0, value[i] - target[i]) * 800, 0, Math.max(0, target[i] - value[i]) * 800, 255],
+        4 * i,
+      );
+    ctx.putImageData(data, 0, 0);
+    await save(diff, id + '-' + variant + '-error');
+    const score = metrics(target, value, w, h);
+    let fragments = 0;
+    for (let i = 0; i < art.points.length; i += 11)
+      fragments += Number(
+        Math.hypot(art.points[i] - art.points[i + 6], art.points[i + 1] - art.points[i + 7]) < 5,
+      );
+    row.results.push({
+      variant,
+      elapsed: variant === 'assisted' ? null : elapsed,
+      frame,
+      box: art.box,
+      cropLoss: 1 - (art.box[2] - art.box[0]) * (art.box[3] - art.box[1]),
+      score,
+      photo: metrics(map(photo), value, w, h),
+      detail: metrics(map(zooms[1]), map(zoom), zoom.width, zoom.height),
+      count: art.count,
+      fragments,
+      svgBytes: Buffer.byteLength(svg(art)),
+      peakRSSKiB: process.resourceUsage().maxRSS,
+      iterations: art.iterations,
+    });
+    console.log(id, variant, Math.round(elapsed), 'ms', art.count, 'strokes', score.mae.toFixed(5));
+  }
+  for (const [name, list] of [
+    ['overview', images],
+    ['detail', zooms],
+  ]) {
+    const width = 350,
+      height = Math.round((width * list[0].height) / list[0].width),
+      panel = createCanvas(width * 4, height + 36),
+      ctx = panel.getContext('2d');
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, panel.width, panel.height);
+    ctx.fillStyle = '#172365';
+    ctx.font = '16px sans-serif';
+    list.forEach((c, i) => {
+      ctx.fillText(['Photo', 'Assisted', 'Universal', subject][i], i * width + 12, 23);
+      ctx.drawImage(c, i * width, 36, width, height);
+    });
+    await save(panel, id + '-' + name);
+  }
+}
+await writeFile(dir + '/manifest.json', JSON.stringify(manifest, null, 2));
+await writeFile(
+  dir + '/index.html',
+  '<!doctype html><html lang="en"><meta charset="utf-8"><title>Hachurama study</title><style>body{font:16px system-ui}img{max-width:100%}</style><h1>' +
+    label +
+    '</h1><a href="manifest.json">Measurements</a>' +
+    manifest.studies
+      .map(
+        ({ id }) =>
+          '<h2>' + id + '</h2><img src="' + id + '-overview.png"><img src="' + id + '-detail.png">',
+      )
+      .join('') +
+    '</html>',
+);
+await appendFile(
+  'reports/history.jsonl',
+  JSON.stringify({ dir, hash, label, quality: process.env.QUALITY || 'normal' }) + '\n',
+);
+console.log(dir);

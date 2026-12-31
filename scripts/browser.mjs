@@ -57,6 +57,37 @@ try {
   await page.setInputFiles('#photo', 'public/chelsea.png');
   await page.waitForSelector('#name[title="chelsea.png"]');
   await ready();
+  await page.click('#playback summary');
+  const digest = () =>
+    page.evaluate(() => document.querySelector('#picture').toDataURL().slice(-20480));
+  const final = await digest();
+  await page.fill('#position', '250');
+  await page.fill('#position', '1000');
+  assert.equal((await digest()) === final, true);
+  await page.selectOption('#quality', 'experimental');
+  await page.click('#cancel');
+  await ready();
+  assert.equal(await page.inputValue('#quality'), 'normal');
+  await page.selectOption('#subject', 'animal');
+  await page.selectOption('#quality', 'draft');
+  await ready();
+  assert.match(await page.textContent('#stats'), /animal/);
+  await page.click('#editor summary');
+  await page.check('#editing');
+  await page.selectOption('#brush', 'contour');
+  const box = await page.locator('#picture').boundingBox();
+  await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.5);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.55, box.y + box.height * 0.5, { steps: 12 });
+  await page.mouse.up();
+  assert.equal(JSON.parse(await save('parameters')).edits.length, 1);
+  await page.click('#undo');
+  assert.equal(await page.textContent('#interventions'), '0 edits');
+  if (process.env.MEDIA) {
+    assert.equal((await save('gif')).subarray(0, 3).toString(), 'GIF');
+    if (await page.isVisible('#webm')) assert.equal((await save('webm')).readUInt32BE(0), 0x1a45dfa3);
+  }
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '.work.png', fullPage: true });
   await page.setViewportSize({ width: 375, height: 812 });
   await page.click('#viewModes [data-show="both"]');
   for (const selector of ['#workPanel', '#example']) {

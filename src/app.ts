@@ -1,3 +1,7 @@
+import { edit, validMark } from './engine/edits.ts';
+import { editor } from './editor.ts';
+import { player, record } from './playback.ts';
+import { choices, initial, profileVersion } from './engine/profiles.ts';
 import { paint, svg, type Color } from './engine/render.ts';
 import type { Options, Sketch, Request, Response } from './engine/types.ts';
 import DrawingWorker from './engine/worker.ts?worker&inline';
@@ -9,7 +13,7 @@ type Photo = Pick<Request, 'pixels' | 'w' | 'h'> & {
   base: string;
 };
 type ElementFor<K extends string> = K extends
-  'photo' | 'reference' | 'recipe' | 'reach' | 'ink' | 'detail' | 'length'
+  'position' | 'photo' | 'reference' | 'recipe' | 'reach' | 'ink' | 'detail' | 'length'
   ? HTMLInputElement
   : K extends 'thumb' | 'original' | 'focusImg' | 'large' | 'examplePhoto' | 'exampleAuto'
     ? HTMLImageElement
@@ -17,7 +21,7 @@ type ElementFor<K extends string> = K extends
       ? HTMLDialogElement
       : K extends 'picture'
         ? HTMLCanvasElement
-        : K extends 'png' | 'svg' | 'parameters' | 'less' | 'more'
+        : K extends 'play' | 'gif' | 'webm' | 'png' | 'svg' | 'parameters' | 'less' | 'more'
           ? HTMLButtonElement
           : K extends `${string}Value`
             ? HTMLOutputElement
@@ -29,6 +33,7 @@ function $<K extends string>(id: K): ElementFor<K> {
 }
 const buttons = (id: string) => $(id).querySelectorAll('button');
 const defaults: Options = {
+  ...initial,
   cx: 0.5,
   cy: 0.5,
   reach: 1,
@@ -224,7 +229,23 @@ for (const [id, label, lo, hi] of ranges) {
     render(360);
   };
 }
+const controls = Object.keys(initial) as Array<keyof typeof initial>;
+for (const key of controls) {
+  const select = document.createElement('select');
+  select.id = key;
+  for (const option of choices[key])
+    select.add(new Option(option.charAt(0).toUpperCase() + option.slice(1), option));
+  select.onchange = () => {
+    Object.assign(settings, { [key]: select.value });
+    render(80);
+  };
+  const label = document.createElement('label');
+  label.textContent = key.charAt(0).toUpperCase() + key.slice(1);
+  label.append(select);
+  $('profiles').append(label);
+}
 function reset() {
+  adjustments.set([]);
   settings = { ...defaults };
   color = 'blue';
   for (const [id] of ranges) {
@@ -241,12 +262,18 @@ $('recipe').onchange = async (e) => {
   (e.currentTarget as HTMLInputElement).value = '';
   if (!file) return;
   try {
-    if (file.size > 32768) throw Error();
-    const { version, settings: p } = JSON.parse(await file.text());
+    if (file.size > 65536) throw Error();
+    const { version, settings: p, edits = [] } = JSON.parse(await file.text());
     const valid = (x: number, min: number, max: number) => Number.isFinite(x) && x >= min && x <= max;
     if (
-      ![1, 2].includes(version) ||
-      (version === 2 && typeof p?.autoFrame !== 'boolean') ||
+      !Array.isArray(edits) ||
+      edits.length > 100 ||
+      !edits.every(validMark) ||
+      ![1, 2, 3].includes(version) ||
+      (version === 3 &&
+        (p?.profileVersion !== profileVersion ||
+          !controls.every((key) => choices[key].some((v) => v === p[key])))) ||
+      (version >= 2 && typeof p?.autoFrame !== 'boolean') ||
       !p ||
       !valid(p.cx, 0.02, 0.98) ||
       !valid(p.cy, 0.02, 0.98) ||
@@ -269,11 +296,13 @@ $('recipe').onchange = async (e) => {
       autoFrame: p.autoFrame,
       seed: p.seed,
     };
+    if (version === 3) for (const key of controls) Object.assign(settings, { [key]: p[key] });
     if (version === 1) settings.autoFrame = false;
     for (const [id] of ranges) {
       $(id).value = String(Math.round(settings[id] * 100));
       $(id + 'Value').textContent = $(id).value + '%';
     }
+    adjustments.set(edits);
     color = p.color;
     group('colors', 'color', color);
     render();
@@ -293,24 +322,86 @@ for (const b of buttons('colors'))
     group('colors', 'color', color);
     if (art) preview();
   };
+const adjustments = editor($('picture'), () => {
+  if (last && art) {
+    art = edit(last.art, adjustments.get());
+    preview();
+  }
+});
+const replay = player(
+  $('picture'),
+  $('play'),
+  $('position'),
+  $('speed') as HTMLSelectElement,
+  $('pressure'),
+);
+$('webm').hidden = !window.MediaRecorder?.isTypeSupported('video/webm');
+for (const ext of ['gif', 'webm'] as const) {
+  const button = $(ext);
+  button.onclick = async () => {
+    if (!art || !input || locked) return;
+    const name = input.base;
+    exporting(true);
+    try {
+      download(await record(art, color, ext, (n) => (button.textContent = n + '%')), ext, name);
+    } catch {
+      notice('Recording failed. Try a different format.');
+    } finally {
+      button.textContent = ext === 'gif' ? 'GIF' : 'WebM';
+      exporting(false);
+    }
+  };
+}
 function exporting(on: boolean) {
   locked = on;
-  for (const id of ['png', 'svg', 'parameters'] as const) $(id).disabled = on || !art;
+  for (const id of ['gif', 'webm', 'png', 'svg', 'parameters'] as const) $(id).disabled = on || !art;
 }
 function preview() {
   if (!art) return;
   paint($('picture'), art, 1850, color);
+  replay(art, color);
   $('stats').textContent =
-    art.count.toLocaleString('en') + ' strokes · ' + (art.isolated ? 'Portrait' : 'Full photo');
+    art.count.toLocaleString('en') +
+    ' strokes · ' +
+    (art.isolated ? 'Portrait' : 'Full photo') +
+    ' · ' +
+    art.subject;
   const ratio = 4800 / Math.max(art.w, art.h);
   $('metadata').textContent =
     'PNG ' + Math.round(art.w * ratio) + ' × ' + Math.round(art.h * ratio) + ' px · vector SVG';
 }
+let last: { input: Photo; settings: Options; art: Sketch } | undefined;
+$('cancel').onclick = () => {
+  clearTimeout(timer);
+  worker?.terminate();
+  $('busy').hidden = true;
+  if (last && last.input === input) {
+    settings = { ...last.settings };
+    for (const [id] of ranges) {
+      $(id).value = String(Math.round(settings[id] * 100));
+      $(id + 'Value').textContent = $(id).value + '%';
+    }
+    render();
+  } else {
+    $('stats').textContent = 'Cancelled. Change a setting or reset to draw again.';
+    $('picture').width = 1;
+  }
+};
 function render(delay = 0) {
+  for (const key of controls) ($(key) as HTMLSelectElement).value = settings[key];
   clearTimeout(timer);
   worker?.terminate();
   group('scenes', 'scene', settings.autoFrame ? 2 : settings.scene ? 1 : 0);
   $('focus').hidden = settings.scene;
+  if (last?.input !== input) last = undefined;
+  if (last && JSON.stringify(last.settings) === JSON.stringify(settings)) {
+    art = edit(last.art, adjustments.get());
+    preview();
+    $('busy').hidden = true;
+    exporting(false);
+    return;
+  }
+  replay();
   $('stats').textContent = 'Drawing…';
   $('stage').textContent = 'Preparing photo';
   $('busy').hidden = false;
@@ -337,6 +428,8 @@ function render(delay = 0) {
           return;
         }
         art = data.art;
+        if (input) last = { input, settings: { ...settings }, art };
+        art = edit(art, adjustments.get());
         worker?.terminate();
         try {
           preview();
@@ -425,6 +518,7 @@ function raster(canvas: HTMLCanvasElement) {
 async function save(ext: 'png' | 'svg' | 'json') {
   if (!art || locked || !input) return;
   const snapshot = art,
+    edits = adjustments.get(),
     params = { ...settings, color },
     record = input;
   exporting(true);
@@ -442,11 +536,13 @@ async function save(ext: 'png' | 'svg' | 'json') {
     } else if (ext === 'svg') blob = new Blob([svg(snapshot, params.color)], { type: 'image/svg+xml' });
     else {
       const meta = {
-        version: 2,
-        photo: record.name,
+        version: 3,
+        edits,
         original: [record.W, record.H],
         analysis: [record.w, record.h],
-        settings: params,
+        settings: { ...params, profileVersion },
+        subject: snapshot.subject,
+        iterations: snapshot.iterations,
         isolated: snapshot.isolated,
         box: snapshot.box,
         strokes: snapshot.count,

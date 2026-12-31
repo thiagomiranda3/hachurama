@@ -41,25 +41,40 @@ function paths(
     );
   }
 }
-export function paint(canvas: HTMLCanvasElement, s: Sketch, side: number, palette: Color = 'blue') {
+export function paint(
+  canvas: HTMLCanvasElement,
+  s: Sketch,
+  side: number,
+  palette: Color = 'blue',
+  start = 0,
+  end = s.count,
+) {
   const scale = side / Math.max(s.w, s.h);
-  canvas.width = Math.round(s.w * scale);
-  canvas.height = Math.round(s.h * scale);
+  if (start === 0) {
+    canvas.width = Math.round(s.w * scale);
+    canvas.height = Math.round(s.h * scale);
+  }
   const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
   if (!ctx) throw Error('Canvas is unavailable');
-  ctx.fillStyle = 'white';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.scale(scale, scale);
-  ctx.translate(s.margin, s.margin);
-  paths(s, palettes[palette], (color, alpha, x, y, a, b, c, d, u, v, e, f, g, h) => {
-    ctx.fillStyle = color;
-    ctx.globalAlpha = alpha;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.bezierCurveTo(a, b, c, d, u, v);
-    ctx.bezierCurveTo(e, f, g, h, x, y);
-    ctx.fill();
-  });
+  if (start === 0) {
+    ctx.fillStyle = 'white';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.scale(scale, scale);
+    ctx.translate(s.margin, s.margin);
+  }
+  paths(
+    { ...s, points: s.points.subarray(start * 11, end * 11) },
+    palettes[palette],
+    (color, alpha, x, y, a, b, c, d, u, v, e, f, g, h) => {
+      ctx.fillStyle = color;
+      ctx.globalAlpha = alpha;
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.bezierCurveTo(a, b, c, d, u, v);
+      ctx.bezierCurveTo(e, f, g, h, x, y);
+      ctx.fill();
+    },
+  );
   ctx.globalAlpha = 1;
 }
 export function svg(s: Sketch, palette: Color = 'blue') {

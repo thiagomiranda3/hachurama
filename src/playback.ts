@@ -1,0 +1,143 @@
+import { paint, type Color } from './engine/render.ts';
+import type { Sketch } from './engine/types.ts';
+import { GIFEncoder, quantize, applyPalette } from 'gifenc';
+
+const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+export function timeline(art: Sketch) {
+  const p = art.points,
+    time = new Float64Array(art.count + 1);
+  for (let i = 0, j = 0; i < art.count; i++, j += 11) {
+    const distance = Math.hypot(p[j + 6] - p[j], p[j + 7] - p[j + 1]);
+    time[i + 1] = time[i] + 0.035 + (distance * (1 + 0.34 * p[j + 9])) / 230;
+  }
+  return (fraction: number) => {
+    let l = 0,
+      r = art.count;
+    while (l < r) {
+      const m = Math.ceil((l + r) / 2);
+      if (time[m] <= time[art.count] * fraction) l = m;
+      else r = m - 1;
+    }
+    return l;
+  };
+}
+
+export function player(
+  canvas: HTMLCanvasElement,
+  play: HTMLButtonElement,
+  slider: HTMLInputElement,
+  speed: HTMLSelectElement,
+  readout: HTMLElement,
+) {
+  let ticket = 0,
+    drawn = 0,
+    sketch: Sketch | undefined,
+    palette: Color = 'blue';
+  let at = (t: number) => Math.round(t * (sketch?.count ?? 0));
+  function pause() {
+    cancelAnimationFrame(ticket);
+    ticket = 0;
+    play.textContent = 'Play';
+  }
+  function seek(value: number) {
+    if (!sketch) return;
+    const next = at(value / 1000);
+    if (next !== drawn) paint(canvas, sketch, 1850, palette, next > drawn ? drawn : 0, next);
+    slider.value = String(value);
+    drawn = next;
+    readout.textContent =
+      drawn.toLocaleString('en') +
+      ' strokes · ' +
+      Math.round((sketch.points[drawn * 11 - 2] || 0) * 100) +
+      '% pressure';
+  }
+  slider.oninput = () => {
+    pause();
+    seek(Number(slider.value));
+  };
+  play.onclick = () => {
+    if (ticket) {
+      pause();
+      return;
+    }
+    if (!sketch) return;
+    if (drawn === sketch.count) seek(0);
+    play.textContent = 'Pause';
+    let previous = performance.now(),
+      position = Number(slider.value);
+    const step = (now: number) => {
+      position = Math.min(1000, position + ((now - previous) * Number(speed.value)) / 14);
+      previous = now;
+      seek(position);
+      if (position === 1000) pause();
+      else ticket = requestAnimationFrame(step);
+    };
+    ticket = requestAnimationFrame(step);
+  };
+  return (art?: Sketch, color: Color = 'blue') => {
+    pause();
+    sketch = art;
+    palette = color;
+    drawn = art?.count ?? 0;
+    slider.disabled = play.disabled = !art;
+    if (art) {
+      at = timeline(art);
+      seek(1000);
+    }
+  };
+}
+
+export async function record(
+  art: Sketch,
+  color: Color,
+  format: 'gif' | 'webm',
+  progress: (n: number) => void,
+) {
+  const canvas = document.createElement('canvas'),
+    gif = format === 'gif',
+    frames = gif ? 42 : 120,
+    side = gif ? 560 : 960;
+  const encoder = gif ? GIFEncoder() : null;
+  paint(canvas, art, side, color, 0, 0);
+  const ctx = canvas.getContext('2d')!;
+  const chunks: Blob[] = [];
+  const stream = gif ? null : canvas.captureStream(24);
+  const recorder = stream ? new MediaRecorder(stream, { mimeType: 'video/webm' }) : null;
+  const done = recorder
+    ? new Promise<void>((resolve, reject) => {
+        recorder.ondataavailable = (e) => chunks.push(e.data);
+        recorder.onstop = () => resolve();
+        recorder.onerror = reject;
+      })
+    : null;
+  const at = timeline(art);
+  let start = 0;
+  try {
+    recorder?.start();
+    for (let i = 1; i <= frames; i++) {
+      const end = at(i / frames);
+      paint(canvas, art, side, color, start, end);
+      start = end;
+      if (encoder) {
+        const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+        const palette = quantize(data, 64);
+        encoder.writeFrame(applyPalette(data, palette), canvas.width, canvas.height, {
+          palette,
+          delay: i === frames ? 1500 : 130,
+        });
+      }
+      progress(Math.round((i / frames) * 100));
+      await wait(gif ? 0 : 55);
+    }
+    if (encoder) {
+      encoder.finish();
+      return new Blob([encoder.bytes()], { type: 'image/gif' });
+    }
+    await wait(600);
+    recorder!.stop();
+    await done;
+    return new Blob(chunks, { type: 'video/webm' });
+  } finally {
+    stream?.getTracks().forEach((track) => track.stop());
+  }
+}

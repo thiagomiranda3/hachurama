@@ -1,3 +1,5 @@
+import { resolve, finishStrokes } from './profiles.ts';
+import { refine } from './refine.ts';
 import type { Region, Options, Sketch } from './types.ts';
 import { blur, clamp, smooth, isolate, sample } from './focus.ts';
 import { choose, topStrip } from './framing.ts';
@@ -10,7 +12,7 @@ function percentile(hist: Uint32Array, q: number) {
   return 255;
 }
 // Frame the silhouette and estimate the brightness of paper and saturated ink.
-function frameData(data: Uint8ClampedArray, W: number, H: number, opts: Partial<Options>) {
+function frameData(data: Uint8ClampedArray, W: number, H: number, opts: ReturnType<typeof resolve>) {
   let focus: Region | null = opts.scene ? null : isolate(data, W, H, opts);
   if (opts.autoFrame && !opts.scene) focus = choose(data, W, H, focus);
   let [x0, y0, x1, y1] = focus?.box ?? [0, 0, 1, 1];
@@ -21,7 +23,7 @@ function frameData(data: Uint8ClampedArray, W: number, H: number, opts: Partial<
   if (!focus && opts.autoFrame && !opts.scene) y0 = topStrip(data, W, H);
   const width = W * (x1 - x0),
     height = H * (y1 - y0);
-  const z = 1376 / max(width, height);
+  const z = opts.side / max(width, height);
   const w = max(8, round(z * width)),
     h = max(8, round(z * height)),
     n = w * h;
@@ -187,7 +189,7 @@ export function draw(
   progress: (stage: string) => void = () => {},
 ): Sketch {
   if (W < 12 || H < 12 || data.length !== W * H * 4) throw Error('Invalid image size or pixel count.');
-  const opts = { ink: 1, detail: 1, length: 1, seed: 928371, ...options };
+  const opts = { seed: 928371, ...resolve(data, W, H, options) };
   let seed = opts.seed >>> 0;
   const r = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
   const rnd = (a: number, b: number) => a + (b - a) * r(),
@@ -196,7 +198,14 @@ export function draw(
   const f = frameData(data, W, H, opts);
   const { w, h, n, mask, isolated } = f;
   progress('Measuring light and stroke direction');
-  const { tone, flow, angle, edge, fine, mid, low, fade } = analyze(f, opts);
+  const fields = analyze(f, opts);
+  const { tone, flow, angle, edge, fine, mid, low, fade } = fields;
+  for (let i = 0; i < n; i++) {
+    edge[i] *= opts.profile.edge;
+    if (opts.subject === 'landscape' && edge[i] < 0.035) flow[i] *= 0.24;
+    if (opts.subject === 'architecture' && Math.abs(Math.sin(2 * flow[i])) < 0.19)
+      flow[i] = (Math.round((flow[i] * 2) / PI) * PI) / 2;
+  }
   const pos = (x: number, y: number) => max(0, min(h - 1, round(y))) * w + max(0, min(w - 1, round(x)));
   let points = new Float32Array(11 * 96000),
     size = 0;
@@ -221,6 +230,8 @@ export function draw(
       twist *= shorten;
       if (l < 1.4) return;
     }
+    bend *= opts.profile.curve;
+    twist *= opts.profile.curve;
     const u = cos(a),
       v = sin(a),
       dx = u * l,
@@ -328,7 +339,7 @@ export function draw(
     }
   }
   // In dark regions, repeated passes rotate to build up real crossings.
-  for (let layer = 0; layer < 3; layer++) {
+  for (let layer = 0; layer < opts.profile.layers; layer++) {
     for (let j = 0; j < n / (isolated ? (layer ? 17 : 13) : layer ? 15 : 9); j++) {
       const x = r() * w,
         y = r() * h,
@@ -560,14 +571,19 @@ export function draw(
           0.08,
         );
       }
-  const margin = isolated ? 106 : f.bust ? 72 : 52;
+  const margin = round(((isolated ? 106 : f.bust ? 72 : 52) * opts.side) / 1376);
+  const result = points.slice(0, size);
+  finishStrokes(result, w, h, fields, opts);
+  const iterations = opts.iterations ? refine(result, w, h, tone, edge, opts.iterations, progress) : [];
   return {
+    subject: opts.subject,
+    iterations,
     w: w + 2 * margin,
     h: h + 2 * margin,
     margin,
     box: f.box,
     isolated: isolated || f.bust,
     count: size / 11,
-    points: points.slice(0, size),
+    points: result,
   };
 }

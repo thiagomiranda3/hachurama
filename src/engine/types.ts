@@ -1,4 +1,5 @@
-export interface Options {
+import type { Controls, Subject } from './profiles.ts';
+export interface Options extends Controls {
   cx: number;
   cy: number;
   reach: number;
@@ -22,6 +23,8 @@ export interface Sketch {
   margin: number;
   box: number[];
   isolated: boolean;
+  subject: Subject;
+  iterations: number[];
   count: number;
   points: Float32Array;
 }

@@ -773,3 +773,81 @@ dialog p {
     min-height: 0;
   }
 }
+#profiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+#profiles label {
+  display: grid;
+  gap: 5px;
+  color: var(--ink);
+  font-size: 12px;
+}
+#profiles label:first-child {
+  grid-column: 1/-1;
+}
+select {
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: white;
+  width: 100%;
+  padding: 7px;
+}
+@media (min-width: 821px) {
+  #workPanel {
+    position: sticky;
+    top: 12px;
+    align-self: start;
+  }
+}
+details {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: white;
+  color: var(--ink);
+  font-size: 13px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.transport {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.transport select {
+  width: auto;
+}
+.transport input,
+.transport output {
+  flex: 1;
+  min-width: 85px;
+}
+.transport button,
+#cancel {
+  padding: 7px 14px;
+}
+#picture.editing {
+  cursor: crosshair;
+  touch-action: none;
+}
+#editor p {
+  font-size: 13px;
+  margin-top: 10px;
+}
+#editor .transport input[type='checkbox'] {
+  min-width: auto;
+}
+#editor .transport button {
+  font-size: 12px;
+}
