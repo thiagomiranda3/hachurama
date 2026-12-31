@@ -48,6 +48,7 @@ const defaults: Options = {
   adaptive: false,
   surfaceLines: false,
   expression: false,
+  coast: false,
   coat: false,
   fringe: false,
   quiet: 0,
@@ -272,6 +273,11 @@ fringe.onchange = () => {
   settings.fringe = fringe.checked;
   render();
 };
+const coast = $('coast') as HTMLInputElement;
+coast.onchange = () => {
+  settings.coast = coast.checked;
+  render();
+};
 const coat = $('coat') as HTMLInputElement;
 coat.onchange = () => {
   settings.coat = coat.checked;
@@ -341,6 +347,7 @@ $('recipe').onchange = async (e) => {
       (p?.backgroundHints !== undefined && !validHints(p.backgroundHints)) ||
       (p?.quiet !== undefined && !valid(p.quiet, 0, 1)) ||
       (p?.fringe !== undefined && typeof p.fringe !== 'boolean') ||
+      (p?.coast !== undefined && typeof p.coast !== 'boolean') ||
       (p?.coat !== undefined && typeof p.coat !== 'boolean') ||
       (p?.surfaceLines !== undefined && typeof p.surfaceLines !== 'boolean') ||
       (p?.adaptive !== undefined && typeof p.adaptive !== 'boolean') ||
@@ -372,6 +379,7 @@ $('recipe').onchange = async (e) => {
       adaptive: p.adaptive ?? false,
       surfaceLines: p.surfaceLines ?? false,
       expression: p.expression ?? false,
+      coast: p.coast ?? false,
       coat: p.coat ?? false,
       fringe: p.fringe ?? false,
       quiet: p.quiet ?? 0,
@@ -571,6 +579,13 @@ function preview(previous?: Sketch) {
     : !art.paleEdges
       ? 'No reliable light edge. Kept the original lines.'
       : 'Adjust the new tips in Flyaways.';
+  $('coastInfo').textContent = !settings.coast
+    ? 'Let the sky breathe and follow the ripples on open water.'
+    : !art.seascape
+      ? 'No clear horizon. Kept the original lines.'
+      : 'Horizon near ' +
+        Math.round(art.seascape.level * 100) +
+        '% of the photo height. Check distant details.';
   $('coatInfo').textContent = !settings.coat
     ? 'Follow the direction of the fur or hair.'
     : fibers
@@ -641,6 +656,11 @@ function render(delay = 0) {
   $('surfacePanel').hidden =
     !settings.adaptive || !['realistic', 'fine hatching'].includes(settings.style);
   expression.checked = !!settings.expression;
+  const landscape =
+    settings.subject === 'landscape' && ['realistic', 'fine hatching'].includes(settings.style);
+  coast.checked = !!settings.coast;
+  $('coastPanel').hidden = !landscape || !settings.scene;
+  $('showSea').hidden = !landscape || settings.scene;
   coat.checked = !!settings.coat;
   fringe.checked = !!settings.fringe;
   $('fringePanel').hidden = !settings.quiet || !['realistic', 'fine hatching'].includes(settings.style);
@@ -736,6 +756,10 @@ const aim = focusDialog((params) => {
   show('results', 'auto');
   render();
 });
+$('showSea').onclick = () => {
+  document.querySelector<HTMLButtonElement>('#scenes [data-scene="1"]')!.click();
+  coast.focus();
+};
 $('keepFrame').onclick = () => {
   settings.scene = true;
   settings.autoFrame = false;

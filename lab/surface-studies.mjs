@@ -769,3 +769,5 @@ export const surfaceStudies = [
     { gamma: 0.55, relief: 0.19 },
   ),
 ];
+
+export { line, ellipse, grain, soft };

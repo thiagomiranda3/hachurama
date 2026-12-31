@@ -157,7 +157,9 @@ function shade(x, y, w, h, angle, opacity = 0.29) {
   const u = Math.cos(angle),
     v = Math.sin(angle),
     lines = [];
-  for (let j = 0; j < 3 * h; j++) {
+  // Test the actual sample center. A fractional height can otherwise
+  // put the last chord beyond the ellipse, with a negative radicand.
+  for (let j = 0; j + 0.5 <= 3 * h; j++) {
     const t = ((j + 0.5) / (3 * h)) * 2 - 1;
     const span = Math.sqrt(1 - t * t) * (0.91 + 0.08 * Math.sin(j * 1.84));
     const at = (p, q = t) => [x + w * (u * p - v * q), y + h * (v * p + u * q)];

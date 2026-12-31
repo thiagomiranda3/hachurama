@@ -503,3 +503,39 @@ QUIET=100 COAT=1 FRINGE=1 npm run lab -- pale-edge
 npm run fringe -- reports/*-pale-base-* reports/*-pale-edge-*
 unset CASES
 ```
+
+## Sea and sky · 2026-12-31
+
+The directed studies precede each trial. Inspect the paper and the registered details. In `lab/coast-studies.mjs` the water marks follow individually placed bends with short broken reflections, separate dark silhouettes, light rims, a reserved foam line and varying pressure. The automatic path receives the same unmarked crop as Universal. All eight new photographs are CC0. The source URLs, authors, crops and SHA-256 digests are in that file. The Unsplash captures below predate the June 2017 license change.
+
+- [Aditya Siva](https://commons.wikimedia.org/wiki/File:Paddleboarding_at_Trincomalee_(Unsplash).jpg) supplied the bent sunrise horizon, [Ethan Robertson](https://commons.wikimedia.org/wiki/File:Sand_beach_by_the_ocean_(Unsplash).jpg) the shallow focus and glare, [Ramiro Cardozo](https://commons.wikimedia.org/wiki/File:View_of_a_horizon_from_a_beach_(Unsplash).jpg) the sea stacks, and [Karthika Manikandan](https://commons.wikimedia.org/wiki/File:Beach_with_a_cloudy_blue_sky.jpg) the overcast water.
+- [Rowan Heuvel](https://commons.wikimedia.org/wiki/File:Blue_car_under_blue_sky_(Unsplash).jpg) and [Brandmeister](https://commons.wikimedia.org/wiki/File:Blue_Mustang.jpg) supplied blue vehicle controls. Existing surf, pier and stream studies test foam, mountains and a waterfall.
+- Review after freezing the detector used [Julianibarra's panorama](https://commons.wikimedia.org/wiki/File:Waikiki_Beach,_Hawaii.jpg) and [Brodie Vissers' aerial shore](https://commons.wikimedia.org/wiki/File:Tropical-beach.jpg). Both remain validation cases for later work. The panorama shows tiny swimmers. The aerial breaker has no horizon.
+
+A simple gradient search confused a bright sunrise band 38% down the picture with a horizon near 60%. Color alone also picked up the cars. On a grid up to 384 pixels across, require a broad transition, calm sky and a rise in repeated vertical changes below it. Favor a sustained, cool band of ripples. Stop at a persistent change in color or direction. The sunrise estimate moved to 58%. The renderer adjusts existing marks around their centers, checks the original and proposed cubic hulls against a summed-area barrier, subdivides ambiguous hulls and skips the Structure layer and paper recovery. Testing just the endpoints left stray diagonals at the transition. A single large bounding box preserved too many crossing marks around rocks.
+
+Measurements below use a normal full-frame pass at seed 928371. The variation fraction is the sum of absolute horizontal pixel differences divided by the sum of absolute horizontal and vertical differences in a preselected water window. Lower indicates more horizontal marks. Zero would erase useful wave detail. Measure distance from the directed study as well as reduction from the base.
+
+| Open water | Directed | Universal | Landscape | Sea and sky |
+| --- | ---: | ---: | ---: | ---: |
+| Surf | .393 | .382 | .338 | .213 |
+| Paddle | .267 | .405 | .366 | .226 |
+| Footprints | .238 | .322 | .314 | .265 |
+| Headlands | .245 | .402 | .355 | .247 |
+| Squall | .185 | .324 | .312 | .268 |
+| Waikiki | .248 | .271 | .278 | .255 |
+
+All six windows lost diagonal variation. Five moved closer to the directed treatment. Surf became too horizontal. Mean MS-SSIM to the drawing was .7280 for Universal, .7225 for Landscape and .7468 with Sea and sky. Against the photograph the means were .6474, .6740 and .6782. The average absolute horizon offset was .90% of frame height. The two blue cars, pier, stream and overhead breaker kept identical PNGs. The option stays off by default.
+
+The paddleboard, silhouettes and small dark marks remain visible under magnification. The sky can look streaky and low surf still contains long diagonals. Ink differences near the swell below the swimmers reached .045 mean absolute error relative to Landscape. Do not assume unchanged pixels in an entire protected neighborhood. Uncertain horizons and strongly tilted viewpoints are reasons to retain the original drawing.
+
+```sh
+npm run references
+export CASES=paddle,footprints,headlands,meadow,mustang,squall,waikiki,tropic,pier,surf,brook
+PROOF=1 npm run lab -- coast-proof
+# Check full drawings, figures and rock silhouettes before automatic passes.
+npm run lab -- coast-base
+COAST=1 npm run lab -- coast-proposal
+npm run coast -- reports/*-coast-base-* reports/*-coast-proposal-*
+unset CASES
+```

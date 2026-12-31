@@ -7,6 +7,7 @@ export interface Options extends Controls {
   natural?: boolean;
   quiet?: number;
   fringe?: boolean;
+  coast?: boolean;
   backgroundHints?: BackgroundHint[];
   coat?: boolean;
   adaptive?: boolean;
@@ -41,6 +42,7 @@ export interface Sketch {
   subject: Subject;
   foreground?: number;
   paleEdges?: boolean;
+  seascape?: { level: number; bottom: number; air: number; waves: number };
   materialUse?: ResponseWeights;
   materialConfidence?: number;
   // Internal drawing-space geometry for selective pen application. A null

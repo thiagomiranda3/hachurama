@@ -1,3 +1,4 @@
+import { seascape } from './coast.ts';
 import { fringe } from './fringe.ts';
 import { separate, quietStrokes, removeEmpty } from './background.ts';
 import { inkResponse } from './nib.ts';
@@ -438,6 +439,10 @@ export function draw(
       count: size / 11,
       points: result,
     };
+    if (textured && opts.coast && opts.scene && options.subject === 'landscape') {
+      progress('Following the horizon');
+      sketch.seascape = seascape(data, W, H, f, fields, sketch);
+    }
     if (opts.instrument === 'dry ballpoint') sketch = dryPen(sketch, opts.seed);
     else if (opts.natural && opts.style !== 'stipple') {
       sketch.nib = opts.instrument;

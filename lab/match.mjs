@@ -21,6 +21,7 @@ export async function matchFolders(dirs, changed = []) {
     'fibers',
     'quiet',
     'fringe',
+    'coast',
   ]) {
     if (!changed.includes(key)) assert.deepEqual(proposal[key], base[key], key);
   }

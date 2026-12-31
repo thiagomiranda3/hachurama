@@ -1,8 +1,8 @@
 import type { Region } from './types.ts';
 import { smooth, blur } from './focus.ts';
 // Measure structure and color on a coarse grid.
-export function study(data: Uint8ClampedArray, W: number, H: number) {
-  const s = Math.min(1, 220 / Math.max(W, H)),
+export function study(data: Uint8ClampedArray, W: number, H: number, limit = 220) {
+  const s = Math.min(1, limit / Math.max(W, H)),
     w = Math.max(3, Math.round(W * s)),
     h = Math.max(3, Math.round(H * s)),
     n = w * h;

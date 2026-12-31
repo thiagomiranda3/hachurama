@@ -58,6 +58,7 @@ const manifest = {
   expression: process.env.EXPRESSION === '1',
   geometry: process.env.GEOMETRY === '1',
   quiet: Number(process.env.QUIET ?? 0) / 100,
+  coast: process.env.COAST === '1',
   fringe: process.env.FRINGE === '1',
   coat: process.env.COAT === '1',
   surfaceLines: process.env.MATERIALS === '1',
@@ -183,6 +184,7 @@ for (const study of cases) {
             style: variant === 'universal' ? 'realistic' : manifest.style,
             expression: variant !== 'universal' && manifest.expression,
             quiet: variant === 'universal' ? 0 : manifest.quiet,
+            coast: variant !== 'universal' && manifest.coast,
             fringe: variant !== 'universal' && manifest.fringe,
             coat: variant !== 'universal' && manifest.coat,
             surfaceLines: variant !== 'universal' && manifest.surfaceLines,
@@ -259,6 +261,7 @@ for (const study of cases) {
       geometry,
       elapsed: variant === 'assisted' ? null : elapsed,
       frame,
+      seascape: art.seascape,
       foreground: art.foreground,
       box: art.box,
       cropLoss: 1 - (art.box[2] - art.box[0]) * (art.box[3] - art.box[1]),
@@ -297,6 +300,7 @@ for (const study of cases) {
           'Universal',
           (manifest.style === 'realistic' ? subject : subject + ' · ' + manifest.style) +
             (manifest.coat ? ' · strands' : '') +
+            (manifest.coast ? ' · sea and sky' : '') +
             (manifest.fringe ? ' · fur edge' : '') +
             (manifest.surfaceLines ? ' · materials' : ''),
         ][i],
