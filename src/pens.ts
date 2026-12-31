@@ -167,6 +167,9 @@ export function penPanel(
       if (value && keep.checked) set(value, Number(amount.value), true);
       else set();
     },
+    get keep() {
+      return keep.checked;
+    },
     get amount() {
       return Number(amount.value);
     },

@@ -217,6 +217,24 @@
             <span id="stage" role="status"></span><button class="outline" id="cancel">Cancel</button>
           </div>
         </div>
+        <div id="proofTools">
+          <button class="outline" id="inspect" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="16" rx="3" />
+              <path d="M12 1v22M9 10l-2 2 2 2m6-4 2 2-2 2" /></svg
+            >Compare details
+          </button>
+          <button class="text" id="pinDrawing" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m14 2 8 8-3 1-4 4v4L5 9h4l4-4Zm-4 12-7 7" /></svg
+            >Pin drawing
+          </button>
+          <div id="pinnedProof" hidden>
+            <span id="pinnedSummary" role="status"></span>
+            <button class="text" id="restoreDrawing">Restore</button>
+            <button class="text" id="removeDrawing" aria-label="Remove pinned drawing">Remove</button>
+          </div>
+        </div>
         <details id="samplePen">
           <summary>Sample a pen</summary>
           <p>
@@ -417,6 +435,51 @@
       <div class="bar">
         <button id="center" class="text">Center</button
         ><button id="apply" class="primary">Apply focus</button>
+      </div>
+    </dialog>
+    <dialog id="proofDialog" aria-labelledby="proofTitle">
+      <div class="bar">
+        <h2 id="proofTitle">Compare details</h2>
+        <div class="buttons">
+          <button id="proofLess" aria-label="Zoom out">−</button>
+          <button id="proofFit" title="Fit the whole image">Fit</button>
+          <button id="proofMore" aria-label="Zoom in">+</button>
+          <button class="close" aria-label="Close comparison">×</button>
+        </div>
+      </div>
+      <div id="proofLabels">
+        <div class="modes" id="proofModes">
+          <button id="usePhoto" aria-pressed="true">Photo</button>
+          <button id="usePin" aria-pressed="false" hidden>Pinned</button>
+        </div>
+        <span id="proofCrop"></span><strong>Current</strong>
+      </div>
+      <div id="proofStage">
+        <canvas
+          id="proofCanvas"
+          aria-label="Aligned comparison of this drawing with the same photo or a pinned version"
+        ></canvas>
+        <div
+          id="divider"
+          tabindex="0"
+          role="slider"
+          aria-label="Comparison divider"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="50"
+          aria-describedby="proofHint"
+        >
+          <span
+            ><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5m6-10 5 5-5 5" /></svg
+          ></span>
+        </div>
+      </div>
+      <div class="bar" id="proofFooter">
+        <span id="proofHint"
+          >Drag the divider or use the arrow keys. Zoom in to pan by dragging or using Shift and
+          arrows.</span
+        >
+        <output id="proofScale">1×</output>
       </div>
     </dialog>
     <dialog id="zoom">

@@ -32,6 +32,8 @@ Every push to `main` runs [the Pages workflow](.github/workflows/pages.yml). Pul
 
 ## Studio controls
 
+- **Compare details** aligns the photo to the drawing. Drag the divider, use the wheel or pinch to zoom, then drag the image to pan. With the divider focused, use arrows to move it, Home and End to reveal either side, + or − for zoom and Shift with arrows for panning. Fit shows the complete comparison area.
+- **Pin drawing** keeps one completed version in memory. Change the tools and choose Compare details to inspect the pin against the current drawing, even during partial playback. Different frames show only their overlap. Restore recalls the pinned settings, pen, layer visibility and edits. Remove or open another photo to release the pin. It is separate from exported files.
 - **Subject** changes how marks respond to the image. Universal is the reference. Experimental Auto recognizes a limited set of color and structure patterns and falls back to Universal. Select a specialist manually for more control.
 - **Preserve expression** is an optional Person setting for one frontal portrait. It limits pressure changes near the eyes and mouth. A weak or occluded pattern retains Universal pressure. The score is a contrast heuristic. Inspect the result, especially with glasses or several people. Use Protect to lock strokes before editing. Drag Brow or Beard along hair growth for shorter directional marks.
 - **Adaptive surfaces** combines the subject's ink response with local measurements of grain, direction, contrast and light. Try Vehicle on a dark sky or Food on a glazed cup. Texture confidence measures how strongly the local filters responded. The option starts off.
@@ -48,4 +50,4 @@ Every push to `main` runs [the Pages workflow](.github/workflows/pages.yml). Pul
 - **Local adjustments** apply to the paper in order. Enable a brush and drag over the drawing. Protect locks covered marks against later brushes. Contour adds a cubic stroke. Drag its handles in the curve editor. Save settings to retain edits. Changing framing changes how paper coordinates line up with the photo.
 - **Stroke playback** replays the drawing in computation order with estimated timing. Seek, display the pen tip, change speed, or save an animated GIF or WebM where supported. Stroke JSON stores every visible curve with its estimated timing and pressure in calculation order. The smaller settings file is sufficient for replay with the original photo. PNG and SVG always export the complete drawing.
 
-See [research notes and reproducible experiments](docs/EXPERIMENTS.md) and the [development backlog](docs/BACKLOG.md). The included browser GIF encoder uses [gifenc under MIT](public/gifenc-license.txt).
+See [research notes and reproducible experiments](docs/EXPERIMENTS.md), the [original backlog](docs/BACKLOG.md) and the [product review and next studies](docs/NEXT.md). The included browser GIF encoder uses [gifenc under MIT](public/gifenc-license.txt).

@@ -2,6 +2,8 @@
 
 The goal is to match the finish and expression of individually directed ink studies on unfamiliar photographs. A working prototype does not close a research question. A check marks an implemented item with evidence. See [experiments](EXPERIMENTS.md) for limitations and rejected trials.
 
+Continue with the [photo-to-drawing product review and follow-up backlog](NEXT.md).
+
 ## TC-01 · Visual regression lab
 
 - [x] Generate separate experiment folders with manifests, registered comparisons, enlarged details, error maps and an HTML report.

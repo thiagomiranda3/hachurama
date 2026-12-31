@@ -1,0 +1,50 @@
+# Photo-to-drawing backlog
+
+This is the second series after the [original 56 items](BACKLOG.md). The goal is a more convincing drawing of the supplied subject, on the user's device. Curves must be traceable to the photo, a documented deterministic construction or an explicit brush gesture. Keep the default photo-to-drawing workflow short. Advanced controls belong in optional panels.
+
+## Product review · 2026-12-31
+
+This review covers published features. It is not a timed trial or a claim about the internal algorithms. No user photographs were submitted to any service.
+
+| Product and evidence | What a photographer can do | Opportunity for Hachurama |
+| --- | --- | --- |
+| AKVIS Sketch [Maestro](https://akvis.com/en/sketch-tutorial/howwork/maestro.php), [tools](https://akvis.com/en/sketch-tutorial/howwork/tools.php) and [background](https://akvis.com/en/sketch-tutorial/howwork/background.php) | Vary hatch coverage, transverse strokes and contour cleanup. Direct strokes and soften distractions. | Condition transverse strokes on observed structure. Separate line strength, surrounding tones and background pressure. |
+| FotoSketcher Studio [preview and simplification](https://fotosketcher.com/FotoSketcher_Studio_Help.pdf#page=9), [brush](https://fotosketcher.com/FotoSketcher_Studio_Help.pdf#page=14) and [comparison](https://fotosketcher.com/FotoSketcher_Studio_Help.pdf#page=21) | Preview effects, paint selectively, revisit earlier stages and compare with the source. | Inspect the same eye at high magnification on the exact paper transform. Restore a chosen pass and apply local corrections. |
+| [Clip Studio Paint EX](https://help.clip-studio.com/en-us/manual_en/390_filters/Convert_to_lines_and_tones_%28EX_only%29.htm) | Extract lines and tones into separate layers, control line extraction and optionally omit shading. | Find the persistent edges of the actual subject at several scales. Offer line art and recoverable shading. |
+| [Illustrator Image Trace](https://helpx.adobe.com/au/illustrator/desktop/manage-objects/traces-mockups-symbols/image-trace-panel-options.html) | Adjust fit, corners and noise rejection for vectorization. | Consolidate connected contours, preserve corners and test corner displacement on objects. |
+| [Artista Sketch](https://jixipix.com/artista-sketch/info-desktop.html) and [Inkwork](https://apps.apple.com/us/app/inkwork/id1324779582) | Reuse settings, adjust the amount of detail and choose paper and ink appearances. | Compare a short selection of working styles on the user's photo. Preserve the actual stroke sequence across color changes. |
+| [SketchMee Pro](https://apps.apple.com/au/app/sketchmee-pro/id409996212?mt=12) | Crop the output, export a vector PDF or separate pencil layers. | Produce a correctly sized print and allow the ink to be reused away from white paper. |
+| SoftOrbits [Sketch Drawer](https://www.softorbits.net/photo-to-sketch-converter/) | Process multiple images together in the desktop program. | Check a consistent set of drawing choices across a local series without retaining the images. |
+
+## Acceptance rules
+
+- Review each new drawing method against an individually directed study and Universal, using the same frame and seed. Inspect a held-out group after adjusting on development cases. Record both adverse effects and successful cases. No private reports enter the repository.
+- Test controls on a narrow phone and desktop. Compare the completed drawing, exports and recipe replay. Preserve existing recipes, opt out cleanly and keep the studio usable offline once loaded.
+- Keep the [expression checks](EXPERIMENTS.md#expression-under-occlusion--2026-12-31) for portrait work. A better mean score cannot compensate for a changed expression. The default Universal drawing is the control.
+
+## First priority · Read the photograph
+
+[Registered inspection and proof checks](EXPERIMENTS.md#registered-inspection--2026-12-31) cover P01 and P02.
+
+- [x] **P01 · Registered inspection.** Compare the original and final drawing through a movable divider. Use the exact crop, margin and analysis aspect ratio. Support synchronized zoom, pan, keyboard and touch. Verify with a cropped portrait, a landscape and a small detail under magnification.
+- [x] **P02 · Keep a proof.** Pin a completed drawing from the current photo for comparison. Prevent mismatched framing from masquerading as a change in line quality. Restore settings, edits and pen exactly. Release the proof on a new photo or explicit removal.
+- [ ] **P03 · Quiet backgrounds.** Reduce ink behind a portrait without cropping the paper. Preserve the dog in front of a grid, a light coat on a dark wall and a dark coat on a light ground. Check for halos and protect glints. Offer a reversible strength control.
+- [ ] **P04 · Light silhouettes.** Recover the edge of pale fur with broken, directional strokes. Suppress hard rings, double edges and invented whiskers. Require visible ear and crown separation on independent pale animals.
+- [ ] **P05 · Sea and sky.** In Landscape, test long low-contrast horizontal bands, cloud highlights and the scale of ripples. Reduce diagonal marks on open water without covering tiny figures, surf or distant land. Test a blue car and a non-coastal scene for false responses.
+- [ ] **P06 · Line hierarchy.** Vary structural strokes separately from hatch and shadow strength. Keep catchlights and the subject outline readable. Preserve base geometry, layer visibility, editing, playback and replay at neutral settings.
+
+## Second priority · Refine the drawing
+
+- [ ] **P07 · Continuous contours.** Extract coherent curves at multiple scales. Reject texture fragments, keep narrow gaps and turn sharply at real corners. Compare edge continuity and displacement on architecture, vehicles and faces.
+- [ ] **P08 · Crosshatch direction.** Allow selective control of crossing strokes. Keep the original flow where neighboring evidence is strong. Compare direction, blank paper and shadow depth on skin, cloth and reflective metal.
+- [ ] **P09 · Local guidance.** Make a direction gesture fan out across a bounded region. Avoid crossing strong image boundaries. Add reversible protection and preview the affected area before committing a change.
+- [ ] **P10 · Reusable looks.** Use a small local settings file across other photos. Omit crop, focus coordinates, brush paths, dimensions, names and sampled pen by default. Compare multiple approaches on the same input before committing to a long pass.
+- [ ] **P11 · Ink and paper.** Allow independent ink and paper colors. Reproduce transparent gaps, highlight recovery and fine tips consistently in preview, PNG and SVG. Confirm geometry stays identical when only colors change.
+- [ ] **P12 · Scale-aware pen.** Compare different scans of a calibrated physical mark. Separate stiffness of the apparent width response from deposit strength. Verify on other physical marks and reject changes that thicken fine details.
+
+## Third priority · Finish a series
+
+- [ ] **P13 · Print.** Export a local vector PDF at a chosen page size with explicit margins and fit. Check aspect, visible layers, paper, measurements and rendered coverage against the full drawing.
+- [ ] **P14 · Isolated ink.** Save a transparent drawing and independently usable layers. White recovery strokes must lift prior ink when the paper changes. Check isolated output on both a dark ground and a white one.
+- [ ] **P15 · Local series.** Process a bounded group of uploads sequentially with cancellation, progress and error isolation. Reproduce a single-image run, keep names out of settings and release each decoded image.
+- [ ] **P16 · Independent review.** Reserve unrelated public-domain photos across difficult subjects. Run the shipped methods without tuning on these controls. Publish a short assessment of where each option helps and where Universal remains preferable.

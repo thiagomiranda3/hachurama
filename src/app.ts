@@ -1,3 +1,4 @@
+import { inspection } from './inspection.ts';
 import { validAmount } from './engine/pen-file.ts';
 import { nibDescriptions } from './engine/nib.ts';
 import { penPanel } from './pens.ts';
@@ -167,6 +168,7 @@ async function openFile(file: File | undefined, asReference = false) {
     ctx.drawImage(img, 0, 0, c.width, c.height);
     const pixels = ctx.getImageData(0, 0, c.width, c.height).data;
     if (input) URL.revokeObjectURL(input.url);
+    proofs.clear();
     cache = drawings();
     stopWorker();
     input = {
@@ -433,6 +435,42 @@ const adjustments = editor($('picture'), () => {
     preview(previous);
   }
 });
+function readRevision() {
+  if (!art || !input || locked) return;
+  return {
+    sketch: art,
+    color,
+    summary: [art.subject, settings.style, color].join(' · '),
+    state: {
+      settings,
+      color,
+      hidden: hiddenLayers,
+      edits: adjustments.get(),
+      gesture: pens.value,
+      penAmount: pens.amount,
+      keep: pens.keep,
+    },
+  };
+}
+const proofs = inspection(
+  readRevision,
+  () => input,
+  (revision) => {
+    settings = revision.settings;
+    color = revision.color;
+    group('colors', 'color', color);
+    for (const [id] of ranges) {
+      $(id).value = String(Math.round(settings[id] * 100));
+      $(id + 'Value').textContent = $(id).value + '%';
+    }
+    setLayers(revision.hidden);
+    adjustments.set(revision.edits);
+    pens.set(revision.gesture, revision.penAmount, revision.keep);
+    show('results', 'auto');
+    render();
+  },
+  notice,
+);
 $('sequence').onclick = async () => {
   if (!input || !art || locked) return;
   const snapshot = art,
@@ -476,6 +514,7 @@ for (const ext of ['gif', 'webm'] as const) {
 }
 function exporting(on: boolean) {
   locked = on;
+  proofs.ready(!on && !!art);
   for (const id of ['sequence', 'gif', 'webm', 'png', 'svg', 'parameters'] as const)
     $(id).disabled = on || !art;
 }

@@ -1,3 +1,4 @@
+import { checkInspection } from './check-inspection.mjs';
 import { checkSheet } from './check-sheet.mjs';
 import { verifyInk } from '../lab/browser-ink.mjs';
 import { preview } from 'vite';
@@ -248,6 +249,7 @@ try {
   assert.equal(await digest(), mixedPen, 'Recipe must restore the exact same pen influence');
   assert.ok(await page.isChecked('#surfaceLines'));
   assert.ok(await page.isChecked('#natural'));
+  await checkInspection(page, ready, digest);
   if (process.env.MEDIA) {
     assert.equal((await save('gif')).subarray(0, 3).toString(), 'GIF');
     if (await page.isVisible('#webm')) assert.equal((await save('webm')).readUInt32BE(0), 0x1a45dfa3);
@@ -261,6 +263,7 @@ try {
   await ready();
   assert.equal(await page.inputValue('#penAmount'), '65');
   assert.ok(await page.isChecked('#keepPen'));
+  assert.ok(await page.isHidden('#pinnedProof'));
   assert.deepEqual(JSON.parse(await save('parameters')).gesture, JSON.parse(penFile).gesture);
   await page.selectOption('#subject', 'person');
   await page.check('#expression');
