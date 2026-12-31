@@ -251,7 +251,16 @@ export function separate(
   const coverage = mask.reduce((a, b) => a + b, 0) / n;
   if (coverage < 0.06 || coverage > 0.95) return null;
   if (output.contrast < 0.4) return null;
-  return { w, h, mask: output.mask, coverage, contrast: output.contrast };
+  return {
+    w,
+    h,
+    luma: Y,
+    redGreen: A,
+    greenBlue: B,
+    mask: output.mask,
+    coverage,
+    contrast: output.contrast,
+  };
 }
 
 export type Matte = NonNullable<ReturnType<typeof separate>>;

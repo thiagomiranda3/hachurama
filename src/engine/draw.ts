@@ -1,3 +1,4 @@
+import { fringe } from './fringe.ts';
 import { separate, quietStrokes, removeEmpty } from './background.ts';
 import { inkResponse } from './nib.ts';
 import { surfaceStrokes } from './surface-strokes.ts';
@@ -384,10 +385,23 @@ export function draw(
       adapt && (opts.subject !== 'person' || pattern)
         ? surfaceStrokes(result, f, fields, { data, width: W, height: H }, opts.subject, pattern)
         : undefined;
+    let matte = null;
+    if (opts.quiet && opts.scene && options.subject === 'animal') {
+      progress('Separating the background');
+      matte = separate(data, W, H, opts);
+    }
+    let paleEdges = false;
     const underlying = result;
-    if (coat && (!protect || face)) {
+    if ((coat || (matte && textured && opts.fringe)) && (!protect || face)) {
       progress('Following fur and hair');
-      const { guards, strays } = strands(f, fields, opts, pattern);
+      const { guards, strays } = coat
+        ? strands(f, fields, opts, pattern)
+        : { guards: [] as number[], strays: [] as number[] };
+      if (matte && opts.fringe) {
+        const tips = fringe(f, fields, matte, opts);
+        paleEdges = tips.length > 0;
+        for (const entry of tips) strays.push(entry);
+      }
       if (guards.length || strays.length) {
         result = new Float32Array(size + guards.length + strays.length);
         result.set(underlying);
@@ -429,14 +443,11 @@ export function draw(
       sketch.nib = opts.instrument;
       inkResponse(sketch.points, opts.instrument);
     }
-    if (opts.quiet && opts.scene && options.subject === 'animal') {
-      progress('Separating the background');
-      const matte = separate(data, W, H, opts);
-      if (matte) {
-        quietStrokes(sketch.points, w, h, matte, opts.quiet);
-        sketch.foreground = matte.coverage;
-        if (opts.quiet === 1) removeEmpty(sketch);
-      }
+    if (matte && opts.quiet) {
+      quietStrokes(sketch.points, w, h, matte, opts.quiet);
+      if (paleEdges) sketch.paleEdges = true;
+      sketch.foreground = matte.coverage;
+      if (opts.quiet === 1) removeEmpty(sketch);
     }
     return sketch;
   }

@@ -1,3 +1,5 @@
+import { lightStudies } from './light-studies.mjs';
+import { crownStudies } from './crown-studies.mjs';
 import { paleStudies, darkStudies } from './pale-studies.mjs';
 import { silhouetteStudies } from './silhouette-studies.mjs';
 import { surfaceStudies } from './surface-studies.mjs';
@@ -38,6 +40,8 @@ export const cases = catalog([
   ...portraits,
   ...heads,
   ...coats,
+  ...lightStudies,
+  ...crownStudies,
   ...paleStudies,
   ...darkStudies,
   ...silhouetteStudies,

@@ -52,7 +52,9 @@ export function focusDialog(
         const active = new MatteWorker();
         worker = active;
         worker.onerror = failed;
-        worker.onmessage = ({ data: m }: MessageEvent<Matte | null>) => {
+        worker.onmessage = ({
+          data: m,
+        }: MessageEvent<Pick<Matte, 'w' | 'h' | 'mask' | 'coverage'> | null>) => {
           if (worker !== active) return;
           stop();
           if (!m) {

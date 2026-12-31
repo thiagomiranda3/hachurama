@@ -465,3 +465,41 @@ QUIET=100 npm run lab -- background-quiet
 npm run backgrounds -- reports/*-background-original-* reports/*-background-quiet-*
 unset CASES
 ```
+
+## Pale fur · 2026-12-31
+
+P04 in 3.18 adds optional **Pale fur edges** to Realistic and Fine hatching in Animal with Quiet background. Light tips can disappear where the outer shading is gone. The proposed marks are constrained to the local silhouette. The pen follows short sections of the measured brightness step and makes separate open fans of hair perpendicular or oblique to the edge. Local orientation tensors, two smoothed boundary normals and color differences set the tilt and strength. A strong color change can help where relative brightness alone fails. No anatomical points or long whisker templates are inferred.
+
+The first pass left very short sawtooth clusters. Longer strokes based only on the fine normals crossed one another. Coarser normals and a bounded angle correction reduced those crossings. A trial also changed 241 pixels in the sleeping cat's eyelid windows. Absolute brightness and exclusion zones around dark details now prevent that regression. Low-light scenes, low boundary confidence and dark coats can trigger no marks at all. Disabling the option recovers the exact old drawing. The extra marks are appended to Flyaways. Removing both hair layers retains the original underdrawing even for dry pen skips. Old recipes do not enable the option.
+
+### Registration and evidence
+
+Four CC0 photographs extend the previous background set. See `lab/crown-studies.mjs` and `lab/light-studies.mjs`. Directed studies retain the shape of each ear, the closed lids on the cat and the line of the mouth. The assisted forehead of the puppy initially had a diagonal band. Reducing the pressure there and adding upright tufts gave it a softer shape.
+
+- The [Samoyed in the woods](https://commons.wikimedia.org/wiki/File:Samoyed_in_the_woods_(54052050412).jpg) by PeCeT_full and the [sleeping cat](https://commons.wikimedia.org/wiki/File:White_sleepy_cat.jpg) by ABCDéLTDP revealed defects, so they are diagnostics for this pass.
+- The independently sourced [Samoyed puppy](https://commons.wikimedia.org/wiki/File:%D0%A9%D0%B5%D0%BD%D0%BE%D0%BA_%D1%81%D0%B0%D0%BC%D0%BE%D0%B5%D0%B4%D0%B0.jpg) by ALEEN and [Arctic fox](https://commons.wikimedia.org/wiki/File:Arctic_Fox_(24434689591).jpg) by Mathias Appel were held for the final comparison. Both have detailed directed studies and independent photo registration.
+
+`lab/check-fringe.mjs` compares the same crop, ink, quality, seed, base hair settings and full background reduction. Each column samples four pixels above through 24 below the directed outline at study scale. A blank column has no local ink over .038 after a radius-two box filter. A lower blank fraction alone can reward a solid ring, so inspect enlarged details and compare ink to the directed target as well.
+
+| Case | Blank columns before → after | Mean ink before → after | Directed mean |
+| --- | ---: | ---: | ---: |
+| woodland | 60.4% → 10.8% | .0152 → .0439 | .0899 |
+| pearl | 51.3% → 1.1% | .0180 → .0530 | .0997 |
+| gate | 49.5% → 9.6% | .0227 → .0465 | .0787 |
+| market | 11.9% → 0.0% | .0287 → .0617 | .0702 |
+| terrace | 5.5% → 2.0% | .0641 → .0945 | .1221 |
+| ribbon | 27.5% → 13.7% | .0197 → .0395 | .0557 |
+| rocks | 28.3% → 27.6% | .1248 → .1405 | .1206 |
+
+The independent puppy gained definition around the crown. The fox's dark ears were already clear and the new marks added too much ink. The option stays off by default. Global ink MAE increased by up to .0009 even on some improved silhouettes. The bright tips can still be faint against white paper. In the 14-case comparison all undercoat PNGs were identical, including the difficult dark-on-dark case. There were no changed pixels in 59,666 aligned samples across 11 sets of eye or occlusion windows. These observations apply to the listed settings only.
+
+```sh
+npm run references
+export CASES=gate,market,wool,tilt,charcoal,snow,velvet,spitz,pearl,terrace,woodland,dusk,ribbon,rocks
+PROOF=1 npm run lab -- pale-proof
+# Inspect full portraits and aligned crops before automatic trials.
+QUIET=100 COAT=1 npm run lab -- pale-base
+QUIET=100 COAT=1 FRINGE=1 npm run lab -- pale-edge
+npm run fringe -- reports/*-pale-base-* reports/*-pale-edge-*
+unset CASES
+```

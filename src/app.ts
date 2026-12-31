@@ -49,6 +49,7 @@ const defaults: Options = {
   surfaceLines: false,
   expression: false,
   coat: false,
+  fringe: false,
   quiet: 0,
   backgroundHints: [],
   cx: 0.5,
@@ -266,6 +267,11 @@ expression.onchange = () => {
   settings.expression = expression.checked;
   render();
 };
+const fringe = $('fringe') as HTMLInputElement;
+fringe.onchange = () => {
+  settings.fringe = fringe.checked;
+  render();
+};
 const coat = $('coat') as HTMLInputElement;
 coat.onchange = () => {
   settings.coat = coat.checked;
@@ -334,6 +340,7 @@ $('recipe').onchange = async (e) => {
       (p?.expression !== undefined && typeof p.expression !== 'boolean') ||
       (p?.backgroundHints !== undefined && !validHints(p.backgroundHints)) ||
       (p?.quiet !== undefined && !valid(p.quiet, 0, 1)) ||
+      (p?.fringe !== undefined && typeof p.fringe !== 'boolean') ||
       (p?.coat !== undefined && typeof p.coat !== 'boolean') ||
       (p?.surfaceLines !== undefined && typeof p.surfaceLines !== 'boolean') ||
       (p?.adaptive !== undefined && typeof p.adaptive !== 'boolean') ||
@@ -366,6 +373,7 @@ $('recipe').onchange = async (e) => {
       surfaceLines: p.surfaceLines ?? false,
       expression: p.expression ?? false,
       coat: p.coat ?? false,
+      fringe: p.fringe ?? false,
       quiet: p.quiet ?? 0,
       backgroundHints: p.backgroundHints ?? [],
       cx: p.cx,
@@ -548,12 +556,21 @@ function preview(previous?: Sketch) {
     previousEnd = layer.end;
   }
   for (const el of layerInputs)
-    if (el.value === 'Strands' || el.value === 'Flyaways') el.parentElement!.hidden = !fibers;
+    if (el.value === 'Strands' || el.value === 'Flyaways')
+      el.parentElement!.hidden =
+        !fibers || !(last?.art.layers ?? art.layers).some((layer) => layer.name === el.value);
   $('quietInfo').textContent = !settings.quiet
     ? 'Fade ink around one animal without cropping the photo.'
     : art.foreground === undefined
       ? 'Uncertain boundary. Drawing unchanged. Try a different focus or reach.'
       : 'Estimated subject area · ' + Math.round(art.foreground * 100) + '% of the photo.';
+  const edgeActive =
+    settings.fringe && settings.scene && settings.quiet && settings.subject === 'animal';
+  $('fringeInfo').textContent = !edgeActive
+    ? 'Define light tufts along the silhouette.'
+    : !art.paleEdges
+      ? 'No reliable light edge. Kept the original lines.'
+      : 'Adjust the new tips in Flyaways.';
   $('coatInfo').textContent = !settings.coat
     ? 'Follow the direction of the fur or hair.'
     : fibers
@@ -625,6 +642,8 @@ function render(delay = 0) {
     !settings.adaptive || !['realistic', 'fine hatching'].includes(settings.style);
   expression.checked = !!settings.expression;
   coat.checked = !!settings.coat;
+  fringe.checked = !!settings.fringe;
+  $('fringePanel').hidden = !settings.quiet || !['realistic', 'fine hatching'].includes(settings.style);
   const animal = settings.subject === 'animal' && settings.style !== 'continuous';
   $('keepFrame').hidden = !animal || settings.scene;
   $('backgroundPanel').hidden = !animal || !settings.scene;

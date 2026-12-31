@@ -28,10 +28,10 @@ This review covers published features. It is not a timed trial or a claim about 
 
 - [x] **P01 · Registered inspection.** Compare the original and final drawing through a movable divider. Use the exact crop, margin and analysis aspect ratio. Support synchronized zoom, pan, keyboard and touch. Verify with a cropped portrait, a landscape and a small detail under magnification.
 - [x] **P02 · Keep a proof.** Pin a completed drawing from the current photo for comparison. Prevent mismatched framing from masquerading as a change in line quality. Restore settings, edits and pen exactly. Release the proof on a new photo or explicit removal.
-[Animal background studies and limitations](EXPERIMENTS.md#animal-backgrounds--2026-12-31)
+[Animal backgrounds](EXPERIMENTS.md#animal-backgrounds--2026-12-31) and [pale fur tests](EXPERIMENTS.md#pale-fur--2026-12-31) cover P03 and P04.
 
 - [x] **P03 · Quiet backgrounds.** Reduce ink behind a portrait without cropping the paper. Preserve the dog in front of a grid, a light coat on a dark wall and a dark coat on a light ground. Check for halos and protect glints. Offer a reversible strength control.
-- [ ] **P04 · Light silhouettes.** Recover the edge of pale fur with broken, directional strokes. Suppress hard rings, double edges and invented whiskers. Require visible ear and crown separation on independent pale animals.
+- [x] **P04 · Light silhouettes.** Recover the edge of pale fur with broken, directional strokes. Suppress hard rings, double edges and invented whiskers. Require visible ear and crown separation on independent pale animals.
 - [ ] **P05 · Sea and sky.** In Landscape, test long low-contrast horizontal bands, cloud highlights and the scale of ripples. Reduce diagonal marks on open water without covering tiny figures, surf or distant land. Test a blue car and a non-coastal scene for false responses.
 - [ ] **P06 · Line hierarchy.** Vary structural strokes separately from hatch and shadow strength. Keep catchlights and the subject outline readable. Preserve base geometry, layer visibility, editing, playback and replay at neutral settings.
 

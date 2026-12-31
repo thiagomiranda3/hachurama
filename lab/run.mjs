@@ -58,6 +58,7 @@ const manifest = {
   expression: process.env.EXPRESSION === '1',
   geometry: process.env.GEOMETRY === '1',
   quiet: Number(process.env.QUIET ?? 0) / 100,
+  fringe: process.env.FRINGE === '1',
   coat: process.env.COAT === '1',
   surfaceLines: process.env.MATERIALS === '1',
   adaptive: process.env.ADAPTIVE === '1' || process.env.MATERIALS === '1',
@@ -182,6 +183,7 @@ for (const study of cases) {
             style: variant === 'universal' ? 'realistic' : manifest.style,
             expression: variant !== 'universal' && manifest.expression,
             quiet: variant === 'universal' ? 0 : manifest.quiet,
+            fringe: variant !== 'universal' && manifest.fringe,
             coat: variant !== 'universal' && manifest.coat,
             surfaceLines: variant !== 'universal' && manifest.surfaceLines,
             adaptive: variant !== 'universal' && manifest.adaptive,
@@ -238,7 +240,7 @@ for (const study of cases) {
         Math.hypot(art.points[i] - art.points[i + 6], art.points[i + 1] - art.points[i + 7]) < 5,
       );
     let undercoat;
-    if (manifest.coat && variant === subject) {
+    if ((manifest.coat || manifest.fringe) && variant === subject) {
       const base = visibleLayers(art, ['Strands', 'Flyaways']);
       const plain = createCanvas(1, 1);
       paint(plain, base, 2100);
@@ -295,6 +297,7 @@ for (const study of cases) {
           'Universal',
           (manifest.style === 'realistic' ? subject : subject + ' · ' + manifest.style) +
             (manifest.coat ? ' · strands' : '') +
+            (manifest.fringe ? ' · fur edge' : '') +
             (manifest.surfaceLines ? ' · materials' : ''),
         ][i],
         i * width + 12,

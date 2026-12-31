@@ -1288,6 +1288,7 @@ summary {
   border-radius: 10px;
 }
 #backgroundPanel small {
+  display: block;
   margin-bottom: 3px;
 }
 #backgroundPanel .text,
@@ -1298,7 +1299,7 @@ summary {
   font-size: 12px;
   min-height: 32px;
 }
-#backgroundPanel input {
+#backgroundPanel input[type='range'] {
   display: block;
   margin: 5px 0;
 }

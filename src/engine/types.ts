@@ -6,6 +6,7 @@ export type BackgroundHint = [x: number, y: number, sign: -1 | 1];
 export interface Options extends Controls {
   natural?: boolean;
   quiet?: number;
+  fringe?: boolean;
   backgroundHints?: BackgroundHint[];
   coat?: boolean;
   adaptive?: boolean;
@@ -39,6 +40,7 @@ export interface Sketch {
   isolated: boolean;
   subject: Subject;
   foreground?: number;
+  paleEdges?: boolean;
   materialUse?: ResponseWeights;
   materialConfidence?: number;
   // Internal drawing-space geometry for selective pen application. A null

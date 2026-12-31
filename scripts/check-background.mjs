@@ -67,12 +67,21 @@ export async function checkBackground(page, ready, digest, save) {
   await page.click('#apply');
   await ready();
   assert.ok((await page.textContent('#quietInfo')).includes(estimate));
+  const quietOnly = await digest();
+  await page.check('#fringe');
+  await ready();
+  assert.match(await page.textContent('#fringeInfo'), /Flyaways/);
+  assert.notEqual(await digest(), quietOnly);
   const result = await digest(),
     settings = await save('parameters');
   const parsed = JSON.parse(settings);
   assert.equal(parsed.settings.backgroundHints.length, 1);
   assert.equal(parsed.settings.backgroundHints[0][2], -1);
   assert.equal(parsed.settings.quiet, 1);
+  assert.ok(parsed.settings.fringe);
+  await page.uncheck('#fringe');
+  await ready();
+  assert.equal(await digest(), quietOnly);
   await page.fill('#quiet', '0');
   await ready();
   assert.equal(await digest(), full);
@@ -83,6 +92,7 @@ export async function checkBackground(page, ready, digest, save) {
   });
   await page.waitForFunction(() => document.querySelector('#quiet').value === '100');
   await ready();
+  assert.ok(await page.isChecked('#fringe'));
   assert.equal(await digest(), result);
   await page.click('#setSubject');
   await page.click('#center');

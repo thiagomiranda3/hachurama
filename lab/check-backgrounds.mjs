@@ -18,6 +18,7 @@ for (const key of [
   'quality',
   'expression',
   'coat',
+  'fringe',
   'style',
   'adaptive',
   'surfaceLines',
