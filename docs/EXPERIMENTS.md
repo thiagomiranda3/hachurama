@@ -2,7 +2,7 @@
 
 ## Reproduce the comparisons
 
-Use a full clone with the first public commit available. The lab checks the digest of each source. It uses the [public-domain NASA astronaut portrait](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut) for the smile study and [Chelsea by Stefan van der Walt](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea) for fur. Use [Camera by Lav Varshney](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.camera) and [Coffee by Rachel Michetti](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee) as CC0 validation photos. Fetch the four additional inputs once on the developer machine. No research files are requested by the studio.
+Use a full clone with the first public commit available. The lab checks the digest of each source. It uses the [public-domain NASA astronaut portrait](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.astronaut) for the smile study and [Chelsea by Stefan van der Walt](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.chelsea) for fur. Use [Camera by Lav Varshney](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.camera) and [Coffee by Rachel Michetti](https://scikit-image.org/docs/stable/api/skimage.data.html#skimage.data.coffee) as CC0 validation photos. Two more public domain NASA portraits show [Mae Jemison](https://commons.wikimedia.org/wiki/File:Mae_Carol_Jemison.jpg) and [Anna Fisher](https://commons.wikimedia.org/wiki/File:Anna_L._Fisher_Portrait.jpg). Fetch the six additional inputs once on the developer machine. No research files are requested by the studio.
 
 ```sh
 npm ci
@@ -12,6 +12,8 @@ do
   curl -fsSL "https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/$name.png" -o ".local/$name.png"
 done
 curl -fsSL https://raw.githubusercontent.com/scikit-image/scikit-image/v0.24.0/skimage/data/rocket.jpg -o .local/rocket.jpg
+curl -fsSL https://upload.wikimedia.org/wikipedia/commons/5/55/Mae_Carol_Jemison.jpg -o .local/Mae_Carol_Jemison.jpg
+curl -fsSL https://upload.wikimedia.org/wikipedia/commons/d/d8/Anna_L._Fisher_Portrait.jpg -o .local/Anna_L._Fisher_Portrait.jpg
 npm run lab -- normal
 QUALITY=high npm run lab -- high
 ```
@@ -122,3 +124,20 @@ Person and Animal permit only bounded pressure changes. Strong edges, mask bound
 Run `npm run swatches` to compare all ten styles on one composition and seed. Inspect `reports/swatches.png` plus `reports/pen-1.png` and `reports/pen-10.png` at native size. The first sheet shows more concentrated dots in Stipple, short high-contrast outlines in Minimal, a lighter Sketch, regular direction in Engraving, and greater edge disturbance in Scribble. Realistic and Hyperreal differ only slightly at thumbnail scale. The first Continuous trial had gaps because each segment tapered to zero. Round caps and shared endpoints retain the serpentine centerline on the second proof. It is one trajectory represented by many variable-weight segments. Edits can interrupt it. Continuous uses the analysis resolution but bypasses hatching and iterative pressure passes.
 
 Dry ballpoint uses a sinusoidal velocity envelope and its acceleration, tilt from stroke direction, spatial tooth, a pressure-dependent width, bounded exponential ink deposition and correlated seeded hand drift. A small fraction of long low-pressure marks split into exact cubic subintervals with a short gap. At 10× the blue marks taper into darker intersections and the dry gap is visible. The approach is a visual approximation. A physical comparison with multiple real pens remains outstanding. Normal ballpoint retains the reference rendering.
+
+## Portrait pressure · 2026-12-30
+
+Run `npm run filters` and `npm run locate`. Then compare `CASES=jemison,fisher,astronaut,camera npm run lab -- portraits` with `EXPRESSION=1 CASES=jemison,fisher,astronaut,camera npm run lab -- preserve`. The new studies trace eyelids, catchlights, brows, lips and smile asymmetry independently. Pressure falls below the eyes. All seven images have now been inspected during development. Prior validation results describe earlier revisions only.
+
+The filter experiment compares local fine-detail recall against the original crop. For Jemison and Fisher respectively, bilateral smoothing retained 0.956 and 0.910, anisotropic diffusion 0.950 and 0.897, frequency separation 0.944 and 0.910, illumination adjustment 1.000 and 1.000, and curvature-sensitive smoothing 0.988 and 0.983. Diffusion softened fine folds. None is enabled in the renderer. Prefer selective pressure control along observed lines.
+
+Two horizontal dark bands and a mouth-sized contrast patch are weak evidence. The first search accepted the spoon and camera. A bilateral mismatch check now rejects these and the cat and rocket. Scores on the frontal studies were 0.69, 0.62 and 1.00. These are heuristic scores, not probabilities. No estimated point can add a stroke. The eight regional priorities in the backlog are continuous protective weights. They do not identify anatomical boundaries.
+
+| Detail | Person error | Broad correction | Local correction | Local MS-SSIM |
+| --- | ---: | ---: | ---: | ---: |
+| Jemison | 0.00546 | 0.00905 | 0.00439 | 0.99250 |
+| Fisher | 0.00520 | 0.00621 | 0.00472 | 0.98915 |
+| Astronaut | — | 0.00927 | 0.00709 | 0.97453 |
+| Camera | 0.00538 | 0.00538 | 0.00538 | 0.99235 |
+
+The narrow version retains the original pressure in the central face and slightly lightens smooth shadows below each eye. A close review shows preserved pupil highlights, tilted lips and smiling folds. Differences at thumbnail size are subtle. The assisted smile on the low-resolution astronaut retains clearer tooth boundaries. Universal still wins on whole-image ink error. Keep this behind an explicit Person checkbox. Test glasses, occlusion, profile views and closed eyes separately before considering broader use.

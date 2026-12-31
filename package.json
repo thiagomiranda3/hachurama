@@ -1,6 +1,6 @@
 {
   "name": "hachurama",
-  "version": "3.5.0",
+  "version": "3.6.0",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -20,7 +20,9 @@
     "lab": "node lab/run.mjs",
     "calibrate": "node lab/calibrate.mjs",
     "bench": "node lab/bench.mjs",
-    "swatches": "node lab/swatches.mjs"
+    "swatches": "node lab/swatches.mjs",
+    "filters": "node lab/filters.mjs",
+    "locate": "node lab/locate.mjs"
   },
   "devDependencies": {
     "@napi-rs/canvas": "1.2.1",

@@ -38,6 +38,7 @@ const buttons = (id: string) => $(id).querySelectorAll('button');
 const defaults: Options = {
   ...initial,
   adaptive: false,
+  expression: false,
   cx: 0.5,
   cy: 0.5,
   reach: 1,
@@ -233,6 +234,11 @@ for (const [id, label, lo, hi] of ranges) {
     render(360);
   };
 }
+const expression = $('expression') as HTMLInputElement;
+expression.onchange = () => {
+  settings.expression = expression.checked;
+  render();
+};
 const adaptive = $('adaptive') as HTMLInputElement;
 adaptive.onchange = () => {
   settings.adaptive = adaptive.checked;
@@ -278,6 +284,7 @@ $('recipe').onchange = async (e) => {
     const valid = (x: number, min: number, max: number) => Number.isFinite(x) && x >= min && x <= max;
     if (
       (gesture !== undefined && !validGesture(gesture)) ||
+      (p?.expression !== undefined && typeof p.expression !== 'boolean') ||
       (p?.adaptive !== undefined && typeof p.adaptive !== 'boolean') ||
       !Array.isArray(hidden) ||
       hidden.length > 5 ||
@@ -303,6 +310,7 @@ $('recipe').onchange = async (e) => {
     settings = {
       ...defaults,
       adaptive: p.adaptive ?? false,
+      expression: p.expression ?? false,
       cx: p.cx,
       cy: p.cy,
       reach: p.reach,
@@ -467,6 +475,11 @@ function preview() {
   if (!art) return;
   paint($('picture'), art, 1850, color);
   replay(art, color);
+  $('expressionInfo').textContent = !settings.expression
+    ? 'For a single, front-facing portrait.'
+    : art.expressionConfidence === undefined
+      ? 'No reliable match. Use Protect under Local adjustments.'
+      : 'Pattern confidence · ' + Math.round(100 * art.expressionConfidence) + '%';
   $('surfaceInfo').textContent =
     art.materialConfidence === undefined
       ? 'Adjust ink to local texture and light.'
@@ -500,6 +513,8 @@ $('cancel').onclick = () => {
 };
 function render(delay = 0) {
   adaptive.checked = !!settings.adaptive;
+  expression.checked = !!settings.expression;
+  $('expressionPanel').hidden = settings.subject !== 'person' || settings.style === 'continuous';
   for (const key of controls) ($(key) as HTMLSelectElement).value = settings[key];
   clearTimeout(timer);
   worker?.terminate();

@@ -46,11 +46,11 @@ The goal is to match the finish and expression of individually directed ink stud
 
 ## TC-05 · Expression
 
-- [ ] Estimate regions with classical vision, expose confidence and support manual protection.
+- [x] Estimate regions with classical vision, expose confidence and support manual protection.
 - [ ] Preserve lid opening and angle, pupils, gaze, glints, brows, lip corners, tension, asymmetry, folds, relative geometry and occlusion by hands, hair and glasses.
-- [ ] Compare bilateral and anisotropic smoothing, frequency decomposition, curvature, lighting separation and selective contrast control.
+- [x] Compare bilateral and anisotropic smoothing, frequency decomposition, curvature, lighting separation and selective contrast control.
 - [ ] Lighten smooth cheeks and forehead without erasing wrinkles. Follow brows and use short beard strokes. Never add teeth, invent a lip gap or open closed eyes.
-- [ ] Test relative geometry priorities of 100, 95, 90, 85, 80, 50, 30 and 15 percent for eyes, lips, brows, nose, outline, hair, clothing and background. Keep pressure continuous.
+- [x] Test relative geometry priorities of 100, 95, 90, 85, 80, 50, 30 and 15 percent for eyes, lips, brows, nose, outline, hair, clothing and background. Keep pressure continuous.
 
 Reject changes that alter gaze, a kiss or perceived emotion, even when mean scores improve.
 

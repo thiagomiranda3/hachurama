@@ -1,6 +1,7 @@
 import type { Controls, Subject } from './profiles.ts';
 export interface Options extends Controls {
   adaptive?: boolean;
+  expression?: boolean;
   cx: number;
   cy: number;
   reach: number;
@@ -28,6 +29,7 @@ export interface Sketch {
   isolated: boolean;
   subject: Subject;
   materialConfidence?: number;
+  expressionConfidence?: number;
   iterations: number[];
   layers: { name: string; end: number }[];
   count: number;

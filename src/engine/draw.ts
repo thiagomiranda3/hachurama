@@ -1,3 +1,4 @@
+import { estimate, preserve } from './expression.ts';
 import { dryPen, continuous } from './pen.ts';
 import { resolve, finishStrokes } from './profiles.ts';
 import { refine } from './refine.ts';
@@ -606,9 +607,16 @@ export function draw(
   const margin = round(((isolated ? 106 : f.bust ? 72 : 52) * opts.side) / 1376);
   layers.push({ name: 'Finish', end: size / 11 });
   const result = points.slice(0, size);
+  const face =
+    opts.expression && options.subject === 'person' ? estimate(data, W, H, f.box, w, h) : null;
+  const original = face
+    ? Float32Array.from({ length: result.length / 11 }, (_, j) => result[11 * j + 9])
+    : null;
   const materialConfidence = finishStrokes(result, w, h, fields, f.warm, opts);
   const iterations = opts.iterations ? refine(result, w, h, tone, edge, opts.iterations, progress) : [];
+  if (face && original) preserve(result, original, face, w, h, edge, fine, mid);
   const sketch: Sketch = {
+    expressionConfidence: face?.confidence,
     subject: opts.subject,
     iterations,
     materialConfidence,

@@ -1,3 +1,4 @@
+import { locate } from '../src/engine/expression.ts';
 import { optimize } from './geometry.mjs';
 import { createHash } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
@@ -28,6 +29,7 @@ const manifest = {
   baseline,
   quality: process.env.QUALITY || 'normal',
   settings: { scene: true, seed: 928371 },
+  expression: process.env.EXPRESSION === '1',
   geometry: process.env.GEOMETRY === '1',
   adaptive: process.env.ADAPTIVE === '1',
   studies: [],
@@ -57,13 +59,19 @@ for (const study of cases) {
   const digest = createHash('sha256').update(bytes).digest('hex');
   if (digest !== study.digest) throw Error('Unexpected source file for ' + id);
   const originalPhoto = await loadImage(bytes);
-  const photo = crop(originalPhoto, study.crop);
+  const photo = crop(originalPhoto, study.sourceCrop ?? study.crop, study.crop[2], study.crop[3]);
   const { width: w, height: h } = photo;
   const roi = [region[0] - study.crop[0], region[1] - study.crop[1], ...region.slice(2)];
+  const darkness = map(photo);
+  const regionEstimate = locate(darkness, w, h);
   const row = {
+    regionEstimate,
     ...study,
     sourceSize: [originalPhoto.width, originalPhoto.height],
-    studyCropLoss: 1 - (w * h) / (originalPhoto.width * originalPhoto.height),
+    studyCropLoss:
+      1 -
+      ((study.sourceCrop?.[2] ?? w) * (study.sourceCrop?.[3] ?? h)) /
+        (originalPhoto.width * originalPhoto.height),
     results: [],
   };
   manifest.studies.push(row);
@@ -92,6 +100,7 @@ for (const study of cases) {
       variant === 'assisted'
         ? reference
         : render({
+            expression: variant !== 'universal' && manifest.expression,
             adaptive: variant !== 'universal' && manifest.adaptive,
             subject: variant.toLowerCase(),
             quality: process.env.QUALITY || 'normal',
@@ -161,6 +170,7 @@ for (const study of cases) {
       peakRSSKiB: process.resourceUsage().maxRSS,
       iterations: art.iterations,
       materialConfidence: art.materialConfidence,
+      expressionConfidence: art.expressionConfidence,
     });
     console.log(id, variant, Math.round(elapsed), 'ms', art.count, 'strokes', score.mae.toFixed(5));
   }

@@ -71,8 +71,14 @@ try {
   await page.click('#cancel');
   await ready();
   assert.equal(await page.inputValue('#quality'), 'normal');
+  await page.selectOption('#subject', 'person');
+  await page.check('#expression');
+  await ready();
+  assert.match(await page.textContent('#expressionInfo'), /No reliable match/);
+  assert.equal(JSON.parse(await save('parameters')).settings.expression, true);
   await page.check('#adaptive');
   await page.selectOption('#subject', 'animal');
+  assert.equal(await page.isVisible('#expressionPanel'), false);
   await page.selectOption('#quality', 'draft');
   await ready();
   assert.match(await page.textContent('#stats'), /animal/);
