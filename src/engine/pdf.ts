@@ -1,8 +1,8 @@
 import type { Sketch } from './types.ts';
 import { paletteFor, type Color } from './colors.ts';
 import { paths } from './render.ts';
-import { tooth, toothBuffer, nibBuffer, nibPath } from './nib.ts';
-import { texture, opacity } from './paper.ts';
+import { tooth, toothBuffer, nibBuffer, nibPath, openness } from './nib.ts';
+import { texture, grainLift } from './paper.ts';
 import { layout, pointsPerMm as pt, type PageSettings, type Page } from './page.ts';
 import { contentStream, onePage } from './pdf-stream.ts';
 
@@ -92,7 +92,7 @@ function* commands(s: Sketch, tones: string[], page: Page, alphas: Set<number>, 
             xy(u, v) +
             ' c S\n';
         } else if (s.nib && buffer && p[j + 10] !== 3) {
-          const count = nibPath(p, j, s.nib, buffer);
+          const count = nibPath(p, j, s.nib, buffer, s.impression);
           const pair = (at: number) => xy(buffer[at], buffer[at + 1]);
           batch += pair(0) + ' m ';
           let k = 2;
@@ -112,7 +112,7 @@ function* commands(s: Sketch, tones: string[], page: Page, alphas: Set<number>, 
           }
           batch += 'h ';
           if (holes) {
-            const n = tooth(buffer, count, holes);
+            const n = tooth(buffer, count, holes, openness(p[j + 9], s.impression));
             for (let t = 0; t < n * 6; t += 6) {
               batch +=
                 xy(holes[t], holes[t + 1]) +
@@ -163,7 +163,12 @@ function graphicsStates(keys: Iterable<number>) {
   return [...keys].map((a) => '/a' + a + ' << /ca ' + a / 1000 + ' /CA ' + a / 1000 + ' >>').join('\n');
 }
 
-async function grainMask(nib: NonNullable<Sketch['nib']>, page: Page, bbox: string) {
+async function grainMask(
+  nib: NonNullable<Sketch['nib']>,
+  page: Page,
+  bbox: string,
+  impression?: Sketch['impression'],
+) {
   const { left, bottom, width, height } = rect(page);
   const bounds = xy(left, bottom) + ' ' + xy(width, height) + ' re f\n';
   // At small print scales some readers cover a whole device pixel with
@@ -171,7 +176,7 @@ async function grainMask(nib: NonNullable<Sketch['nib']>, page: Page, bbox: stri
   // the same mean area as an even paper lift. The two coverages come from
   // the vector tiles (measured with supersampling in the print lab).
   const coverage = [0.301, 0.16];
-  const lift = opacity[nib];
+  const lift = grainLift(nib, impression);
   let retained = 1;
   const keys = texture().map(({ diameter }, i) => {
     const amount = lift * Math.min(1, (page.scale * (diameter / 100) * 300) / 25.4);
@@ -270,7 +275,7 @@ export async function vectorPDF(
   let states = graphicsStates(alphas);
   if (s.nib) {
     const id = 5 + resources.length;
-    resources.push(await grainMask(s.nib, page, bbox));
+    resources.push(await grainMask(s.nib, page, bbox, s.impression));
     states += ' /grain << /ca 1 /SMask << /S /Alpha /G ' + id + ' 0 R >> >>';
   }
   const sheet =

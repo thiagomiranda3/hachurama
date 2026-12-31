@@ -906,3 +906,85 @@ The directed studies use frozen `0cecad7` with local changes at fixed cost. Each
 - **Geometry.** A frontal cylinder without the slope correction gave about 21.4° normal error. Large correction (.82) helped there but cost over 21° under oblique light. A .32 mixture gave 16.68°, 11.48° and 12.42° for the frontal and two oblique lamps (−29° and 32°, with the cylinders turned 65° and 26°). Mean confidence was .68, .75 and .77. The projected axes stayed within .20° and the principal axes within .64°. The principal test activated on 82.7–92.4% of the cylinders, 0% of the plane and 2.89% and .31% of the two round domes. Where a direction was absent, keep the original stroke.
 - **Tangent continuity and light.** In an early `steamcup` test, turns over 35° rose from .00756 to .052 with normals, .053 with isophotes and .063 with shading. Opposite signs of a nearly perpendicular line can yield opposing bends. Reduce the rotation near that ambiguity. On synthetic colored bands crossing a fourfold cast shadow, log error stayed below .022. Shadow votes exceeded .92 at the neutral step and stayed below .001 at the color edge. On actual stripes, a dark paint boundary remains ambiguous. A local geometric success alone cannot justify altering an eyelid. Final `steamcup` turns were .00700 with normals, .00701 with isophotes and .00688 with shading. R009 improved mean detail but raised the error on the `claret` bar by .000013, the `burnish` smile by .00009 and the `timber` nose by .00016. The principal lines were especially weak on skin. Keep all four experiments separate from the drawing controls.
 - **Cost and checks.** The 243 drawings each kept their per-photo count (65,990–265,749, mean 152,151), layer structure and crop. The largest SVG was 32.62 MB. Universal took 1.235 s to draw. The joint research analysis took .938 s, including estimates unused by the studio. Complete studio runs averaged 1.441 s for P21 and 1.258 s for P22. All 54 matched the separate drawing arrays byte for byte. The pre-trial check passed 187 unit tests, the production build and desktop and mobile browser checks. Tests cover look and recipe defaults, protected expressions, export and restoring the original.
+
+## Paper and pressure · 2026-12-31
+
+P35, R010, R011, R015 and R050–R061 in 3.39. [Implementation, provenance and steps](PAPER.md) · [Photo comparisons](review/pencil-paper.webp) · [Graphite atlas](review/graphite-lab.webp) · [Print proof](review/pressure-print.webp). Test whether a sheet that remembers contact can reduce uniform overworking. Separate the high-resolution physical experiments from a bounded vector adaptation. Keep Original as the default.
+
+### Physical samples
+
+- **R010, R050.** Build from the ordered gestures on demand. Reconstructing the same surface across tile sizes, preallocation order, negative indices and fixed-pitch crop origins gave identical readings. The continuous fiber field rotates with the paper. The atlas compares 0.025 mm sampling, a 90° turn and twice the sampling density. A 352 × 112 patch initially touches no tiles and uses 1,376,256 bytes of tile arrays when fully read. The 56-patch run took 1.70 s, peak RSS 321 MiB including image generation. A full sheet at this pitch would be excessive.
+- **R011, R051, R054.** A uniform 6B contact at 0.83 on printing paper added .494 and .294 optical units per cell in two identical passes. Darkness rose .379 → .527 and uncovered area fell 4.91% → 3.56%. For independent grade validation, discard the odd swatches **before** estimating the monotone scale. Keeping them in the first fit would leak their exposure. With four sweeps and relative loads 1, .85, .65, .60, .45 and .35, held-out mean absolute darkness error was .05389, worst at 9B (.15555). Do not infer newtons from the scan.
+- **R015.** With zero, one, three and six burnishing passes, measured uptake of later graphite was 3418, 2285, 1408 and 1217 relative units. Later color uptake was 4481, 2850, 1754 and 1528. The preceding graphite mass stayed at 13,587. The unmarked circular reserve remained clear. Residual relief prevents the polished surface from becoming impervious.
+- **R052–R055.** At 0.74 N for 2 m, initial simulated tip width .224 mm became .253 / .271 / .295 / .433 for 4H / HB / 2B / 6B at the reference orientation. Rolling the pencil by 90° at .8 rad tilt gave .493 / .566 / .667 / 1.247 mm. Their dimensionless indentation proxies under a single full load were .172 / .148 / .120 / .052. Transfer across deep stylus grooves as a fraction of transfer on intact paper was .036 / .195 / .501 / .962 at loads .31 / .48 / .64 / .92. Light hatching leaves the pale channels visible. The order follows measured hardness where available. Absolute wear and groove depths still need a physical calibration.
+- **R056–R058.** The worst relative material balance residual was 1.03 × 10⁻¹⁴ over 28 checks. Pushing particles during a later stroke shifted 266 / 1459 units on sparse / dense paper with changes of −.40 / −.25 to the new dose. A narrow / wide / reverse rub moved the sparse centroid +.032 / +.164 / −.143 mm, dense +.030 / +.151 / −.134 mm. Early dragging left a second hard boundary. A tapered distribution and projection through the end caps reduced the duplicate. The stump took 1229 units, released 963, carried 266, released 233 onto clear paper, then 33 on a second sheet.
+- **R059–R061.** Center darkness after 0 / 1 / 2 / 6 putty dabs was .06631 / .02706 / .01130 / .00038. Flat white recovery gave .06631 / .01459 / .00321 / .00001 on white. Knockout reduced alpha to .22 after one dab, while white stayed opaque. Lifting preserved compaction. Under fixed light a matte sample shifted .346 → .342 and a compacted one .669 → .602 at unchanged mass. Six overload passes gave 30 and 27 interrupted samples for two seeds, zero under protection or at low stress. This is an optional defect study and a poor default for eyelashes.
+
+RMS roughness in µm, measured at 0 / 20 / 50 passes. The fit uses 6B only. The extra loose particle height experiment with 1.5 or 3 µm scale sometimes helped 8B but degraded 6B. Keep it out of the model. The source's kraft 8B 20-pass mean differs from the average of its listed readings (2.38). Report the published mean and avoid a claim of cross-grade calibration.
+
+| Stock | Measured 6B | Simulated 6B | Measured 8B | Simulated 8B |
+| --- | --- | --- | --- | --- |
+| Printing | 5.19 / 1.41 / 1.29 | 5.155 / 1.400 / 1.282 | 5.21 / 1.86 / 1.81 | 5.155 / 1.412 / 1.282 |
+| Kraft | 5.99 / 2.22 / 1.83 | 5.95 / 2.21 / 1.83 | 5.84 / 2.53 / 2.23 | 5.95 / 2.235 / 1.831 |
+
+### Print and vector surfaces
+
+For P35, test 192 marks at .09 / .24 / .48, a white recovery stroke, two pencil media, three finishes and A5 and A3. Simulate printing at 300 dpi with Poppler. No physical copies were measured. At A5 the light colored pencil patch showed .70% / 2.22% / .41% open paper (Original / Open / Burnished). Its normalized high-frequency residual was .0223 / .0213 / .0182. At heavy pressure mean darkness in the green channel was .635 / .602 / .534 and the share of pale reserve pixels was 3.06% / 4.17% / 5.39%. The marks scale with the sheet.
+
+The original hairline SVG grain gave large renderer-dependent changes. Use filled outlines for the pencil fibers. Against PNG, mean absolute **patch tone** differences in SVG changed .03502 → .00159 at A3 and .07085 → .00364 at A5 in the native renderer. Chrome changed .01319 → .00332 and .01706 → .00340. The small sample SVG grew from 130,836 to 527,138 bytes. PDF averaged .00322 / .00586, worst .01557. These are patch averages, not pixel equality. The browser suite also checks settings, transparency, selected layers, playback and desktop and phone layouts.
+
+### Directed drawings and rejected trials
+
+The first batch covered pale vessels, hands, eyes in sun and shadow, the slit between two fingers, white and ginger fur, a pink flower, sea and parrot. Compare 6 graphite and 9 colored pencil proofs. The original burnishing trial worsened all 15 detail errors (.08808 → .09736 graphite, .09191 → .10998 color). Isolating ten drawings showed that changing the tip and final lift alone made every one worse. Changing absorption alone improved all ten. A revised balance improved 14/15, but worsened the macaw by .00053. In the blue feathers the lightness bias grew from +3.01 to +6.21, ΔE00 8.62 → 10.73. Protecting dark saturated color using the source channel range and lightness brought it to +2.76 and 8.54. Color difference to the photograph there changed 10.50 → 10.23. The model receives no annotation or feather mask.
+
+The second batch reserved seven new photographs and both media. Rework the directed color studies before scoring. Correct a blue cast on the lime, excess yellow on white petals, the sunflower-like center of the gerbera, too much orange on grapefruit and rectangular yellow marks along tomato seeds. The tomato still lacks some depth and the tulip is deliberately high key. Freeze those references before trying automatic finishes. CIEDE2000 passed 34 published pairs in both directions with maximum error .0000495.
+
+
+### Graphite on registered details
+
+Reconstruct 13 actual path windows in the same local physical frame as their directed controls. Score green-channel mean absolute error at the 55 µm patch pitch, with 17 contact trials per window. This is a close comparison of texture. It has a different reading scale from the page tests. Universal and the directed study are resampled from their 2400 px proofs. No raster patch enters an export. Changing tile width from 64 to 37 produced byte-identical PNGs on all 13. Protection restored all 13 no-chip outputs exactly. The largest measured buffer count for a window was 62.1 MB, including coverage work arrays. Peak process RSS including the two drawings, source, image buffers and temporary objects reached 1236 MiB. Across the 221 trials, maximum relative graphitic mass imbalance was below 1.3 × 10⁻¹³.
+
+| Contact | Detail error | White fraction | Time in ms | Worst detail |
+| --- | ---: | ---: | ---: | --- |
+| Universal | .0635 | .3069 | 135 | hand .1492 |
+| 2B | .1072 | .4230 | 433 | timber .1504 |
+| Rotated fibers | .1068 | .4221 | 378 | timber .1493 |
+| Kraft | .1098 | .4260 | 410 | timber .1593 |
+| 4H | .1173 | .5099 | 404 | twilight .2683 |
+| 6B | .1285 | .4085 | 388 | timber .1816 |
+| Worn | .1357 | .3418 | 521 | hand .1934 |
+| Worn and rolled | .1615 | .2992 | 626 | hand .2297 |
+| Groove | .1074 | .4241 | 420 | timber .1522 |
+| Polished | .1044 | .4180 | 413 | twilight .1489 |
+| Fixed light on polished patch | .1033 | .4180 | 387 | twilight .1470 |
+| Displaced | .1036 | .4035 | 689 | hand .1411 |
+| Smudged | .1041 | .3831 | 678 | twilight .1495 |
+| Stump | .1052 | .4026 | 593 | twilight .1486 |
+| Dab | .1077 | .4250 | 404 | timber .1564 |
+| Chipped | .1065 | .4271 | 455 | twilight .1506 |
+
+Times cover crop sampling from the pre-painted Universal page or regeneration of the local sheet, excluding full-page drawing, PNG encoding and scoring. Displacement, smudging and the stump improved all 13 compared with the 2B patch. The plain 2B patch lost to Universal on 12/13. The dark eye in `timber` was particularly noisy. The worn tip filled in finger creases and the gerbera pollen. Pale passages through the handle and between fingers remained open, although the 4H lost depth. Reject a microscopic sheet as the default rendering path. Transfer only pressure, partial uptake, grain and bounded compression to ordinary vector marks.
+
+### Studio measurements
+
+Compare 16 colored studies and 13 graphite studies at Normal, Realistic, Universal, full frame and seed 928371. Use a 128 px thumbnail for the page and average registered windows at 120 px per long side for detail. Scores are mean absolute differences in normalized darkness from the directed study. For the animals the directed drawing isolates the subject, so whole-page error includes a background difference. For every drawing, direct studio calls reproduced the Open and Polished mark arrays and impression records exactly. Neither finish changed a centerline, layer break, pencil index or recovery stroke. The dose grid and sampled tip are tested separately as Absorption and Tip, with the same planning cost before disabling half of the result. Unprotected omits the chromatic shadow safeguard.
+
+| Medium / variant | Page | Detail | Better / identical PNG | Worst error | Largest loss | Marks | Plan ms | Paint ms | SVG MB | SVG ms | Peak MiB |
+| --- | ---: | ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| colored pencil / Universal | .13140 | .08468 | 0 / 16 | cascade .11623 | — | 400265 | 0 | 4048 | 106.07 | 1944 | 2864 |
+| colored pencil / Open | .11969 | .07829 | 13 / 0 | cascade .10142 | roma +.00787 | 400265 | 334 | 4671 | 106.07 | 2170 | 2864 |
+| colored pencil / Polished | .11598 | .07601 | 16 / 0 | cascade .10187 | — | 400265 | 346 | 4764 | 106.07 | 2136 | 2864 |
+| colored pencil / Absorption | .11100 | .07381 | 14 / 0 | canopy .09319 | roma +.00813 | 400265 | 351 | 4492 | 106.07 | 2148 | 3028 |
+| colored pencil / Tip | .13854 | .08944 | 3 / 0 | cascade .12690 | amber +.01108 | 400265 | 390 | 4577 | 106.07 | 2277 | 3039 |
+| colored pencil / Unprotected | .11456 | .07768 | 12 / 0 | canopy .09551 | roma +.02038 | 400265 | 338 | 4673 | 106.07 | 2156 | 3039 |
+| graphite / Universal | .05647 | .06332 | 0 / 13 | timber .14975 | — | 178786 | 0 | 6313 | 175.95 | 3449 | 3615 |
+| graphite / Open | .04825 | .05663 | 13 / 0 | timber .14105 | — | 178786 | 128 | 6954 | 175.95 | 3840 | 3615 |
+| graphite / Polished | .05021 | .05795 | 12 / 0 | timber .14214 | rubycut +.00012 | 178786 | 150 | 6752 | 175.96 | 3921 | 3615 |
+| graphite / Absorption | .04804 | .05549 | 13 / 0 | timber .13783 | — | 178786 | 166 | 6553 | 175.96 | 3689 | 3800 |
+| graphite / Tip | .05944 | .06670 | 0 / 0 | timber .15522 | twilight +.00728 | 178786 | 112 | 6752 | 175.95 | 3817 | 3800 |
+
+The plan column is additional time. Normal base generation averaged 2536 ms in color and 1801 ms in graphite. A separate full call averaged 2808 / 2750 ms for Open / Polished color and 2180 / 2452 ms in graphite. Paint at 2400 px. Serialize the regular SVG. Peak memory is the process high-water mark, including previous candidates, verification, full document strings and temporary raster images, not the cost of keeping the pressure grid. Jobs ran concurrently. Large exports remain an issue for P37.
+
+- On the seven reserved photographs, detail error for Universal / Open / Polished was .07539 / .07189 / .06737 in color and .04209 / .03593 / .03715 in graphite. **Burnished** improved all 16 color details and thumbnails, including the tomato and cut lime. **Open grain** improved all 13 graphite details, with one thumbnail regression on the cup (+.00108). Open color lost on the lime, grapefruit and tomato. Polished graphite lost slightly on the grapefruit. The absorption-only average hides the loss of color on red subjects.
+- Mean local ΔE00 to the directed drawings was 8.812 / 8.222 / 8.258. To the original photographs it was 7.394 / 8.324 / 8.258. Color fidelity to the photograph **declined** with both finishes. The first batch and reserved photos both show this trade-off. The tip alone preserves more photographic color but tends to over-darken the drawing. Use the optional finishes to vary the handling of the sheet. Keep the existing appearance for previous settings and as the default.
+- At matching scale, the polish softens the dense gerbera and the dark ground around the lemon. It preserves the small slit between two fingers. Neither surface fixes the missing divisions in the graphite lemon, orange cast in red fruit, the heavy eye shadow on `timber`, excess light inside the iris on `cascade` or the hard mouth crease. The directed animal eyes sometimes have stylized highlights of their own. Use the photographs for reflection position and size. Continue with P25, P26, P28 and P32–P34.

@@ -1,3 +1,5 @@
+import type { Impression } from './pencil-paper.ts';
+import { fibers } from './fibers.ts';
 import { clamp } from './focus.ts';
 import type { Controls } from './profiles.ts';
 
@@ -68,10 +70,27 @@ export function inkResponse(points: Float32Array, nib: Nib) {
   }
 }
 
+// Query the same sheet for every curve. Optional pencil modes vary both
+// sides of the ribbon at common subintervals, leaving its axis fixed.
+let cached: { seed: number; read: ReturnType<typeof fibers> } | undefined;
+function surfaceGrain(x: number, y: number, paper?: Impression) {
+  if (!paper) return grain(x, y);
+  if (!cached || cached.seed !== paper.seed)
+    cached = { seed: paper.seed, read: fibers(paper.seed ^ 0xd927, 0.04) };
+  const bump = cached.read((x + paper.margin) * paper.mm, (y + paper.margin) * paper.mm);
+  return Math.max(-1, Math.min(1, bump * 0.69));
+}
+
+export function openness(pressure: number, paper?: Impression) {
+  if (!paper) return 1;
+  const f = clamp(Math.sqrt(pressure * 1.93));
+  return paper.mode === 'open' ? 1.46 - 0.54 * f : 1.07 - 0.82 * f;
+}
+
 // Closed vector ribbon. Each side follows exact cubic subintervals offset
 // along the chord normal. Quadratic caps allow contact and release to differ.
 // Layout: M, n × C, Q, n × C, Q. The final cap returns to the initial point.
-export function nibPath(p: Float32Array, i: number, nib: Nib, out: Float64Array) {
+export function nibPath(p: Float32Array, i: number, nib: Nib, out: Float64Array, paper?: Impression) {
   const x = p[i],
     y = p[i + 1],
     a = p[i + 2],
@@ -83,7 +102,8 @@ export function nibPath(p: Float32Array, i: number, nib: Nib, out: Float64Array)
   const dx = u - x,
     dy = v - y,
     length = Math.hypot(dx, dy) || 1;
-  const [, flex, , contact, release, rough] = tips[nib],
+  const [, flex, , contact, release, texture] = tips[nib],
+    rough = texture * openness(p[i + 9], paper),
     radius = p[i + 8] * 0.5;
   const nx = -dy / length,
     ny = dx / length;
@@ -122,12 +142,13 @@ export function nibPath(p: Float32Array, i: number, nib: Nib, out: Float64Array)
     const Y = y * s * s * s + 3 * b * t * s * s + 3 * d * t * t * s + v * t * t * t;
     const TX = ((a - x) * s * s + 2 * (c - a) * s * t + (u - c) * t * t) / count;
     const TY = ((b - y) * s * s + 2 * (d - b) * s * t + (v - d) * t * t) / count;
-    const r = j === count ? last : radius * (1 + rough * grain(X, Y));
+    const r = j === count ? last : radius * (1 + rough * surfaceGrain(X, Y, paper));
     const left = 2 + 6 * (j - 1),
       right = head - 6 * j;
     const start =
-      radius * (1 + rough * grain(prevX + prevDX, prevY + prevDY)) + (radius - prevRadius) * 0.28;
-    const finish = radius * (1 + rough * grain(X - TX, Y - TY)) + (radius - r) * 0.28;
+      radius * (1 + rough * surfaceGrain(prevX + prevDX, prevY + prevDY, paper)) +
+      (radius - prevRadius) * 0.28;
+    const finish = radius * (1 + rough * surfaceGrain(X - TX, Y - TY, paper)) + (radius - r) * 0.28;
     out[left] = prevX + prevDX + nx * start;
     out[left + 1] = prevY + prevDY + ny * start;
     out[left + 2] = X - TX + nx * finish;
@@ -155,7 +176,7 @@ export const nibBuffer = () => new Float64Array(10 + 12 * 12);
 // sides keeps the texture inside a curve, including when its width tapers.
 // Per-stroke holes let a later pencil pass cover the same spot.
 export const toothBuffer = () => new Float64Array(6 * 16);
-export function tooth(path: Float64Array, parts: number, out: Float64Array) {
+export function tooth(path: Float64Array, parts: number, out: Float64Array, depth = 1) {
   const u = 2 + 6 * parts;
   const length = Math.hypot(path[0] - path[u - 2], path[1] - path[u - 1]);
   const n = Math.min(16, Math.floor(length * 1.2));
@@ -188,7 +209,7 @@ export function tooth(path: Float64Array, parts: number, out: Float64Array) {
     const span = 0.12 + 0.17 * next();
     const t = (i + span + (1 - 2 * span) * next()) / n,
       d = Math.min(span / n, (0.042 + 0.18 * next()) / length);
-    const w = 0.035 + 0.123 * next(),
+    const w = (0.035 + 0.123 * next()) * depth,
       q = w + 0.04 + (0.92 - 2 * w) * next();
     point(t - d, q - w, 6 * i);
     point(t + d, q + w * (next() - 0.5), 6 * i + 2);

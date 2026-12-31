@@ -1,3 +1,5 @@
+import { plates } from './pencil-plans.mjs';
+import { budgeted } from './budgeted-pencils.mjs';
 import { tintStudy } from './leaf-pencils.mjs';
 // Shared controls for experiments that change how a drawing is planned.
 import assert from 'node:assert/strict';
@@ -15,7 +17,13 @@ export const settings = {
   subject: 'universal',
   quality: 'normal',
   style: 'realistic',
-  instrument: process.env.PENCILS === '1' ? 'colored pencil' : 'ballpoint',
+  instrument:
+    process.env.PENCILS === '1'
+      ? 'colored pencil'
+      : process.env.GRAPHITE === '1'
+        ? 'graphite'
+        : 'ballpoint',
+  ...(process.env.GRAPHITE === '1' && process.env.PENCILS !== '1' ? { natural: true } : {}),
   scene: true,
   seed: 928371,
 };
@@ -72,12 +80,14 @@ export async function inputFor(study) {
 }
 export function raster(art, paint, side = 2400) {
   const image = createCanvas(1, 1);
-  paint(image, art, side);
+  paint(image, art, side, art.nib === 'graphite' ? 'black' : 'blue');
   return image;
 }
 // Exchange a mark for every guide. Remove the quietest original passes
 // after pressure editing, retaining the original order of surviving marks.
-export function directed(study, base, pixels) {
+export function directed(study, base, pixels, draw) {
+  if (settings.instrument === 'colored pencil' && plates[study.id])
+    return budgeted(study, base, pixels, settings, draw);
   const artwork = assist(study, base);
   assert.ok(artwork.points.every(Number.isFinite));
   const p = artwork.points;

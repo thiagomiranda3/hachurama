@@ -1,3 +1,4 @@
+import type { Impression } from './pencil-paper.ts';
 import type { Nib } from './nib.ts';
 
 // Paper texture is described by two small vector patterns in hundredths of a
@@ -12,6 +13,9 @@ export const opacity: Record<Nib, number> = {
   'colored pencil': 0.31,
 };
 
+export function grainLift(nib: Nib, paper?: Impression) {
+  return opacity[nib] * (!paper ? 1 : paper.mode === 'open' ? 1.17 : nib === 'graphite' ? 0.88 : 0.81);
+}
 type Pattern = { width: number; height: number; diameter: number; fibers: Int16Array };
 function tile(width: number, height: number, diameter: number, count: number): Pattern {
   let state = width * height;
@@ -79,7 +83,13 @@ function renderTile(canvas: HTMLCanvasElement, pattern: Pattern, scale: number) 
 }
 
 // Composite the paper exactly once, even on a partially replayed or edited drawing.
-export function paper(canvas: HTMLCanvasElement, nib: Nib, scale: number, lift = false) {
+export function paper(
+  canvas: HTMLCanvasElement,
+  nib: Nib,
+  scale: number,
+  lift = false,
+  impression?: Impression,
+) {
   const ctx = canvas.getContext('2d')!;
   if (cache?.scale !== scale)
     cache = { scale, tiles: texture().map((p) => renderTile(canvas, p, scale)) };
@@ -91,7 +101,7 @@ export function paper(canvas: HTMLCanvasElement, nib: Nib, scale: number, lift =
     ctx.save();
     ctx.setTransform(sx, 0, 0, sy, 0, 0);
     if (lift) ctx.globalCompositeOperation = 'destination-out';
-    ctx.globalAlpha = opacity[nib];
+    ctx.globalAlpha = grainLift(nib, impression);
     ctx.fillStyle = ctx.createPattern(tile, 'repeat')!;
     ctx.fillRect(0, 0, canvas.width / sx, canvas.height / sy);
     ctx.restore();
@@ -101,7 +111,7 @@ export function paper(canvas: HTMLCanvasElement, nib: Nib, scale: number, lift =
 // Outlines avoid dropping subpixel strokes in a luminance mask. Each end
 // is a semicircle. Work in ten-thousandths of a unit for short relative
 // arc commands. SVG expands a slightly undersized radius to half the chord.
-function fiberOutlines({ fibers, diameter }: Pattern) {
+function fiberOutlines({ fibers, diameter }: Pattern, ink = 'black') {
   const radius = diameter * 50;
   const arc = 'a' + (radius - 1) + ' ' + (radius - 1) + ' 0 0 1 ';
   let d = '';
@@ -136,23 +146,24 @@ function fiberOutlines({ fibers, diameter }: Pattern) {
       2 * v +
       'Z';
   }
-  return '<path transform="scale(0.0001)" d="' + d + '" fill="black"/>';
+  return '<path transform="scale(0.0001)" d="' + d + '" fill="' + ink + '"/>';
 }
 
-export function paperSVG(nib: Nib, mask = false) {
+export function paperSVG(nib: Nib, mask = false, impression?: Impression) {
+  const outlined = mask || nib === 'graphite' || nib === 'colored pencil';
   const svg = texture()
     .map((pattern, i) => {
       const { width, height, diameter, fibers } = pattern;
       let d = '';
-      if (!mask)
+      if (!outlined)
         for (let k = 0; k < fibers.length; k += 4) {
           d += 'M' + fibers[k] + ' ' + fibers[k + 1] + 'l' + fibers[k + 2] + ' ' + fibers[k + 3];
         }
       const id = 'paper-' + i;
-      const path = mask
-        ? fiberOutlines(pattern)
+      const path = outlined
+        ? fiberOutlines(pattern, mask ? 'black' : 'white')
         : `<path transform="scale(0.01)" d="${d}" fill="none" stroke="white" stroke-width="${diameter}" stroke-linecap="round"/>`;
-      return `<defs><pattern id="${id}" width="${width / 100}" height="${height / 100}" patternUnits="userSpaceOnUse" patternContentUnits="userSpaceOnUse">${path}</pattern></defs><rect width="100%" height="100%" fill="url(#${id})" opacity="${opacity[nib]}"/>`;
+      return `<defs><pattern id="${id}" width="${width / 100}" height="${height / 100}" patternUnits="userSpaceOnUse" patternContentUnits="userSpaceOnUse">${path}</pattern></defs><rect width="100%" height="100%" fill="url(#${id})" opacity="${grainLift(nib, impression)}"/>`;
     })
     .join('');
   if (!mask) return svg;

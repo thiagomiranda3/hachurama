@@ -28,7 +28,7 @@ export async function compare(label, plans, setup, options = {}) {
   const now = () => performance.now();
   for (const s of records) {
     const { w, h, pixels } = await inputFor(s);
-    const art = directed(s, frozen.draw(pixels, w, h, settings), pixels);
+    const art = directed(s, frozen.draw(pixels, w, h, settings), pixels, frozen.draw);
     const reference = raster(art, frozen.paint),
       data = reference.toBuffer('image/png');
     await verifyPage(proof, s, data);
@@ -107,7 +107,7 @@ export async function compare(label, plans, setup, options = {}) {
         });
       if (process.env.MEASURE_SVG === '1' && !trial.render) {
         const timer = now();
-        row.svgBytes = Buffer.byteLength(svg(pageArt));
+        row.svgBytes = Buffer.byteLength(svg(pageArt, pageArt.nib === 'graphite' ? 'black' : 'blue'));
         row.svgMs = now() - timer;
       }
       row.peakKiB = process.resourceUsage().maxRSS;

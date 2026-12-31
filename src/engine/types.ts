@@ -1,3 +1,4 @@
+import type { Impression, PencilSurface } from './pencil-paper.ts';
 import type { Face } from './expression.ts';
 import type { Nib } from './nib.ts';
 import type { ResponseWeights } from './surface-field.ts';
@@ -5,6 +6,7 @@ import type { Controls, Subject } from './profiles.ts';
 export type BackgroundHint = [x: number, y: number, sign: -1 | 1];
 export interface Options extends Controls {
   natural?: boolean;
+  pencilSurface?: 'off' | PencilSurface;
   quiet?: number;
   pattern?: number;
   emphasis?: number;
@@ -41,6 +43,7 @@ export interface Region {
 }
 export interface Sketch {
   nib?: Nib;
+  impression?: Impression;
   dry?: boolean;
   // Calibrated dry pens keep the original taper as deposit changes.
   tipPressure?: Float32Array;

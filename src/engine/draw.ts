@@ -5,6 +5,7 @@ import { emphasizePortrait } from './emphasis.ts';
 import { stencilCoat } from './fur-stencil.ts';
 import { planCoat, finishCoat } from './fur-finish.ts';
 import { coloredPencil } from './pencils.ts';
+import { impressSketch } from './pencil-paper.ts';
 import { subdue } from './pattern.ts';
 import { breakers } from './breakers.ts';
 import { lightTones } from './light-tones.ts';
@@ -579,6 +580,15 @@ export function draw(
           relocated: measure.edges + measure.strokes,
         };
       }
+    }
+    if (
+      textured &&
+      !protect &&
+      (opts.pencilSurface === 'open' || opts.pencilSurface === 'polished') &&
+      (sketch.nib === 'colored pencil' || sketch.nib === 'graphite')
+    ) {
+      progress('Working the paper grain');
+      impressSketch(sketch, opts.pencilSurface, opts.seed, 245, { data, w: W, h: H });
     }
     return sketch;
   }

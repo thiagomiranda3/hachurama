@@ -24,6 +24,7 @@ export const defaults: Required<Options> = {
   pattern: 0,
   emphasis: 0,
   form: 'off',
+  pencilSurface: 'off',
   backgroundHints: [],
   cx: 0.5,
   cy: 0.5,
@@ -73,6 +74,7 @@ const styleKeys = [
   'pattern',
   'emphasis',
   'form',
+  'pencilSurface',
   'crossing',
   'ink',
   'length',
@@ -101,6 +103,7 @@ export function validStyle(s: Style) {
     valid(s.quiet, 0, 1) &&
     valid(s.pattern, 0, 1) &&
     valid(s.emphasis, 0, 1) &&
+    ['off', 'open', 'polished'].includes(s.pencilSurface) &&
     ['off', 'hands', 'vessels'].includes(s.form) &&
     crossingAngles.includes(s.crossing) &&
     ranges.every(([id, , lo, hi]) => valid(s[id], lo / 100, hi / 100))

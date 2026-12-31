@@ -67,7 +67,7 @@ const fixed = await snapshot(dir);
 const now = () => performance.now();
 for (const s of records) {
   const { w, h, pixels } = await inputFor(s);
-  const art = directed(s, fixed.draw(pixels, w, h, settings), pixels);
+  const art = directed(s, fixed.draw(pixels, w, h, settings), pixels, fixed.draw);
   const proof = raster(art, fixed.paint);
   const data = proof.toBuffer('image/png');
   await verifyPage(reviewed, s, data);

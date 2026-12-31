@@ -137,6 +137,8 @@ This queue of 100 proposals is active alongside the [current product backlog](NE
 
 [Light and curved form](FORM.md) · [R007–R009 and R032 results](EXPERIMENTS.md#light-and-curved-form--2026-12-31). These four methods remain lab comparisons. P21 and P22 use the light measurements in separate studio controls.
 
+[Paper and pressure](PAPER.md) · [R010, R011, R015 and R050–R061 results](EXPERIMENTS.md#paper-and-pressure--2026-12-31). The studio uses bounded paper contact for P35. The microscopic sheet and graphite tools remain laboratory comparisons.
+
 - [x] **R001 · T58 · Lost and found edges** — Fade low-priority boundaries into nearby values and resume at strong landmarks. Compare broken jawlines against lost silhouettes.
 - [x] **R002 · T61 · Value grouping** — Plan large light, midtone and shadow masses before detail. Check thumbnail readability and retain small highlights.
 - [x] **R003 · T59 · Edge hierarchy** — Rank silhouette, form, contact and texture edges. Compare line weight on a face against foliage.
@@ -146,12 +148,12 @@ This queue of 100 proposals is active alongside the [current product backlog](NE
 - [x] **R007 · T02 · Surface normal estimation** — Estimate a confidence-weighted orientation map from local cues. Check cheeks and cylinders under different lighting before using it for hatching.
 - [x] **R008 · T03 · Principal curvature directions** — Trace bends along estimated surface axes from T02. Suppress unstable turns on flat and nearly spherical patches.
 - [x] **R009 · T05 · Intrinsic image decomposition** — Estimate reflectance and shading separately. Test colored stripes crossing a cast shadow without outlining the shadow as paint.
-- [ ] **R010 · T21 · Dynamic paper heightfield** — Represent local tooth as a mutable tiled surface. Test repeated passes, tile seams, memory and deterministic reconstruction.
-- [ ] **R011 · T22 · Graphite deposition** — Deposit particles by contact area, pressure and remaining tooth. Compare successive passes against measured swatches.
+- [x] **R010 · T21 · Dynamic paper heightfield** — Represent local tooth as a mutable tiled surface. Test repeated passes, tile seams, memory and deterministic reconstruction.
+- [x] **R011 · T22 · Graphite deposition** — Deposit particles by contact area, pressure and remaining tooth. Compare successive passes against measured swatches.
 - [ ] **R012 · T52 · Motor memory** — Share bounded direction, speed and pressure tendencies across adjacent gestures. Compare within-run and between-run variation.
 - [ ] **R013 · T47 · Minimum jerk trajectories** — Use smooth velocity profiles with controlled endpoints. Measure jerk and keep intentional corners sharp.
 - [ ] **R014 · T83 · Perceptual color optimization** — Compare the current mixer with OKLab ranking and evaluate held-out swatches using CIEDE2000. Check neutrals and skin.
-- [ ] **R015 · T27 · Burnishing** — Extend P35 with pressure-dependent polishing and residual tooth. Compare pale reserves, grain and later pigment uptake.
+- [x] **R015 · T27 · Burnishing** — Extend P35 with pressure-dependent polishing and residual tooth. Compare pale reserves, grain and later pigment uptake.
 - [ ] **R016 · T19 · Example-based hatching** — Extend TC-15 with local distributions of spacing, grouping and crossings conditioned on tone. Test transfer without source geometry.
 - [ ] **R017 · T86 · Differentiable rendering** — Prototype local raster derivatives for a small set of curves in the lab. Compare finite differences, memory and runtime against pressure refinement.
 - [ ] **R018 · T80 · Multi-pigment optimization** — Extend the single and pair search to bounded triples and larger mixtures. Compare color error, pencil changes and cost against the 24-pencil baseline.
@@ -198,18 +200,18 @@ This queue of 100 proposals is active alongside the [current product backlog](NE
 
 ### Paper, graphite and pencil contact
 
-- [ ] **R050 · T33 · Paper fiber simulation** — Build oriented fibers at physical scales. Compare paper crops across resolution, rotation and print size.
-- [ ] **R051 · T23 · Paper tooth compression** — Update roughness after pressure. Compare pigment uptake on fresh and compressed areas.
-- [ ] **R052 · T24 · Pencil tip wear** — Track contact footprint as a function of distance, force and hardness. Compare newly sharpened and worn strokes.
-- [ ] **R053 · T25 · Pencil rotation** — Rotate the worn contact patch without rotating the drawing. Inspect transitions between broad side and fine point.
-- [ ] **R054 · T26 · Graphite hardness** — Calibrate representative grades across 9H–9B for darkness, wear and indentation. Distinguish measured grades from interpolation.
-- [ ] **R055 · T34 · Pressure-induced indentation** — Store grooves left by firm strokes. Check whether a later light crossing retains the expected pale channel.
-- [ ] **R056 · T32 · Graphite displacement** — Move loose particles during subsequent strokes. Track transferred mass and prevent artificial darkening.
-- [ ] **R057 · T28 · Smudging** — Transport existing graphite with a local gesture. Test direction, distance and conservation on sparse and dense patches.
-- [ ] **R058 · T29 · Blending stump** — Model pickup, retention and release along a stump path. Check carryover from dark into blank paper.
-- [ ] **R059 · T30 · Kneaded eraser** — Lift a variable fraction of deposited material under repeated dabs. Compare with existing knockout and white recovery marks.
-- [ ] **R060 · T31 · Graphite sheen** — Approximate density-dependent reflectance under a fixed viewing condition. Compare matte and polished samples and keep a flat export option.
-- [ ] **R061 · T35 · Broken lead simulation** — Model seeded chips and contact discontinuities under high stress. Keep fine features intact and verify replay.
+- [x] **R050 · T33 · Paper fiber simulation** — Build oriented fibers at physical scales. Compare paper crops across resolution, rotation and print size.
+- [x] **R051 · T23 · Paper tooth compression** — Update roughness after pressure. Compare pigment uptake on fresh and compressed areas.
+- [x] **R052 · T24 · Pencil tip wear** — Track contact footprint as a function of distance, force and hardness. Compare newly sharpened and worn strokes.
+- [x] **R053 · T25 · Pencil rotation** — Rotate the worn contact patch without rotating the drawing. Inspect transitions between broad side and fine point.
+- [x] **R054 · T26 · Graphite hardness** — Calibrate representative grades across 9H–9B for darkness, wear and indentation. Distinguish measured grades from interpolation.
+- [x] **R055 · T34 · Pressure-induced indentation** — Store grooves left by firm strokes. Check whether a later light crossing retains the expected pale channel.
+- [x] **R056 · T32 · Graphite displacement** — Move loose particles during subsequent strokes. Track transferred mass and prevent artificial darkening.
+- [x] **R057 · T28 · Smudging** — Transport existing graphite with a local gesture. Test direction, distance and conservation on sparse and dense patches.
+- [x] **R058 · T29 · Blending stump** — Model pickup, retention and release along a stump path. Check carryover from dark into blank paper.
+- [x] **R059 · T30 · Kneaded eraser** — Lift a variable fraction of deposited material under repeated dabs. Compare with existing knockout and white recovery marks.
+- [x] **R060 · T31 · Graphite sheen** — Approximate density-dependent reflectance under a fixed viewing condition. Compare matte and polished samples and keep a flat export option.
+- [x] **R061 · T35 · Broken lead simulation** — Model seeded chips and contact discontinuities under high stress. Keep fine features intact and verify replay.
 
 ### Ink and nib mechanics
 

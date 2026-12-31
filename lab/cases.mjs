@@ -1,3 +1,4 @@
+import { paperStudies } from './paper-studies.mjs';
 import { registerShapes } from './shape-windows.mjs';
 import { shapeStudies } from './shape-studies.mjs';
 import { planStudies } from './plan-studies.mjs';
@@ -61,6 +62,7 @@ function tuft(x, y, dx, dy, bend, span, n) {
 }
 const catalogued = catalog([
   ...shapeStudies,
+  ...paperStudies,
   ...planStudies,
   ...scenes,
   ...muzzleStudies,

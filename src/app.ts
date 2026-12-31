@@ -281,6 +281,11 @@ for (const [id, label, lo, hi] of ranges) {
     render(360);
   };
 }
+const pencilSurface = $('pencilSurface') as HTMLSelectElement;
+pencilSurface.onchange = () => {
+  settings.pencilSurface = pencilSurface.value as Options['pencilSurface'];
+  render();
+};
 const natural = $('natural') as HTMLInputElement;
 natural.onchange = () => {
   settings.natural = natural.checked;
@@ -816,6 +821,19 @@ function render(delay = 0) {
   $('contourPanel').hidden = !['realistic', 'fine hatching'].includes(settings.style);
   crossing.value = String(settings.crossing ?? 0);
   $('crossingPanel').hidden = $('contourPanel').hidden;
+  const showPaper =
+    settings.instrument === 'colored pencil' ||
+    (settings.instrument === 'graphite' && settings.natural);
+  $('pencilSurfacePanel').hidden = !showPaper || $('contourPanel').hidden;
+  pencilSurface.value = settings.pencilSurface ?? 'off';
+  pencilSurface.disabled = settings.subject === 'person' && expression.checked;
+  $('pencilSurfaceInfo').textContent = pencilSurface.disabled
+    ? 'Preserve expression keeps the original paper.'
+    : pencilSurface.value === 'open'
+      ? 'Leave small gaps where the pencil barely touches.'
+      : pencilSurface.value === 'polished'
+        ? 'Smooth the grain as each layer presses down.'
+        : 'Compare paper finishes at high zoom.';
   form.value = settings.form ?? 'off';
   $('formPanel').hidden =
     !settings.scene || settings.instrument !== 'ballpoint' || $('contourPanel').hidden;

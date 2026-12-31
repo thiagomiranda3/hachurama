@@ -37,7 +37,7 @@ function grain(s: Sketch, side: number, work: HTMLCanvasElement) {
   if (!s.nib) return factor.fill(255);
   const ctx = work.getContext('2d', { alpha: true, willReadFrequently: true })!;
   ctx.fillRect(0, 0, work.width, work.height);
-  paper(work, s.nib, scale, true);
+  paper(work, s.nib, scale, true, s.impression);
   strips(work, (y, h) => {
     const data = ctx.getImageData(0, y, work.width, h).data;
     for (let j = y * work.width, k = 3; k < data.length; k += 4) factor[j++] = data[k];

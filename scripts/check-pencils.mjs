@@ -52,13 +52,32 @@ export async function checkPencils(page, site, ready, digest, save) {
   await page.locator('#colorPanel').evaluate((el) => (el.open = true));
   assert.ok(await page.isHidden('#customInk'));
   await page.click('[data-stock="#fff1d4"]');
+  const untouched = await digest();
+  assert.equal(await page.inputValue('#pencilSurface'), 'off');
+  await page.selectOption('#pencilSurface', 'open');
+  await ready();
+  const open = await digest();
+  assert.notEqual(open, untouched);
+  await page.setViewportSize({ width: 375, height: 812 });
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  await page.selectOption('#pencilSurface', 'polished');
+  await ready();
+  assert.match(await page.textContent('#pencilSurfaceInfo'), /Smooth/);
+  if (process.env.SHOT)
+    await page.screenshot({ path: process.env.SHOT + '.grain-mobile.png', fullPage: true });
+  await page.setViewportSize({ width: 1350, height: 840 });
+  if (process.env.SHOT)
+    await page.screenshot({ path: process.env.SHOT + '.grain.png', fullPage: true });
   const drawing = await digest();
+  assert.notEqual(drawing, open);
+  assert.notEqual(drawing, untouched);
   await page.locator('#layerPanel').evaluate((el) => (el.open = true));
   const glaze = page.locator('#layerList input[value="Glaze"]');
   await glaze.uncheck();
   const layers = await digest();
   assert.notEqual(layers, drawing);
   const recipe = await save('parameters');
+  assert.equal(JSON.parse(recipe).settings.pencilSurface, 'polished');
   assert.deepEqual(JSON.parse(recipe).hidden, ['Glaze']);
   const svg = await save('svg');
   assert.ok(svg.includes('#fff1d4') && svg.includes('<g id="Base">') && svg.includes('<g id="Color">'));
@@ -93,6 +112,7 @@ export async function checkPencils(page, site, ready, digest, save) {
   await page.selectOption('#style', 'stipple');
   await ready();
   assert.ok(await glaze.isHidden());
+  assert.ok(await page.isHidden('#pencilSurfacePanel'));
   assert.match(await page.textContent('#pencilNote'), /individual marks/);
   await page.selectOption('#instrument', 'ballpoint');
   await ready();

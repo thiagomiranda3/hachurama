@@ -1,3 +1,4 @@
+import { paperPalettes } from './paper-studies.mjs';
 // Local instructions for drawing the color references. Each row selects
 // the angle, pencil and number of translucent coats, then a darker pencil
 // and pressure for the pre-existing pen drawing. Units are study pixels.
@@ -19,6 +20,7 @@ function inside(x, y, xy) {
 
 export const plates = {
   ...furPlates,
+  ...paperPalettes,
   chelsea(x, y, r, g, b, d) {
     const left = x < 243,
       cx = left ? 171 : 318,

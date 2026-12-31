@@ -8,15 +8,17 @@ import { createHash } from 'node:crypto';
 import { basename } from 'node:path';
 
 await mkdir('.local', { recursive: true });
-let sources = process.argv.includes('--contact')
-  ? contactSheets
-  : process.argv.includes('--marks')
-    ? marks
-    : process.argv.includes('--scans')
-      ? sheets
-      : process.argv.includes('--review')
-        ? (await import('./review-studies.mjs')).reviewStudies
-        : cases;
+let sources = process.argv.includes('--grades')
+  ? [(await import('./grade-sample.mjs')).gradeCard]
+  : process.argv.includes('--contact')
+    ? contactSheets
+    : process.argv.includes('--marks')
+      ? marks
+      : process.argv.includes('--scans')
+        ? sheets
+        : process.argv.includes('--review')
+          ? (await import('./review-studies.mjs')).reviewStudies
+          : cases;
 if (sources === cases && process.env.CASES !== undefined) {
   const requested = process.env.CASES.split(',');
   if (new Set(requested).size !== requested.length) throw Error('Duplicate reference ID.');

@@ -1,5 +1,5 @@
 import { canvasLike, paper, paperSVG } from './paper.ts';
-import { nibBuffer, nibPath, toothBuffer, tooth } from './nib.ts';
+import { nibBuffer, nibPath, toothBuffer, tooth, openness } from './nib.ts';
 import { motion } from './pen.ts';
 import type { Sketch } from './types.ts';
 import { paletteFor, colors, type Color } from './colors.ts';
@@ -125,7 +125,7 @@ function surface(
     ctx.restore();
     if (end === s.count) recording.delete(canvas);
   }
-  if (s.nib) paper(canvas, s.nib, scale, lift);
+  if (s.nib) paper(canvas, s.nib, scale, lift, s.impression);
 }
 // Transparent ink uses the same paths as the paper render. A coverage pass
 // keeps the original silhouette of each recovery mark but accumulates its
@@ -209,7 +209,7 @@ function marks(
       ctx.globalAlpha = alpha;
       ctx.beginPath();
       if (s.nib && buffer && s.points[index + 10] !== 3) {
-        const count = nibPath(s.points, index, s.nib, buffer);
+        const count = nibPath(s.points, index, s.nib, buffer, s.impression);
         ctx.moveTo(buffer[0], buffer[1]);
         let k = 2;
         for (let side = 0; side < 2; side++) {
@@ -226,7 +226,7 @@ function marks(
           k += 4;
         }
         if (flecks) {
-          const holes = tooth(buffer, count, flecks);
+          const holes = tooth(buffer, count, flecks, openness(alpha, s.impression));
           for (let k = 0; k < holes * 6; k += 6) {
             ctx.moveTo(flecks[k], flecks[k + 1]);
             ctx.lineTo(flecks[k + 2], flecks[k + 3]);
@@ -287,7 +287,7 @@ export function svg(s: Sketch, palette: Color = 'blue', exact = false) {
         xy(u, v) +
         '"/>\n';
     } else if (s.nib && buffer && s.points[index * 11 + 10] !== 3) {
-      const count = nibPath(s.points, index * 11, s.nib, buffer);
+      const count = nibPath(s.points, index * 11, s.nib, buffer, s.impression);
       const pair = (k: number) => xy(buffer[k], buffer[k + 1]);
       chunk +=
         '<path ' +
@@ -307,7 +307,7 @@ export function svg(s: Sketch, palette: Color = 'blue', exact = false) {
       }
       chunk += 'Z';
       if (flecks) {
-        const holes = tooth(buffer, count, flecks);
+        const holes = tooth(buffer, count, flecks, openness(alpha, s.impression));
         for (let k = 0; k < holes * 6; k += 6)
           chunk +=
             'M' +
@@ -350,7 +350,7 @@ export function svg(s: Sketch, palette: Color = 'blue', exact = false) {
     chunk +
       '</g>' +
       (textureMask ? '</g>' : '') +
-      (s.nib ? paperSVG(s.nib, textureMask) : '') +
+      (s.nib ? paperSVG(s.nib, textureMask, s.impression) : '') +
       '</svg>',
   );
   return chunks.join('');

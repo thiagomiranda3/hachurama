@@ -55,6 +55,18 @@ export async function checkForm(page, ready, digest, save) {
   await page.selectOption('#instrument', 'graphite');
   await ready();
   assert.ok(await page.isHidden('#formPanel'));
+  await page.check('#natural');
+  await ready();
+  const soft = await digest();
+  await page.selectOption('#pencilSurface', 'open');
+  await ready();
+  assert.notEqual(await digest(), soft);
+  await page.selectOption('#pencilSurface', 'off');
+  await ready();
+  assert.equal(await digest(), soft);
+  await page.uncheck('#natural');
+  await ready();
+  assert.ok(await page.isHidden('#pencilSurfacePanel'));
   await page.setViewportSize({ width: 375, height: 812 });
   await page.click('#reset');
   await ready();

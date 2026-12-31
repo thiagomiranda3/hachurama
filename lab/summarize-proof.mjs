@@ -18,8 +18,16 @@ for (const dir of dirs) {
   assert.equal(run.sourceDigest, source);
   assert.equal(run.original, original);
   const medium = run.settings.instrument;
-  assert.ok(['ballpoint', 'colored pencil'].includes(medium));
-  assert.deepEqual(run.settings, { ...settings, instrument: medium });
+  assert.ok(['ballpoint', 'colored pencil', 'graphite'].includes(medium));
+  assert.deepEqual(run.settings, {
+    subject: 'universal',
+    quality: 'normal',
+    style: 'realistic',
+    scene: true,
+    seed: settings.seed,
+    instrument: medium,
+    ...(medium === 'graphite' ? { natural: true } : {}),
+  });
   for (const study of run.studies) {
     const spec = cases.find((s) => s.id === study.id);
     assert.ok(spec);
