@@ -97,8 +97,15 @@ function map(c) {
 async function save(c, id) {
   await writeFile(dir + '/' + id + '.png', c.toBuffer('image/png'));
 }
-for (const study of cases) {
-  if (study.split === 'blind' && process.env.BLIND !== '1') continue;
+const review =
+  process.env.REVIEW === '1'
+    ? await (
+        await import('./review.mjs')
+      ).reserve(cases, manifest, process.env.PROOF === '1', process.env.REVIEW_PROOF)
+    : undefined;
+if (review && process.env.CASES) throw Error('A review must include the full set.');
+for (const study of review?.entries ?? cases) {
+  if (!review && study.split === 'blind' && process.env.BLIND !== '1') continue;
   if (process.env.CASES && !process.env.CASES.split(',').includes(study.id)) continue;
   const { id, file, region, subject } = study;
   const bytes = await readFile(file);
@@ -178,16 +185,20 @@ for (const study of cases) {
   }
   const base = original(directed, w, h, manifest.settings);
   const reference = assist(study, base);
-  if (process.env.PROOF === '1') {
+  if (process.env.PROOF === '1' || review) {
     const c = createCanvas(reference.w * 2, reference.h * 2);
     paintOriginal(c, reference, 2400);
-    await save(c, id + '-proof');
-    continue;
+    if (process.env.PROOF === '1') {
+      await save(c, id + '-proof');
+      continue;
+    }
+    await review.verify(study, c);
+    row.methods = review.trials(subject);
   }
   const images = [photo],
     zooms = [crop(photo, roi, roi[2] * 4, roi[3] * 4)];
   let target;
-  for (const variant of ['assisted', 'universal', subject]) {
+  for (const variant of ['assisted', 'universal', ...Object.keys(row.methods ?? { [subject]: true })]) {
     const start = performance.now();
     let art =
       variant === 'assisted'
@@ -205,6 +216,7 @@ for (const study of cases) {
             adaptive: variant !== 'universal' && manifest.adaptive,
             subject: variant.toLowerCase(),
             quality: process.env.QUALITY || 'normal',
+            ...row.methods?.[variant],
           });
     if (variant === subject && manifest.balance) art = lineBalance(art, manifest.balance);
     let brush;
@@ -289,6 +301,12 @@ for (const study of cases) {
       undercoat,
       brush,
       variant,
+      ...(review
+        ? {
+            resolved: art.subject,
+            protected: art.protectedFace === undefined ? undefined : !!art.protectedFace,
+          }
+        : {}),
       geometry,
       elapsed: variant === 'assisted' ? null : elapsed,
       frame,
@@ -318,7 +336,7 @@ for (const study of cases) {
   ]) {
     const width = 350,
       height = Math.round((width * list[0].height) / list[0].width),
-      panel = createCanvas(width * 4, height + 36),
+      panel = createCanvas(width * list.length, height + 36),
       ctx = panel.getContext('2d');
     ctx.fillStyle = 'white';
     ctx.fillRect(0, 0, panel.width, panel.height);
@@ -339,6 +357,9 @@ for (const study of cases) {
             (manifest.coast ? ' · sea and sky' : '') +
             (manifest.fringe ? ' · fur edge' : '') +
             (manifest.surfaceLines ? ' · materials' : ''),
+          'Auto · ' + row.results[3]?.resolved,
+          'Subject + tools',
+          'Subject + surfaces',
         ][i],
         i * width + 12,
         23,

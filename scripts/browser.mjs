@@ -80,6 +80,11 @@ try {
       return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))).join('-');
     });
   const final = await digest();
+  assert.equal(await page.textContent('#subjectCaption'), 'Universal tips');
+  await page.click('#subjectCaption');
+  assert.ok(await page.isVisible('#subjectNote'));
+  assert.equal(await digest(), final);
+  await page.click('#subjectCaption');
   await page.check('#tip');
   await page.fill('#position', '250');
   assert.ok(await page.isVisible('#nib'));
@@ -119,6 +124,7 @@ try {
   assert.equal(await page.isVisible('#surfacePanel'), false);
   await page.check('#adaptive');
   await page.selectOption('#subject', 'animal');
+  assert.match(await page.textContent('#subjectNote'), /muzzle/);
   assert.equal(await page.isVisible('#expressionPanel'), false);
   await page.selectOption('#quality', 'draft');
   await ready();

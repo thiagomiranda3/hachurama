@@ -1,3 +1,4 @@
+import { subjectTips } from './subject-tips.ts';
 import { seriesDialog } from './series-dialog.ts';
 import { studioStart } from './engine/series.ts';
 import { checkPhoto, readPixels } from './photo.ts';
@@ -531,6 +532,11 @@ function exporting(on: boolean) {
   ] as const)
     $(id).disabled = on || !art;
 }
+function updateSubjectTips(resolved?: Sketch['subject']) {
+  const { caption, note } = subjectTips(settings.subject, resolved);
+  $('subjectCaption').textContent = caption;
+  $('subjectNote').textContent = note;
+}
 function preview(previous?: Sketch) {
   adjustments.cancel();
   if (!art) return;
@@ -538,6 +544,7 @@ function preview(previous?: Sketch) {
     paint($('picture'), art, 1850, color);
   replay(art, color);
   balance.update(art);
+  updateSubjectTips(art.subject);
   $('penProtection').textContent =
     art.protectedFace === null
       ? 'Preserve expression paused this pen because the face is uncertain.'
@@ -586,7 +593,12 @@ function preview(previous?: Sketch) {
     ? 'Fade ink around one animal without cropping the photo.'
     : art.foreground === undefined
       ? 'Uncertain boundary. Drawing unchanged. Try a different focus or reach.'
-      : 'Estimated subject area · ' + Math.round(art.foreground * 100) + '% of the photo.';
+      : 'Estimated subject area · ' +
+        Math.round(art.foreground * 100) +
+        '% of the photo.' +
+        (settings.quiet > 0.67
+          ? ' Check the ears, nose and eyes. Lower the strength if they fade.'
+          : '');
   const edgeActive =
     settings.fringe && settings.scene && settings.quiet && settings.subject === 'animal';
   $('fringeInfo').textContent = !edgeActive
@@ -663,6 +675,7 @@ $('cancel').onclick = () => {
 };
 function render(delay = 0) {
   adjustments.cancel();
+  updateSubjectTips();
   natural.checked = !!settings.natural;
   $('naturalPanel').hidden =
     ['stipple', 'continuous'].includes(settings.style) || settings.instrument === 'dry ballpoint';

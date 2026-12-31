@@ -78,7 +78,10 @@ This review covers published features. It is not a timed trial or a claim about 
 [Local series checks](EXPERIMENTS.md#local-series--2026-12-31) cover P15.
 
 - [x] **P15 · Local series.** Process a bounded group of uploads sequentially with cancellation, progress and error isolation. Reproduce a single-image run, keep names out of settings and release each decoded image.
-- [ ] **P16 · Independent review.** Reserve unrelated public-domain photos across difficult subjects. Run the shipped methods without tuning on these controls. Publish a short assessment of where each option helps and where Universal remains preferable.
+
+[Independent assessment](REVIEW.md) covers P16.
+
+- [x] **P16 · Independent review.** Reserve unrelated public-domain photos across difficult subjects. Run the shipped methods without tuning on these controls. Publish a short assessment of where each option helps and where Universal remains preferable.
 
 ## Follow-up observations
 
@@ -88,3 +91,12 @@ This review covers published features. It is not a timed trial or a claim about 
 - [ ] **P20 · Broad automotive reflections.** Compare smooth metal in sun and deep shade. Preserve the broad brightness gradient on painted panels, chrome and the windshield. Keep the shape of the headlamps and avoid diagonal scratches across glass. Include optically similar non-vehicle controls.
 - [ ] **P21 · Skin in low light.** The splayed hand reads as weathered and the far fingers in the backlit pair merge into the dark ground. Test restrained midtone texture and separation on a second pair of hands. Keep aged skin and nails legible. Compare against the assisted hand studies, a gloved hand, a face and a dark non-skin background.
 - [ ] **P22 · Pale curved surfaces.** The cup study loses the outer arc between the handle and the foot, while the assisted shading turns along the glaze. Compare low-pressure, curved hatching on white ceramics and two independent pale objects. Preserve the paper at the rim, the spoon reflection and narrow handle gaps. Check cloud and skin controls for unwarranted strokes.
+
+## Independent review findings
+
+P23 has priority because it concerns missing parts of the subject. Keep the nine review photos out of development. Use new images for directed studies, tuning and validation. Record where a control abstains.
+
+- [ ] **P23 · Preserve a projecting muzzle.** Check a pale side view, a dark snout on a light dog, upright ears, a frontal animal and a patterned wall. Measure surviving ink at the nose, ear tips, eyes and tongue at several background strengths. If the boundary is unreliable, retain the photo marks. Compare to the existing animal controls and keep local brush overrides.
+- [ ] **P24 · Blue objects and sky.** Distinguish a curved blue panel or blue wall from a sky band before Auto recommends Landscape. Test new blue objects, blue clothing, a studio ground, hazy sky, open water and near-vertical surf. Retain the conservative Universal fallback. Check explicit subject selections for exact equivalence.
+- [ ] **P25 · Pale interiors.** Study cut fruit and pale flowers in directional light. Test whether internal boundaries and short coherent shading can retain volume without darkening the white membrane, highlights, teeth or paper. Use two unrelated pale controls and a high-contrast dark background.
+- [ ] **P26 · Small eye reflections.** Measure the shape, area and position of compact highlights against new portraits under different lighting. Keep the pupil direction, lids and weak reflections. Include glasses, a wet nose and reflective metal. Reject changes that add a catchlight or replace an uncertain eye.

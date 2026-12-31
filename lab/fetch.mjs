@@ -14,7 +14,9 @@ for (const study of process.argv.includes('--contact')
     ? marks
     : process.argv.includes('--scans')
       ? sheets
-      : cases) {
+      : process.argv.includes('--review')
+        ? (await import('./review-studies.mjs')).reviewStudies
+        : cases) {
   const name = basename(study.file);
   const root = 'https://upload.wikimedia.org/wikipedia/commons/';
   // Wikimedia stores file names in the first two levels of a content directory.

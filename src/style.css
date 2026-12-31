@@ -2101,3 +2101,19 @@ summary {
     padding-inline: 8px;
   }
 }
+
+#subjectTips {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--blue);
+  font-size: 12px;
+}
+#subjectTips summary {
+  width: fit-content;
+  padding: 4px 0;
+}
+#subjectNote {
+  color: var(--gray);
+  margin-top: 4px;
+}
