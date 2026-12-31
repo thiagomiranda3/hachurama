@@ -1403,3 +1403,12 @@ summary {
   line-height: 1.5;
   color: var(--gray);
 }
+#crossingPanel {
+  margin-top: 13px;
+}
+#crossing {
+  width: calc((100% - 10px) / 2);
+}
+#crossingPanel label {
+  font-size: 12px;
+}

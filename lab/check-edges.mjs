@@ -1,24 +1,10 @@
 import { matchFolders, identical, density } from './match.mjs';
-import { anchor, portraitWindows, smileWindows } from './anchors.mjs';
+import { anchor, featureWindows as faces } from './anchors.mjs';
 import { measurements, paths, source } from './edge-strips.mjs';
 import { join } from 'node:path';
 import { writeFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 
-const faces = {
-  ...portraitWindows,
-  brim: smileWindows,
-  exhale: [
-    [141, 117, 42, 32],
-    [201, 109, 47, 29],
-    [170, 173, 51, 28],
-  ],
-  tension: [
-    [154, 129, 86, 43],
-    [310, 125, 95, 47],
-    [208, 295, 148, 64],
-  ],
-};
 const dirs = process.argv.slice(2);
 const [before, after] = await matchFolders(dirs, ['contours']);
 assert.ok(after.contours && !before.contours);

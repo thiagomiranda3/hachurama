@@ -1,3 +1,4 @@
+import { crosshatch } from './crossing.ts';
 import { reinforce } from './contours.ts';
 import { classifyInk } from './balance.ts';
 import { seascape } from './coast.ts';
@@ -458,6 +459,10 @@ export function draw(
       fields,
       opts.style === 'fine hatching' ? undefined : { hatchEnd, deepEnd },
     );
+    if (textured && opts.crossing && (!protect || face)) {
+      progress('Turning crosshatching');
+      sketch.crossings = crosshatch(sketch, f, fields, opts.crossing, opts.style === 'fine hatching');
+    }
     if (opts.instrument === 'dry ballpoint') sketch = dryPen(sketch, opts.seed);
     else if (opts.natural && opts.style !== 'stipple') {
       sketch.nib = opts.instrument;

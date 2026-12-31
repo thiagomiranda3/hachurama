@@ -1,3 +1,4 @@
+import { crossingAngles } from './engine/crossing.ts';
 import { balancePanel } from './balance.ts';
 import { lineBalance, validBalance } from './engine/balance.ts';
 import { focusDialog, validHints } from './focus-dialog.ts';
@@ -52,6 +53,7 @@ const defaults: Options = {
   expression: false,
   coast: false,
   contours: false,
+  crossing: 0,
   coat: false,
   fringe: false,
   quiet: 0,
@@ -276,6 +278,13 @@ fringe.onchange = () => {
   settings.fringe = fringe.checked;
   render();
 };
+const crossing = $('crossing') as HTMLSelectElement;
+for (const degrees of crossingAngles)
+  crossing.add(new Option(degrees ? degrees + '°' : 'Original', String(degrees)));
+crossing.onchange = () => {
+  settings.crossing = Number(crossing.value);
+  render();
+};
 const contours = $('contours') as HTMLInputElement;
 contours.onchange = () => {
   settings.contours = contours.checked;
@@ -358,6 +367,7 @@ $('recipe').onchange = async (e) => {
       (p?.backgroundHints !== undefined && !validHints(p.backgroundHints)) ||
       (p?.quiet !== undefined && !valid(p.quiet, 0, 1)) ||
       (p?.fringe !== undefined && typeof p.fringe !== 'boolean') ||
+      (p?.crossing !== undefined && !crossingAngles.includes(p.crossing)) ||
       (p?.contours !== undefined && typeof p.contours !== 'boolean') ||
       (p?.coast !== undefined && typeof p.coast !== 'boolean') ||
       (p?.coat !== undefined && typeof p.coat !== 'boolean') ||
@@ -392,6 +402,7 @@ $('recipe').onchange = async (e) => {
       surfaceLines: p.surfaceLines ?? false,
       expression: p.expression ?? false,
       coast: p.coast ?? false,
+      crossing: p.crossing ?? 0,
       contours: p.contours ?? false,
       coat: p.coat ?? false,
       fringe: p.fringe ?? false,
@@ -594,6 +605,16 @@ function preview(previous?: Sketch) {
         (layer) => layer.name === el.value,
       );
   $('inspectEdges').hidden = !edgeCount || hiddenLayers.includes('Edges');
+  $('crossingInfo').textContent = !settings.crossing
+    ? 'Choose how the second pass crosses the first.'
+    : art.protectedFace === null
+      ? 'Preserve expression paused this change because the face is uncertain.'
+      : !art.crossings?.changed
+        ? 'No open shading found. Kept the original angles.'
+        : art.crossings.changed.toLocaleString('en') +
+          ' strokes turned toward ' +
+          settings.crossing +
+          '°. Strong edges keep their direction.';
   $('contourInfo').textContent = !settings.contours
     ? 'Trace long curves, corners and fine wires in a separate layer.'
     : art.protectedFace === null
@@ -696,6 +717,8 @@ function render(delay = 0) {
     settings.subject === 'landscape' && ['realistic', 'fine hatching'].includes(settings.style);
   contours.checked = !!settings.contours;
   $('contourPanel').hidden = !['realistic', 'fine hatching'].includes(settings.style);
+  crossing.value = String(settings.crossing ?? 0);
+  $('crossingPanel').hidden = $('contourPanel').hidden;
   coast.checked = !!settings.coast;
   $('coastPanel').hidden = !landscape || !settings.scene;
   $('showSea').hidden = !landscape || settings.scene;

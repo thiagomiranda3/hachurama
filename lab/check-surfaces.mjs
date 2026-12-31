@@ -1,4 +1,4 @@
-import { anchor, darkness, portraitWindows, smileWindows } from './anchors.mjs';
+import { anchor, darkness, featureWindows as features } from './anchors.mjs';
 import { createCanvas, loadImage } from '@napi-rs/canvas';
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -97,26 +97,6 @@ function inspect(before, after, frame) {
   };
 }
 
-// Registered windows for the eyes and mouth. Never passed to the renderer.
-const features = {
-  ...portraitWindows,
-  watkins: [
-    [125, 262, 99, 58],
-    [255, 261, 100, 61],
-    [146, 369, 181, 85],
-  ],
-  brim: smileWindows,
-  lapel: [
-    [187, 114, 65, 70],
-    [263, 116, 56, 69],
-    [224, 183, 74, 54],
-  ],
-  denim: [
-    [218, 122, 39, 32],
-    [263, 121, 38, 31],
-    [237, 170, 48, 26],
-  ],
-};
 const results = [];
 for (const item of proposal.studies) {
   if (item.split === 'blind' && process.env.BLIND !== '1') continue;

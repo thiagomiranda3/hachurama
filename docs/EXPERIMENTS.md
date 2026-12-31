@@ -620,3 +620,47 @@ EXPRESSION=1 CONTOURS=1 npm run lab -- edge-proposal
 npm run edges -- reports/*-edge-base-* reports/*-edge-proposal-*
 unset CASES
 ```
+
+## Crosshatch angle · 2026-12-31
+
+P08 in 3.22. Open the CC0 records below for the source photographs. `lab/cross-studies.mjs` specifies the crops, authors, checksums, individual pressure maps, contours and reserved lights. `lab/hatch-bands.mjs` lays short cubics along and across hand-placed bands. Inspect all seven proofs before running automatic variants.
+
+- Development involved [opposing spoons](https://commons.wikimedia.org/wiki/File:Metal_Chinese_spoon_-_01.jpg), [folded cotton](https://commons.wikimedia.org/wiki/File:White_towel_%2823403430576%29.jpg) and [weathered skin](https://commons.wikimedia.org/wiki/File:Wrinkled_hand_-_DSC01563.jpg). Rework the light on the stems, vary the spacing of cotton loops and keep the underside of the thumb in shadow.
+- Validation used a [splayed hand](https://commons.wikimedia.org/wiki/File:Human_hand.jpg), a [silver spoon](https://commons.wikimedia.org/wiki/File:Soup_spoons_MET_1971.230.40-.50.jpg), [suspended fabric](https://commons.wikimedia.org/wiki/File:White_towel_in_tiled_bathroom_%28Unsplash%29.jpg) and [interlocking hands](https://commons.wikimedia.org/wiki/File:Hands-699486.jpg). The first directed wrist resembled a woven sleeve. Shorter, staggered arcs and small irregular creases reduced the interference.
+
+Realistic and Fine hatching tag return strokes separately from the main pass. Measure the difference between the stroke chord and the local primary direction modulo half a turn. Preserve the two return families. Turn a cubic around its chord center toward the requested relative angle, easing off in textured areas. Only accept smaller angle errors. An integral image and subdivided Bézier hulls protect boundaries along the original and proposed curves. Exclude protected faces, catchlights, compact accents and the existing Sea and sky band. The initial gate held most fabric strokes. Adjusting the sensitivity to weak neighboring texture moved 2,512 return strokes instead of 1,353 on the towel while retaining a conservative 484 of 27,128 on the paired spoons.
+
+| Experiment | Turned / return strokes | Mean absolute angle error on turned strokes | Largest blank paper change | Largest shadow change |
+| --- | ---: | ---: | ---: | ---: |
+| Realistic, 45°, 11 photos | 36,853 / 272,902 | 35.36° → 5.55° | .000232 | .000550 |
+| Fine hatching, 30°, 7 photos | 206,864 / 391,227 | 33.32° → 3.43° | .000124 | .000391 |
+
+Angle error measures how well the control responds on the selected strokes. It cannot establish fidelity. Measure blank paper below .04 density on the rendered detail. For shadow depth, register the darkest fifth of the directed detail once and measure mean ink on those same pixels in all four views. Layer boundaries, stroke counts and pressure stay fixed. Overlap can still change local density.
+
+| Realistic, mean detail | Directed | Universal | Subject | Subject at 45° |
+| --- | ---: | ---: | ---: | ---: |
+| Blank paper | .3429 | .2867 | .2862 | .2862 |
+| Shadow depth | .6310 | .6867 | .6849 | .6848 |
+| Orientation coherence | .7918 | .8084 | .8104 | .8036 |
+| MS-SSIM against directed | 1 | .6344 | .6401 | .6371 |
+
+Keep the original angles by default. Realistic changes the cast shadow beneath the hand without blurring its small creases. The 30° option made Fine hatching more directional (.5629 to .6110 coherence). It still overfills the dark ground of the clasp. Overall, Fine hatching at 30° scored .4961 on directed detail against .4965 at the original angle and .5573 for Universal. The automatic open hand has too much coarse texture. See P21. Six portraits with Preserve expression retained the same aligned eye and mouth details. The three uncertain portraits were byte-identical throughout. For all runs the checker requires identical directed and Universal PNGs between the two folders.
+
+```sh
+npm run references
+export CASES=cutlery,linen,knuckles,hand,silverware,drape,clasp
+PROOF=1 npm run lab -- cross-proof
+# Inspect complete drawings and details.
+STYLE='fine hatching' npm run lab -- cross-fine
+STYLE='fine hatching' CROSSING=30 npm run lab -- cross-narrow
+npm run crossing -- reports/*-cross-fine-* reports/*-cross-narrow-*
+export CASES=$CASES,denim,sewing,window,table
+npm run lab -- cross-base
+CROSSING=45 npm run lab -- cross-angle
+npm run crossing -- reports/*-cross-base-* reports/*-cross-angle-*
+export CASES=brim,tension,exhale,jemison,fisher,lapel
+EXPRESSION=1 npm run lab -- cross-face
+EXPRESSION=1 CROSSING=45 npm run lab -- cross-guard
+npm run crossing -- reports/*-cross-face-* reports/*-cross-guard-*
+unset CASES
+```

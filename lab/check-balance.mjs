@@ -2,35 +2,11 @@ import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { writeFile } from 'node:fs/promises';
 import { matchFolders, identical, density } from './match.mjs';
-import { anchor, portraitWindows, smileWindows } from './anchors.mjs';
+import { anchor, featureWindows as windows } from './anchors.mjs';
 
 const dirs = process.argv.slice(2);
 const [before, after] = await matchFolders(dirs, ['balance']);
 assert.ok(!before.balance && after.balance);
-const windows = {
-  ...portraitWindows,
-  brim: smileWindows,
-  sidelight: [
-    [177, 231, 89, 40],
-    [322, 262, 63, 39],
-    [208, 365, 128, 46],
-  ],
-  exhale: [
-    [141, 117, 42, 32],
-    [201, 109, 47, 29],
-    [170, 173, 51, 28],
-  ],
-  tension: [
-    [154, 129, 86, 43],
-    [310, 125, 95, 47],
-    [208, 295, 148, 64],
-  ],
-  jade: [
-    [147, 98, 112, 78],
-    [380, 80, 96, 75],
-    [291, 246, 85, 93],
-  ],
-};
 const pupil = {
   tension: [
     [197, 143, 15, 11],

@@ -1,3 +1,4 @@
+import { crossingAngles } from '../src/engine/crossing.ts';
 import { lineBalance, validBalance } from '../src/engine/balance.ts';
 import { visibleLayers } from '../src/engine/edits.ts';
 import { fibers, exposure } from './fibers.ts';
@@ -60,6 +61,7 @@ const manifest = {
   geometry: process.env.GEOMETRY === '1',
   quiet: Number(process.env.QUIET ?? 0) / 100,
   balance: process.env.BALANCE ? JSON.parse(process.env.BALANCE) : undefined,
+  crossing: Number(process.env.CROSSING ?? 0),
   contours: process.env.CONTOURS === '1',
   coast: process.env.COAST === '1',
   fringe: process.env.FRINGE === '1',
@@ -68,6 +70,7 @@ const manifest = {
   adaptive: process.env.ADAPTIVE === '1' || process.env.MATERIALS === '1',
   studies: [],
 };
+if (!crossingAngles.includes(manifest.crossing)) throw Error('Unknown crossing angle');
 if (manifest.balance !== undefined && !validBalance(manifest.balance))
   throw Error('Invalid line balance');
 if (!styles.includes(manifest.style) || !Object.hasOwn(budgets, manifest.quality))
@@ -189,6 +192,7 @@ for (const study of cases) {
             style: variant === 'universal' ? 'realistic' : manifest.style,
             expression: variant !== 'universal' && manifest.expression,
             quiet: variant === 'universal' ? 0 : manifest.quiet,
+            crossing: variant === 'universal' ? 0 : manifest.crossing,
             contours: variant !== 'universal' && manifest.contours,
             coast: variant !== 'universal' && manifest.coast,
             fringe: variant !== 'universal' && manifest.fringe,
@@ -278,6 +282,7 @@ for (const study of cases) {
       geometry,
       elapsed: variant === 'assisted' ? null : elapsed,
       frame,
+      crossings: art.crossings,
       seascape: art.seascape,
       foreground: art.foreground,
       box: art.box,
@@ -318,6 +323,7 @@ for (const study of cases) {
           (manifest.style === 'realistic' ? subject : subject + ' · ' + manifest.style) +
             (manifest.coat ? ' · strands' : '') +
             (manifest.balance ? ' · line balance' : '') +
+            (manifest.crossing ? ' · ' + manifest.crossing + '° crossing' : '') +
             (manifest.contours ? ' · connected edges' : '') +
             (manifest.coast ? ' · sea and sky' : '') +
             (manifest.fringe ? ' · fur edge' : '') +

@@ -119,6 +119,34 @@ try {
   assert.match(await page.textContent('#surfaceInfo'), /confidence/);
   assert.match(await page.textContent('#coatInfo'), /added strokes/);
   const pressureOnly = await digest();
+  await page.selectOption('#crossing', '45');
+  await ready();
+  const crossed = await digest();
+  assert.notEqual(crossed, pressureOnly);
+  assert.match(await page.textContent('#crossingInfo'), /turned toward 45°/);
+  const crossingRecipe = await save('parameters');
+  const legacy = JSON.parse(crossingRecipe);
+  assert.equal(legacy.settings.crossing, 45);
+  delete legacy.settings.crossing;
+  await page.setInputFiles('#recipe', {
+    name: 'old.json',
+    mimeType: 'application/json',
+    buffer: Buffer.from(JSON.stringify(legacy)),
+  });
+  await page.waitForFunction(() => document.querySelector('#crossing').value === '0');
+  await ready();
+  assert.equal(await digest(), pressureOnly);
+  await page.setInputFiles('#recipe', {
+    name: 'angle.json',
+    mimeType: 'application/json',
+    buffer: crossingRecipe,
+  });
+  await page.waitForFunction(() => document.querySelector('#crossing').value === '45');
+  await ready();
+  assert.equal(await digest(), crossed);
+  await page.selectOption('#crossing', '0');
+  await ready();
+  assert.equal(await digest(), pressureOnly);
   await page.check('#surfaceLines');
   await ready();
   assert.match(await page.textContent('#materialInfo'), /Strongest responses/);
@@ -277,6 +305,9 @@ try {
   await page.selectOption('#subject', 'person');
   await page.check('#expression');
   await ready();
+  await page.selectOption('#crossing', '90');
+  await ready();
+  assert.match(await page.textContent('#crossingInfo'), /paused/);
   assert.match(await page.textContent('#penProtection'), /paused/);
   assert.ok(await page.isDisabled('#ink-line'));
   assert.match(await page.textContent('#balanceInfo'), /paused/);

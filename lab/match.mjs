@@ -23,6 +23,7 @@ export async function matchFolders(dirs, changed = []) {
     'fringe',
     'coast',
     'contours',
+    'crossing',
     'balance',
   ]) {
     if (!changed.includes(key)) assert.deepEqual(proposal[key], base[key], key);

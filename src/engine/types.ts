@@ -8,6 +8,7 @@ export interface Options extends Controls {
   quiet?: number;
   fringe?: boolean;
   coast?: boolean;
+  crossing?: number;
   contours?: boolean;
   backgroundHints?: BackgroundHint[];
   coat?: boolean;
@@ -45,6 +46,7 @@ export interface Sketch {
   paleEdges?: boolean;
   // Signed fraction of each original stroke used to build tone.
   toneMix?: Float32Array;
+  crossings?: { total: number; changed: number; before: number; after: number; turn: number };
   seascape?: { level: number; bottom: number; air: number; waves: number };
   materialUse?: ResponseWeights;
   materialConfidence?: number;
